@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>찬양콘티 기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 한 줄 읽기 칼럼(최대 760px) + 상단 고정 탭. 콘티 상세는 '한눈에 → 흐름 타임라인 → 기도 → 메모 → 예배 후 기록' 순서 */
+:root{
+  --bg:#f6f7f9;
+  --paper:#ffffff;
+  --ink:#1d2430;
+  --muted:#5f6b7a;
+  --line:#dde2e8;
+  --accent:#2f5d7c;
+  --accent-soft:#e4edf3;
+  --gold:#9a7429;
+  --gold-soft:#f5eedd;
+  --font-display:"Gowun Batang", "Nanum Myeongjo", serif;
+  --font-body:"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c; --paper:#1a2029; --ink:#e7ebf0; --muted:#9aa6b4; --line:#2c3541;
+    --accent:#8db8d6; --accent-soft:#1f3040; --gold:#d6b46a; --gold-soft:#2e2717;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161c; --paper:#1a2029; --ink:#e7ebf0; --muted:#9aa6b4; --line:#2c3541;
+  --accent:#8db8d6; --accent-soft:#1f3040; --gold:#d6b46a; --gold-soft:#2e2717;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header.site{padding:28px 0 8px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-display);font-size:26px;margin:0;letter-spacing:-.01em}
+.brand .domain{font-size:13px;color:var(--muted)}
+.draftnote{margin-top:6px;font-size:13px;color:var(--gold)}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:12px 14px;text-decoration:none;color:var(--muted);font-weight:500;font-size:15px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:24px 0 64px}
+.view{display:none}
+.view.on{display:block}
+h2.sec{font-family:var(--font-display);font-size:20px;margin:36px 0 12px;display:flex;align-items:baseline;gap:10px;text-wrap:balance}
+h2.sec .n{font-family:var(--font-body);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.pill.done{background:var(--accent-soft);color:var(--accent)}
+.muted{color:var(--muted)}
+/* 홈 */
+.hero-card{display:grid;gap:10px;text-decoration:none;color:inherit}
+.hero-card .date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hero-card .title{font-family:var(--font-display);font-size:24px;line-height:1.35;text-wrap:balance}
+.hero-card .songs{font-size:14px;color:var(--muted)}
+.hero-card:hover .title{color:var(--accent)}
+.list{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.row{display:grid;grid-template-columns:92px 1fr auto;gap:14px;padding:14px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit;align-items:center}
+.row:first-child{border-top:0}
+.row:hover{background:var(--accent-soft)}
+.row .d{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.row .t{font-weight:500;min-width:0}
+.row .t small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.empty{padding:18px 16px;color:var(--muted);font-size:14px;border-top:1px dashed var(--line)}
+/* 상세 */
+.back{font-size:14px;text-decoration:none}
+.det-head{margin-top:14px}
+.det-head .date{color:var(--muted);font-variant-numeric:tabular-nums}
+.det-head h2{font-family:var(--font-display);font-size:30px;line-height:1.3;margin:6px 0 10px;text-wrap:balance}
+.glance{display:grid;grid-template-columns:110px 1fr;gap:10px 16px;font-size:15px}
+.glance dt{color:var(--muted)}
+.glance dd{margin:0}
+.flowbar{display:flex;gap:3px;margin-top:6px;align-items:flex-end;height:34px}
+.flowbar span{flex:1;border-radius:3px 3px 0 0;background:var(--accent);opacity:.85}
+.flowbar span.m{background:var(--gold);opacity:.6}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.song{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.num{width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.song .body{min-width:0}
+.song h3{margin:0;font-size:18px;line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.chip{font-size:12px;padding:2px 9px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.chip.key{border-color:var(--gold);color:var(--gold)}
+.song p{margin:0;font-size:15px}
+.song .links{margin-top:8px;font-size:14px}
+.moment{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.moment .icon{width:44px;display:grid;place-items:center;color:var(--gold);font-size:13px;font-weight:700}
+.moment .card{background:var(--gold-soft);border-color:transparent;padding:14px 16px}
+.moment .card b{display:block;margin-bottom:2px}
+.prayer{font-family:var(--font-display);font-size:19px;line-height:1.7;border-left:3px solid var(--gold);padding:4px 0 4px 18px;margin:0}
+.refs{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.refs li{display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:15px}
+.refs li b{font-weight:700}
+.free{white-space:pre-wrap;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+.toast{font-size:13px;color:var(--accent);align-self:center}
+pre.md{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;overflow-x:auto;white-space:pre;margin:12px 0 0;display:none}
+pre.md.on{display:block}
+/* 아카이브/곡 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input,.filters select{font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.filters input{flex:1;min-width:180px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+th{border-top:0;font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.help{font-size:14px;color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--muted)}
+@media (max-width:520px){
+  .row{grid-template-columns:1fr auto}
+  .row .d{grid-column:1/-1}
+  .glance{grid-template-columns:1fr;gap:2px}
+  .glance dd{margin-bottom:10px}
+  .refs li{grid-template-columns:1fr;gap:0}
+  .det-head h2{font-size:25px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand"><h1>찬양콘티 기록</h1><span class="domain">worship.bisang.co (시안)</span></div>
+    <div class="draftnote">시안 페이지입니다. 지금은 12월 13일 초안 하나만 들어 있어요.</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="메뉴">
+  <div class="wrap">
+    <a href="#home" data-tab="home">최근 콘티</a>
+    <a href="#archive" data-tab="archive">아카이브</a>
+    <a href="#songs" data-tab="songs">곡 기록</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="view" id="v-home">
+    <h2 class="sec" style="margin-top:0"><span class="n">다가오는 주일</span></h2>
+    <div id="hero"></div>
+    <h2 class="sec"><span class="n">최근 기록</span></h2>
+    <div class="list" id="recent"></div>
+  </section>
+
+  <section class="view" id="v-detail"><div id="detail"></div></section>
+
+  <section class="view" id="v-archive">
+    <h2 class="sec" style="margin-top:0">전체 콘티</h2>
+    <div class="filters">
+      <label class="sr" for="q" hidden>검색</label>
+      <input id="q" type="search" placeholder="곡 이름, 본문, 주제로 찾기">
+      <label for="leader" hidden>인도자</label>
+      <select id="leader"><option value="">모든 인도자</option></select>
+    </div>
+    <div class="list" id="archiveList"></div>
+  </section>
+
+  <section class="view" id="v-songs">
+    <h2 class="sec" style="margin-top:0">곡 기록</h2>
+    <p class="help" style="margin:0 0 12px">콘티에 쓴 곡이 자동으로 모입니다. 같은 곡이 너무 자주 겹치지 않는지, 어떤 key로 불렀는지 확인할 때 쓰세요.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>곡</th><th>구분</th><th>부른 횟수</th><th>마지막</th><th>key</th></tr></thead>
+      <tbody id="songTable"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer><div class="wrap">콘티는 옵시디언 <b>10 Worship/찬양콘티</b> 노트를 기준으로 올립니다.</div></footer>
+
+<script>
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+
+// ───────── 콘티 데이터 ─────────
+// 공통 칸(날짜·인도자·본문·주제·곡)은 검색과 곡 기록에 쓰이고,
+// free 칸은 인도자마다 다른 형식을 그대로 붙여 넣는 곳입니다.
+const CONTIS = [
+  {
+    id: "c-20261213",
+    date: "2026-12-13",
+    service: "주일예배",
+    leader: "나",
+    status: "초안",
+    theme: "받은 은혜, 흘려보내는 삶",
+    subtitle: "은혜를 나누는 것은 선택이 아니라 사명입니다",
+    mainText: "에베소서 2:10",
+    tempo: "느림 → 빠름",
+    refs: [
+      ["에베소서 2:10", "선한 일을 위해 지음받은 자. 대표 본문"],
+      ["누가복음 18:10–14", "바리새인과 세리의 기도. 은혜의 출발점"],
+      ["요한1서 4:7–11", "하나님이 먼저 사랑하셨으니 우리도 서로 사랑"],
+      ["고린도전서 13:7", "모든 것을 참으며 믿으며 바라며 견디는 사랑"],
+      ["요한복음 21:15–18", "내 양을 먹이라. 사랑의 고백이 사명으로"]
+    ],
+    flow: [
+      { type:"song", title:"나 같은 죄인 살리신", kind:"찬송가 305장", key:"확인 필요", tempo:"느림", level:1,
+        note:"세리의 기도처럼 '불쌍히 여기소서'에서 시작합니다. 모든 은혜의 출발점을 고백하는 곡." , ref:"누가복음 18:13" },
+      { type:"song", title:"나의 가장 낮은 마음", kind:"워십", key:"확인 필요", tempo:"느림", level:1,
+        note:"받은 은혜 앞에서 낮아지는 마음. 1번 곡의 고백을 이어 갑니다.", ref:"누가복음 18:14" },
+      { type:"moment", label:"나눔", title:"다니엘기도회 간증 + 감사기도",
+        note:"인도자가 1~2분 짧게 간증하고, 회중은 '내게 주신 은혜 한 가지'를 떠올리며 감사기도." },
+      { type:"song", title:"사랑하는 자들아", kind:"말씀송", key:"확인 필요", tempo:"중간", level:2,
+        note:"고린도전서 13:7을 읽고 시작합니다. 받은 사랑이 서로 사랑하는 것으로 흘러갑니다.", ref:"요한1서 4:7" },
+      { type:"song", title:"부르신 곳에서", kind:"워십", key:"확인 필요", tempo:"중간 → 고조", level:3,
+        note:"'내 양을 먹이라'와 에베소서 2:10. 지금 내가 있는 자리가 사명의 자리라는 고백.", ref:"요한복음 21:15" },
+      { type:"moment", label:"기도", title:"함께 기도",
+        note:"아래 기도문을 회중 기도로 함께 드립니다." },
+      { type:"song", title:"부름 받아 나선 이 몸", kind:"찬송가 323장", key:"확인 필요", tempo:"빠름 (업템포 편곡)", level:4,
+        note:"파송. 결단을 노래하며 마무리합니다. 대안: 내 모든 삶의 행동 주 안에.", ref:"에베소서 2:10" }
+    ],
+    prayer: "내게 주신 은혜에 감사합니다.\n어떻게, 누구에게 이 은혜들을 나누며 살지\n지혜를 주시고, 사람을 만나게 해 주시고, 감동을 주세요.",
+    free: "2026 다니엘기도회 강사들의 간증을 통해 반복해서 들은 메시지:\n\"내게 주신 은혜들을 필히 나누며 살아야 한다.\"\n머리로만, 입술로만이 아니라 실질적인 삶의 액션으로.",
+    after: ""
+  }
+];
+
+// ───────── 렌더링 ─────────
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => { const [y,m,dd]=d.split("-"); const w="일월화수목금토"[new Date(d+"T00:00:00").getDay()]; return `${y}. ${+m}. ${+dd} (${w})`; };
+const songsOf = c => c.flow.filter(f => f.type==="song");
+const sorted = () => [...CONTIS].sort((a,b)=>b.date.localeCompare(a.date));
+const statusPill = c => `<span class="pill ${c.status==="확정"?"done":""}">${esc(c.status)}</span>`;
+
+function rowHTML(c){
+  return `<a class="row" href="#${c.id}">
+    <span class="d">${c.date.replaceAll("-",".")}</span>
+    <span class="t">${esc(c.theme)}<small>${esc(c.leader)} · ${esc(c.mainText)} · ${songsOf(c).length}곡</small></span>
+    ${statusPill(c)}
+  </a>`;
+}
+
+function renderHome(){
+  const list = sorted(); const c = list[0];
+  $("#hero").innerHTML = `<a class="card hero-card" href="#${c.id}">
+    <div class="date">${fmtDate(c.date)} · ${esc(c.service)} · 인도 ${esc(c.leader)} ${statusPill(c)}</div>
+    <div class="title">${esc(c.theme)}</div>
+    <div class="songs">${songsOf(c).map(s=>esc(s.title)).join(" · ")}</div>
+  </a>`;
+  $("#recent").innerHTML = list.map(rowHTML).join("") +
+    `<div class="empty">다른 인도자 콘티를 올리면 날짜순으로 여기에 쌓입니다.</div>`;
+}
+
+function toMarkdown(c){
+  const lines = [
+    `# ${c.date} ${c.service} 찬양콘티`, ``,
+    `- 날짜: ${c.date}`, `- 인도: ${c.leader}`,
+    `- 본문: ${c.mainText}`, `- 주제: ${c.theme}`, ``,
+    `## 곡 순서`, ``
+  ];
+  let i=0;
+  c.flow.forEach(f=>{
+    if(f.type==="song"){ i++; lines.push(`${i}. ${f.title} (${f.kind}) | key: ${f.key} | ${f.tempo}`); }
+    else lines.push(`   - [${f.label}] ${f.title}`);
+  });
+  lines.push(``, `## 플레이리스트`, ``);
+  songsOf(c).forEach(s=>lines.push(`- [${s.title}](${yt(s.title+" 찬양")})`));
+  return lines.join("\n");
+}
+
+function renderDetail(id){
+  const c = CONTIS.find(x=>x.id===id);
+  if(!c){ $("#detail").innerHTML = `<p>찾는 콘티가 없어요. <a href="#archive">아카이브</a>에서 다시 골라 주세요.</p>`; return; }
+  let n=0;
+  const bars = c.flow.map(f => f.type==="song"
+    ? `<span style="height:${20+f.level*20}%" title="${esc(f.title)}"></span>`
+    : `<span class="m" style="height:18%" title="${esc(f.label)}"></span>`).join("");
+  const flow = c.flow.map(f=>{
+    if(f.type==="song"){ n++; return `<li class="song">
+      <div class="num">${n}</div>
+      <div class="body card">
+        <h3>${esc(f.title)}</h3>
+        <div class="meta"><span class="chip">${esc(f.kind)}</span><span class="chip key">key ${esc(f.key)}</span><span class="chip">${esc(f.tempo)}</span><span class="chip">${esc(f.ref)}</span></div>
+        <p>${esc(f.note)}</p>
+        <div class="links"><a href="${yt(f.title+" 찬양")}" target="_blank" rel="noopener">유튜브에서 듣기 ↗</a></div>
+      </div></li>`; }
+    return `<li class="moment"><div class="icon">${esc(f.label)}</div>
+      <div class="card"><b>${esc(f.title)}</b>${esc(f.note)}</div></li>`;
+  }).join("");
+
+  $("#detail").innerHTML = `
+    <a class="back" href="#home">← 최근 콘티</a>
+    <div class="det-head">
+      <div class="date">${fmtDate(c.date)} · ${esc(c.service)} ${statusPill(c)}</div>
+      <h2>${esc(c.theme)}</h2>
+      <div class="muted">${esc(c.subtitle)}</div>
+    </div>
+
+    <h2 class="sec"><span class="n">01</span>한눈에</h2>
+    <div class="card">
+      <dl class="glance">
+        <dt>인도</dt><dd>${esc(c.leader)}</dd>
+        <dt>대표 본문</dt><dd>${esc(c.mainText)}</dd>
+        <dt>곡 수</dt><dd>${songsOf(c).length}곡 · 나눔·기도 ${c.flow.length-songsOf(c).length}회</dd>
+        <dt>템포 흐름</dt><dd>${esc(c.tempo)}<div class="flowbar" aria-hidden="true">${bars}</div></dd>
+      </dl>
+    </div>
+
+    <h2 class="sec"><span class="n">02</span>말씀</h2>
+    <div class="card"><ul class="refs">${c.refs.map(r=>`<li><b>${esc(r[0])}</b><span class="muted">${esc(r[1])}</span></li>`).join("")}</ul></div>
+
+    <h2 class="sec"><span class="n">03</span>예배 흐름</h2>
+    <ol class="timeline">${flow}</ol>
+
+    <h2 class="sec"><span class="n">04</span>함께 드리는 기도</h2>
+    <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
+
+    <h2 class="sec"><span class="n">05</span>인도자 메모</h2>
+    <div class="card free">${esc(c.free)}</div>
+
+    <h2 class="sec"><span class="n">06</span>예배 후 기록</h2>
+    <div class="card muted">${c.after ? esc(c.after) : "예배를 드린 뒤 받은 은혜, 팀 피드백, 다음에 바꿀 점을 여기에 남깁니다."}</div>
+
+    <h2 class="sec"><span class="n">07</span>옵시디언으로 옮기기</h2>
+    <div class="card">
+      <div class="muted" style="font-size:15px">날짜, 본문, 주제, 곡 순서, key, 플레이리스트 링크를 마크다운으로 정리했어요.</div>
+      <div class="actions">
+        <button id="copyMd">마크다운 복사</button>
+        <button class="ghost" id="showMd">미리 보기</button>
+        <span class="toast" id="toast" role="status"></span>
+      </div>
+      <pre class="md" id="md"></pre>
+    </div>`;
+
+  const md = toMarkdown(c);
+  $("#md").textContent = md;
+  $("#showMd").onclick = () => { const on = $("#md").classList.toggle("on"); $("#showMd").textContent = on ? "미리 보기 닫기" : "미리 보기"; };
+  $("#copyMd").onclick = async () => {
+    try { await navigator.clipboard.writeText(md); $("#toast").textContent = "복사했어요. 옵시디언에 붙여 넣으세요."; }
+    catch(e){ $("#md").classList.add("on"); $("#toast").textContent = "자동 복사가 막혀 있어요. 아래 내용을 직접 선택해 복사해 주세요."; }
+  };
+}
+
+function renderArchive(){
+  const leaders = [...new Set(CONTIS.map(c=>c.leader))];
+  const sel = $("#leader");
+  if(sel.options.length===1) leaders.forEach(l=>sel.insertAdjacentHTML("beforeend",`<option>${esc(l)}</option>`));
+  const q = $("#q").value.trim().toLowerCase(), L = sel.value;
+  const hits = sorted().filter(c => (!L || c.leader===L) &&
+    (!q || [c.theme,c.mainText,...c.refs.map(r=>r[0]),...songsOf(c).map(s=>s.title)].join(" ").toLowerCase().includes(q)));
+  $("#archiveList").innerHTML = hits.length ? hits.map(rowHTML).join("") : `<div class="empty" style="border:0">찾는 콘티가 없어요. 다른 단어로 찾아보세요.</div>`;
+}
+$("#q").addEventListener("input", renderArchive);
+$("#leader").addEventListener("change", renderArchive);
+
+function renderSongs(){
+  const map = new Map();
+  sorted().slice().reverse().forEach(c => songsOf(c).forEach(s=>{
+    const e = map.get(s.title) || {title:s.title, kind:s.kind, count:0, last:"", keys:new Set()};
+    e.count++; e.last=c.date; if(s.key && s.key!=="확인 필요") e.keys.add(s.key);
+    map.set(s.title,e);
+  }));
+  const rows = [...map.values()].sort((a,b)=>b.last.localeCompare(a.last)||a.title.localeCompare(b.title,"ko"));
+  $("#songTable").innerHTML = rows.map(e=>`<tr><td>${esc(e.title)}</td><td>${esc(e.kind)}</td><td class="n">${e.count}</td><td class="n">${e.last.replaceAll("-",".")}</td><td>${e.keys.size?[...e.keys].join(", "):'<span class="muted">미정</span>'}</td></tr>`).join("");
+}
+
+// ───────── 화면 전환 (#home, #archive, #songs, #c-날짜) ─────────
+function route(){
+  const h = location.hash.slice(1) || "home";
+  const tab = h.startsWith("c-") ? "detail" : (["home","archive","songs"].includes(h) ? h : "home");
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="v-"+tab));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on", a.dataset.tab===tab || (tab==="detail" && a.dataset.tab==="home")));
+  if(tab==="home") renderHome();
+  if(tab==="detail") renderDetail(h);
+  if(tab==="archive") renderArchive();
+  if(tab==="songs") renderSongs();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
