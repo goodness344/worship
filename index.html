@@ -353,8 +353,6 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
       <h3 class="fh">기도문</h3>
       <textarea id="f-prayer" rows="3" placeholder="함께 드릴 기도 (없으면 비워 두세요)"></textarea>
 
-      <h3 class="fh">인도자 메모 <span class="muted">(인도자가 쓴 형식 그대로 붙여 넣기)</span></h3>
-      <textarea id="f-free" rows="6"></textarea>
 
       <div class="actions" style="margin-top:18px">
         <button type="submit">복사하기</button>
@@ -584,9 +582,6 @@ function renderDetail(id){
     ${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
 
-    ${sec("인도자 메모")}
-    <div class="card free">${esc(c.free)}</div>
-
     ${sec("예배 후 기록")}
     <div class="card muted">${c.after ? esc(c.after) : "예배를 드린 뒤 받은 은혜, 팀 피드백, 다음에 바꿀 점을 여기에 남깁니다."}</div>
 
@@ -682,7 +677,7 @@ function drawFlow(){
       <select data-i="${i}" data-k="kind" aria-label="구분">${["워십","찬송가","말씀송","CCM"].map(o=>`<option ${o===f.kind?"selected":""}>${o}</option>`).join("")}</select>
       <input data-i="${i}" data-k="key" value="${esc(f.key)}" placeholder="key (예: D 또는 D→E)" aria-label="key">
       <input data-i="${i}" data-k="tempo" value="${esc(f.tempo)}" placeholder="템포" aria-label="템포">
-      <input class="note" data-i="${i}" data-k="note" value="${esc(f.note)}" placeholder="연결 멘트·메모 (선택)" aria-label="메모">
+      <input class="note" data-i="${i}" data-k="note" value="${esc(f.note)}" placeholder="멘트·팀 메모 (선택)" aria-label="메모">
       </div>${tools}</div>`; }
     return `<div class="frow m"><div class="no">${esc(f.label)}</div><div class="cells">
       <select data-i="${i}" data-k="label" aria-label="종류">${["나눔","기도","말씀","광고"].map(o=>`<option ${o===f.label?"selected":""}>${o}</option>`).join("")}</select>
@@ -707,7 +702,7 @@ $("#f-flow").addEventListener("click", e => {
 $("#addSong").onclick = () => { fflow.push(blankSong()); drawFlow(); saveDraft(); };
 $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDraft(); };
 
-const FIELDS = ["date","service","service-new","leader","leader-new","status","theme","main","tempo","verse","meditation","sheet","playlist","prayer","free"];
+const FIELDS = ["date","service","service-new","leader","leader-new","status","theme","main","tempo","verse","meditation","sheet","playlist","prayer"];
 function readForm(){ const o={}; FIELDS.forEach(k=>o[k]=$("#f-"+k).value); o.flow=fflow; return o; }
 function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(readForm())); }catch(e){} }
 function loadDraft(){
@@ -743,7 +738,7 @@ $("#f").addEventListener("submit", async e => {
     date:v.date, service:(v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", leader, status:v.status,
     theme:v.theme.trim(), mainText:v.main.trim(), verse:v.verse.trim(), tempo:v.tempo,
     refs:[], meditation:v.meditation.trim(),
-    flow, prayer:v.prayer.trim(), free:v.free.trim(),
+    flow, prayer:v.prayer.trim(),
     sheet:v.sheet.trim(), playlist:v.playlist.trim().replace(/[?&]si=[^&]*/,"")
   };
   const text = "[콘티 등록]\n" + JSON.stringify(data, null, 2);
