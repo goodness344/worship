@@ -552,7 +552,6 @@ function renderDetail(id){
   let secNo=0; const sec = t => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}</h2>`;
   // 묵상 말씀: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
-        <div class="gl-k">묵상 말씀</div>
         ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
       </div>` : "";
   $("#detail").innerHTML = `
