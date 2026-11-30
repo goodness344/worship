@@ -263,7 +263,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
     <h2 class="sec" style="margin-top:0">전체 콘티</h2>
     <div class="filters">
       <label class="sr" for="q" hidden>검색</label>
-      <input id="q" type="search" placeholder="곡 이름, 본문, 주제로 찾기">
+      <input id="q" type="search" placeholder="곡 이름, 인도자, 본문, 주제로 찾기">
       <label for="leader" hidden>인도자</label>
       <select id="leader"><option value="">모든 인도자</option></select>
     </div>
@@ -560,13 +560,17 @@ function renderDetail(id){
   };
 }
 
+// 아카이브 검색: 주제·본문·곡 제목·인도자·예배·날짜, 띄어쓰기 무시
+const searchText = c => [c.theme, c.subtitle||"", c.mainText, c.leader, c.service, c.date, c.date.replaceAll("-","."),
+  ...c.refs.map(r=>Array.isArray(r)?r[0]:r), ...songsOf(c).map(s=>s.title)].join("|").toLowerCase().replace(/\s+/g,"");
+
 function renderArchive(){
   const leaders = [...new Set(CONTIS.map(c=>c.leader))];
   const sel = $("#leader");
   if(sel.options.length===1) leaders.forEach(l=>sel.insertAdjacentHTML("beforeend",`<option>${esc(l)}</option>`));
   const q = $("#q").value.trim().toLowerCase(), L = sel.value;
   const hits = sorted().filter(c => (!L || c.leader===L) &&
-    (!q || [c.theme,c.mainText,...c.refs.map(r=>Array.isArray(r)?r[0]:r),...songsOf(c).map(s=>s.title)].join(" ").toLowerCase().includes(q)));
+    (!q || searchText(c).includes(q.replace(/\s+/g,""))));
   $("#archiveList").innerHTML = hits.length ? hits.map(rowHTML).join("") : `<div class="empty" style="border:0">찾는 콘티가 없어요. 다른 단어로 찾아보세요.</div>`;
 }
 $("#q").addEventListener("input", renderArchive);
