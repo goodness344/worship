@@ -375,6 +375,37 @@ const CONTIS = [
   }
 ];
 
+// ───────── (예시) 화면 확인용 콘티 — 확인 후 삭제 예정 ─────────
+CONTIS.push(
+  {
+    id: "c-20261206", date: "2026-12-06", service: "주일예배", leader: "김진승", status: "확정",
+    theme: "(예시) 기다림 속에 오시는 주", subtitle: "대림절 첫째 주, 소망으로 주를 기다립니다",
+    mainText: "이사야 9:6", tempo: "빠름 → 느림",
+    refs: [["이사야 9:6", "한 아기가 우리에게 났고"], ["누가복음 2:10-11", "큰 기쁨의 좋은 소식"]],
+    flow: [
+      { type:"song", title:"기쁘다 구주 오셨네", kind:"찬송가 115장", key:"확인 필요", tempo:"빠름", note:"대림절의 시작을 기쁨으로 엽니다." },
+      { type:"song", title:"내 모든 삶의 행동 주 안에", kind:"워십", key:"확인 필요", tempo:"빠름", note:"" },
+      { type:"moment", label:"나눔", title:"기다림에 대한 짧은 나눔", note:"" },
+      { type:"song", title:"주님 다시 오실 때까지", kind:"워십", key:"확인 필요", tempo:"중간", note:"" },
+      { type:"song", title:"나 같은 죄인 살리신", kind:"찬송가 305장", key:"확인 필요", tempo:"느림", note:"" }
+    ],
+    prayer: "", free: "(예시 콘티입니다. 확인 후 삭제됩니다.)", after: ""
+  },
+  {
+    id: "c-20261129", date: "2026-11-29", service: "주일예배", leader: "예시 인도자", status: "확정",
+    theme: "(예시) 감사로 드리는 예배", subtitle: "추수감사의 마음을 이어 갑니다",
+    mainText: "시편 50:23", tempo: "전체 중간·느림",
+    refs: [["시편 50:23", "감사로 제사를 드리는 자"]],
+    flow: [
+      { type:"song", title:"부르신 곳에서", kind:"워십", key:"확인 필요", tempo:"중간", note:"" },
+      { type:"song", title:"사랑하는 자들아", kind:"말씀송", key:"확인 필요", tempo:"중간", note:"" },
+      { type:"moment", label:"기도", title:"감사 기도", note:"" },
+      { type:"song", title:"부름 받아 나선 이 몸", kind:"찬송가 323장", key:"확인 필요", tempo:"느림", note:"" }
+    ],
+    prayer: "", free: "(예시 콘티입니다. 확인 후 삭제됩니다.)", after: ""
+  }
+);
+
 // ───────── 렌더링 ─────────
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
