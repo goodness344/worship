@@ -582,9 +582,6 @@ function renderDetail(id){
     ${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
 
-    ${sec("예배 후 기록")}
-    <div class="card muted">${c.after ? esc(c.after) : "예배를 드린 뒤 받은 은혜, 팀 피드백, 다음에 바꿀 점을 여기에 남깁니다."}</div>
-
     ${sec("옵시디언으로 옮기기")}
     <div class="card">
       <div class="muted" style="font-size:15px">날짜, 본문, 주제, 곡 순서, key, 플레이리스트 링크를 마크다운으로 정리했어요.</div>
