@@ -286,7 +286,8 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
       <div class="card fgrid">
         <div class="fld"><label for="f-date">날짜</label><input id="f-date" type="date" required></div>
         <div class="fld"><label for="f-service">예배</label>
-          <select id="f-service"><option>주일예배</option><option>수요예배</option><option>금요기도회</option><option>특별예배</option></select></div>
+          <select id="f-service"><option>주일예배</option><option>찬양예배</option><option>수요기도회</option><option>성탄절예배</option><option>신년예배</option><option>부활절예배</option><option>추수감사예배</option><option>송구영신예배</option><option value="__new">＋ 직접 입력</option></select>
+          <input id="f-service-new" type="text" placeholder="예배 이름" hidden></div>
         <div class="fld"><label for="f-leader">인도자</label>
           <select id="f-leader" required></select>
           <input id="f-leader-new" type="text" placeholder="새 인도자 이름" hidden></div>
@@ -600,6 +601,11 @@ function leaderOptions(){
     names.map(n=>`<option>${esc(n)}</option>`).join("") +
     `<option value="${NEW_LEADER}">＋ 새 인도자 직접 입력</option>`;
 }
+$("#f-service").addEventListener("change", e => {
+  const isNew = e.target.value==="__new";
+  $("#f-service-new").hidden = !isNew;
+  if(isNew) $("#f-service-new").focus();
+});
 $("#f-leader").addEventListener("change", e => {
   const isNew = e.target.value===NEW_LEADER;
   $("#f-leader-new").hidden = !isNew;
@@ -645,13 +651,14 @@ $("#f-flow").addEventListener("click", e => {
 $("#addSong").onclick = () => { fflow.push(blankSong()); drawFlow(); saveDraft(); };
 $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDraft(); };
 
-const FIELDS = ["date","service","leader","leader-new","status","theme","main","tempo","refs","sheet","playlist","prayer","free"];
+const FIELDS = ["date","service","service-new","leader","leader-new","status","theme","main","tempo","refs","sheet","playlist","prayer","free"];
 function readForm(){ const o={}; FIELDS.forEach(k=>o[k]=$("#f-"+k).value); o.flow=fflow; return o; }
 function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(readForm())); }catch(e){} }
 function loadDraft(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){}
   if(d){ FIELDS.forEach(k=>{ if(d[k]!==undefined) $("#f-"+k).value=d[k]; }); fflow=d.flow||[];
-         $("#f-leader-new").hidden = $("#f-leader").value!==NEW_LEADER; }
+         $("#f-leader-new").hidden = $("#f-leader").value!==NEW_LEADER;
+         $("#f-service-new").hidden = $("#f-service").value!=="__new"; }
   if(!fflow.length) fflow=[blankSong(),blankSong(),blankMoment(),blankSong(),blankSong()];
   drawFlow();
 }
@@ -664,7 +671,7 @@ function initForm(){
 
 $("#resetF").onclick = () => {
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
-  $("#f").reset(); fflow=[]; $("#f-leader-new").hidden=true; $("#fout").classList.remove("on"); $("#ftoast").textContent="";
+  $("#f").reset(); fflow=[]; $("#f-leader-new").hidden=true; $("#f-service-new").hidden=true; $("#fout").classList.remove("on"); $("#ftoast").textContent="";
   loadDraft();
 };
 
@@ -677,7 +684,7 @@ $("#f").addEventListener("submit", async e => {
     ? {type:"song", title:f.title.trim(), kind:f.kind, key:f.key.trim()||"확인 필요", tempo:f.tempo.trim(), note:f.note.trim()}
     : {type:"moment", label:f.label, title:f.title.trim(), note:f.note.trim()});
   const data = {
-    date:v.date, service:v.service, leader, status:v.status,
+    date:v.date, service:(v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", leader, status:v.status,
     theme:v.theme.trim(), mainText:v.main.trim(), tempo:v.tempo,
     refs:v.refs.split("\n").map(s=>s.trim()).filter(Boolean),
     flow, prayer:v.prayer.trim(), free:v.free.trim(),
