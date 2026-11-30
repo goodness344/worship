@@ -246,6 +246,8 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .medi.open{max-height:none}
 .medi.open::after{display:none}
 .more-btn{display:block;margin:10px 0 0 auto;padding:6px 14px;font-size:14px}
+.song h3 .keyp{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.song h3 + p{margin-top:6px}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--muted)}
 @media (max-width:520px){
   .row{grid-template-columns:1fr auto}
@@ -527,6 +529,9 @@ function toMarkdown(c){
   return lines.join("\n");
 }
 
+// 찬양 흐름 제목 옆 key: (D), (D→E) — 미정이면 표시 안 함
+const keyParen = k => { k=(k||"").trim(); if(!k || k==="확인 필요") return "";
+  return ` <span class="keyp">(${esc(k.replace(/\s*(->|=>|-|~)\s*/g,"→"))})</span>`; };
 // 곡 key 표시: "D", "D→E" (D->E, D-E 도 화살표로), 미정이면 표시 안 함
 const keyTag = k => { k=(k||"").trim(); if(!k || k==="확인 필요") return "";
   return `<span class="key">${esc(k.replace(/\s*(->|=>|-|~)\s*/g,"→"))}</span>`; };
@@ -539,8 +544,7 @@ function renderDetail(id){
     if(f.type==="song"){ n++; return `<li class="song">
       <div class="num">${n}</div>
       <div class="body card">
-        <h3>${esc(f.title)}</h3>
-        <div class="meta"><span class="chip">${esc(f.kind)}</span><span class="chip key">key ${esc(f.key)}</span>${f.tempo?`<span class="chip">${esc(f.tempo)}</span>`:""}${f.ref?`<span class="chip">${esc(f.ref)}</span>`:""}</div>
+        <h3>${esc(f.title)}${keyParen(f.key)}</h3>
         ${f.note?`<p>${esc(f.note)}</p>`:""}
         <div class="links"><a href="${yt(f.title+" 찬양")}" target="_blank" rel="noopener">유튜브에서 듣기 ↗</a></div>
       </div></li>`; }
