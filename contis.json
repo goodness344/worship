@@ -199,5 +199,43 @@
     "meditation": "",
     "prayer": "",
     "id": "c-20261220"
+  },
+  {
+    "flow": [
+      {
+        "type": "song",
+        "title": "사랑",
+        "kind": "워십",
+        "key": "G",
+        "note": "멘트·팀 메모"
+      },
+      {
+        "type": "moment",
+        "label": "나눔",
+        "title": "",
+        "note": ""
+      },
+      {
+        "type": "song",
+        "title": "예수로나의구주삼고",
+        "kind": "찬송가",
+        "key": "D→E",
+        "note": ""
+      }
+    ],
+    "refs": [],
+    "date": "2026-12-27",
+    "service": "주일예배",
+    "leader": "김진승",
+    "theme": "사랑해요",
+    "subtitle": "",
+    "mainText": "",
+    "sheet": "",
+    "playlist": "",
+    "share": true,
+    "verse": "",
+    "meditation": "",
+    "prayer": "",
+    "id": "c-20261227"
   }
 ]
