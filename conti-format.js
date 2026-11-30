@@ -1,0 +1,166 @@
+/* 콘티 노트 형식 (옵시디언 마크다운) ↔ 사이트 데이터
+ *
+ * 노트 모양
+ * ---
+ * share: true
+ * date: 2026-12-13
+ * service: 주일예배
+ * leader: 김진승
+ * theme: "받은 은혜, 흘려보내는 삶"
+ * subtitle: "은혜를 나누는 것은 선택이 아니라 사명입니다"
+ * text: 에베소서 2:10
+ * sheet: "https://..."
+ * playlist: "https://..."
+ * ---
+ *
+ * # 받은 은혜, 흘려보내는 삶
+ *
+ * ## 묵상 말씀
+ * (구절)
+ *
+ * ## 찬양 흐름
+ * 1. 나 같은 죄인 살리신 (찬) | G
+ *     - 멘트·팀 메모
+ * - [나눔] 다니엘기도회 간증
+ *     - 메모
+ * 2. 나의 가장 낮은 마음 | D→E
+ *
+ * ## 묵상 나눔
+ * (자유롭게)
+ *
+ * ## 함께 드리는 기도
+ * (기도문)
+ *
+ * 브라우저에서는 window.ContiFormat, Node에서는 require()로 씀.
+ */
+(function (root) {
+  "use strict";
+
+  const FIELDS = ["date", "service", "leader", "theme", "subtitle", "text", "sheet", "playlist"];
+  const SEC = { verse: "묵상 말씀", flow: "찬양 흐름", meditation: "묵상 나눔", prayer: "함께 드리는 기도" };
+
+  // YAML 값: 특수문자가 있으면 큰따옴표(JSON 문자열)로
+  const yamlVal = v => {
+    v = String(v == null ? "" : v).replace(/\r?\n/g, " ").trim();
+    if (v === "") return '""';
+    return /^[\w가-힣.\-→ ]+$/.test(v) && !/^(true|false|null|yes|no)$/i.test(v) && !/^\d+$/.test(v) ? v : JSON.stringify(v);
+  };
+  const unYaml = v => {
+    v = v.trim();
+    if (v.startsWith('"')) { try { return JSON.parse(v); } catch (e) { return v.slice(1, -1); } }
+    if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+    return v;
+  };
+  const normKey = k => String(k || "").trim().replace(/\s*(->|=>|~|-)\s*/g, "→");
+  const isHymn = f => /^찬송가/.test(f.kind || "");
+
+  /* 사이트 데이터 → 노트 마크다운 */
+  function toNote(c) {
+    const fm = ["---", "share: true"];
+    const vals = {
+      date: c.date, service: c.service, leader: c.leader, theme: c.theme,
+      subtitle: c.subtitle, text: c.mainText, sheet: c.sheet, playlist: c.playlist
+    };
+    FIELDS.forEach(k => { if (vals[k]) fm.push(`${k}: ${k === "date" ? vals[k] : yamlVal(vals[k])}`); });
+    fm.push("---", "");
+    const out = fm.concat([`# ${c.theme || ""}`.trim(), ""]);
+
+    out.push(`## ${SEC.verse}`, c.verse || "", "");
+
+    out.push(`## ${SEC.flow}`);
+    let n = 0;
+    (c.flow || []).forEach(f => {
+      if (!f.title) return;
+      if (f.type === "song") {
+        n++;
+        const key = f.key && f.key !== "확인 필요" ? ` | ${normKey(f.key)}` : "";
+        out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}`);
+      } else {
+        out.push(`- [${f.label || "나눔"}] ${f.title}`);
+      }
+      String(f.note || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => out.push(`    - ${s}`));
+    });
+    out.push("");
+
+    out.push(`## ${SEC.meditation}`, c.meditation || "", "");
+    out.push(`## ${SEC.prayer}`, c.prayer || "", "");
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+  }
+
+  /* 노트 마크다운 → 사이트 데이터 (id는 빌드할 때 붙임) */
+  function parseNote(md) {
+    md = String(md).replace(/\r\n?/g, "\n").replace(/^﻿/, "");
+    const c = { flow: [], refs: [] };
+    let body = md;
+    const m = md.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (m) {
+      body = md.slice(m[0].length);
+      m[1].split("\n").forEach(line => {
+        const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
+        if (kv) c["fm_" + kv[1]] = unYaml(kv[2]);
+      });
+    }
+    c.date = String(c.fm_date || "").slice(0, 10);
+    c.service = c.fm_service || "주일예배";
+    c.leader = c.fm_leader || "";
+    c.theme = c.fm_theme || "";
+    c.subtitle = c.fm_subtitle || "";
+    c.mainText = c.fm_text || "";
+    c.sheet = c.fm_sheet || "";
+    c.playlist = c.fm_playlist || "";
+    c.share = String(c.fm_share).toLowerCase() === "true";
+    Object.keys(c).filter(k => k.startsWith("fm_")).forEach(k => delete c[k]);
+
+    // 섹션 나누기
+    const secs = {}; let cur = null; const h1 = [];
+    body.split("\n").forEach(line => {
+      const h = line.match(/^##\s+(.+?)\s*$/);
+      if (h) { cur = h[1]; secs[cur] = []; return; }
+      if (!cur) { const t = line.match(/^#\s+(.+)$/); if (t) h1.push(t[1].trim()); return; }
+      secs[cur].push(line);
+    });
+    const text = name => (secs[name] || []).join("\n").trim();
+    if (!c.theme && h1.length) c.theme = h1[0];
+    c.verse = text(SEC.verse);
+    c.meditation = text(SEC.meditation);
+    c.prayer = text(SEC.prayer);
+
+    let last = null;
+    (secs[SEC.flow] || []).forEach(line => {
+      if (!line.trim()) return;
+      const note = line.match(/^\s+[-*]\s*(.*)$/);
+      if (note && last) { last.note = last.note ? last.note + "\n" + note[1].trim() : note[1].trim(); return; }
+      const song = line.match(/^\s*\d+[.)]\s*(.+)$/);
+      if (song) {
+        let t = song[1], key = "";
+        const bar = t.lastIndexOf("|");
+        if (bar >= 0) { key = normKey(t.slice(bar + 1)); t = t.slice(0, bar); }
+        t = t.trim();
+        let kind = "워십";
+        if (/\(찬\)\s*$/.test(t)) { kind = "찬송가"; t = t.replace(/\s*\(찬\)\s*$/, ""); }
+        last = { type: "song", title: t.trim(), kind, key: key || "확인 필요", note: "" };
+        c.flow.push(last); return;
+      }
+      const mo = line.match(/^\s*[-*]\s*\[([^\]]+)\]\s*(.*)$/);
+      if (mo) { last = { type: "moment", label: mo[1].trim(), title: mo[2].trim(), note: "" }; c.flow.push(last); }
+    });
+    return c;
+  }
+
+  /* 노트 여러 개 → 정렬된 목록 + id (같은 날 여러 예배면 -2, -3) */
+  function buildList(notes) {
+    const list = notes.map(parseNote).filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.date));
+    list.sort((a, b) => a.date.localeCompare(b.date) || a.service.localeCompare(b.service, "ko"));
+    const seen = {};
+    list.forEach(c => {
+      const base = "c-" + c.date.replace(/-/g, "");
+      seen[base] = (seen[base] || 0) + 1;
+      c.id = seen[base] === 1 ? base : `${base}-${seen[base]}`;
+    });
+    return list;
+  }
+
+  const api = { toNote, parseNote, buildList };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ContiFormat = api;
+})(typeof window !== "undefined" ? window : this);
