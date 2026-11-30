@@ -432,7 +432,7 @@ const statusPill = c => `<span class="pill ${c.status==="확정"?"done":""}">${e
 
 function rowHTML(c){
   return `<a class="row" href="#${c.id}">
-    <span class="d">${c.date.replaceAll("-",".")} · ${esc(c.service)}</span>
+    <span class="d">${c.date.replaceAll("-",".")} (${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]}) · ${esc(c.service)}</span>
     <span class="t">${esc(c.theme)}<small>${esc(c.leader)} · ${esc(c.mainText)} · ${songsOf(c).length}곡</small></span>
   </a>`;
 }
