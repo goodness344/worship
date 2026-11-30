@@ -211,6 +211,10 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .empty-hero{color:var(--muted);text-align:center;padding:28px 18px}
 .chiprow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .row .d{white-space:nowrap}
+/* iOS 사파리 날짜 칸이 박스를 벗어나는 문제 */
+.form input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;line-height:1.4}
+.form input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.fld > *{min-width:0;max-width:100%}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--muted)}
 @media (max-width:520px){
   .row{grid-template-columns:1fr auto}
