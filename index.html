@@ -566,7 +566,6 @@ function renderDetail(id){
     <div class="card">
       ${verseBlock}
       <div class="gl">
-        <div class="gl-k">찬양 흐름</div>
         <ol class="gl-flow">${(()=>{let n=0;return c.flow.map(f=>f.type==="song"
           ? `<li><span class="no">${++n}</span><span class="st">${esc(f.title)}${/^찬송가/.test(f.kind||"")?" (찬)":""}</span>${keyTag(f.key)}</li>`
           : `<li class="m"><span class="no">${esc(f.label)}</span>${esc(f.title)}</li>`).join("");})()}</ol>
