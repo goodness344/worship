@@ -548,6 +548,13 @@ function renderDetail(id){
       <div class="card"><b>${esc(f.title)}</b>${esc(f.note||"")}</div></li>`;
   }).join("");
 
+  // 섹션 번호: 보이는 섹션만 01부터 차례로
+  let secNo=0; const sec = t => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}</h2>`;
+  // 묵상 말씀: 구절도 본문도 없으면 칸을 숨김
+  const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
+        <div class="gl-k">묵상 말씀</div>
+        ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
+      </div>` : "";
   $("#detail").innerHTML = `
     <a class="back" href="#home">← 콘티 목록</a>
     <div class="det-head">
@@ -558,10 +565,7 @@ function renderDetail(id){
     </div>
 
     <div class="card">
-      <div class="gl">
-        <div class="gl-k">묵상 말씀</div>
-        ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p><div class="gl-src">${esc(c.mainText)}</div>` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
-      </div>
+      ${verseBlock}
       <div class="gl">
         <div class="gl-k">찬양 흐름</div>
         <ol class="gl-flow">${(()=>{let n=0;return c.flow.map(f=>f.type==="song"
@@ -570,24 +574,22 @@ function renderDetail(id){
       </div>
     </div>
 
-    <h2 class="sec"><span class="n">01</span>묵상 나눔</h2>
-    <div class="card">${c.meditation
-      ? `<div class="medi" id="medi">${esc(c.meditation)}</div><button type="button" class="ghost more-btn" id="mediMore" hidden>더보기</button>`
-      : `<span class="muted">아직 묵상 나눔이 없어요.</span>`}</div>
+    ${c.meditation ? `${sec("묵상 나눔")}
+    <div class="card"><div class="medi" id="medi">${esc(c.meditation)}</div><button type="button" class="ghost more-btn" id="mediMore" hidden>더보기</button></div>` : ""}
 
-    <h2 class="sec"><span class="n">02</span>찬양 흐름</h2>
+    ${sec("찬양 흐름")}
     <ol class="timeline">${flow}</ol>
 
-    <h2 class="sec"><span class="n">03</span>함께 드리는 기도</h2>
+    ${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
 
-    <h2 class="sec"><span class="n">04</span>인도자 메모</h2>
+    ${sec("인도자 메모")}
     <div class="card free">${esc(c.free)}</div>
 
-    <h2 class="sec"><span class="n">05</span>예배 후 기록</h2>
+    ${sec("예배 후 기록")}
     <div class="card muted">${c.after ? esc(c.after) : "예배를 드린 뒤 받은 은혜, 팀 피드백, 다음에 바꿀 점을 여기에 남깁니다."}</div>
 
-    <h2 class="sec"><span class="n">06</span>옵시디언으로 옮기기</h2>
+    ${sec("옵시디언으로 옮기기")}
     <div class="card">
       <div class="muted" style="font-size:15px">날짜, 본문, 주제, 곡 순서, key, 플레이리스트 링크를 마크다운으로 정리했어요.</div>
       <div class="actions">
