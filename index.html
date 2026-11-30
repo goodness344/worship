@@ -396,19 +396,19 @@ const CONTIS = [
       ["요한복음 21:15–18", "내 양을 먹이라. 사랑의 고백이 사명으로"]
     ],
     flow: [
-      { type:"song", title:"나 같은 죄인 살리신", kind:"찬송가 305장", key:"확인 필요", tempo:"느림", level:1,
+      { type:"song", title:"나 같은 죄인 살리신", kind:"찬송가 305장", key:"G", tempo:"느림", level:1,
         note:"세리의 기도처럼 '불쌍히 여기소서'에서 시작합니다. 모든 은혜의 출발점을 고백하는 곡." , ref:"누가복음 18:13" },
-      { type:"song", title:"나의 가장 낮은 마음", kind:"워십", key:"확인 필요", tempo:"느림", level:1,
+      { type:"song", title:"나의 가장 낮은 마음", kind:"워십", key:"D", tempo:"느림", level:1,
         note:"받은 은혜 앞에서 낮아지는 마음. 1번 곡의 고백을 이어 갑니다.", ref:"누가복음 18:14" },
       { type:"moment", label:"나눔", title:"다니엘기도회 간증 + 감사기도",
         note:"인도자가 1~2분 짧게 간증하고, 회중은 '내게 주신 은혜 한 가지'를 떠올리며 감사기도." },
-      { type:"song", title:"사랑하는 자들아", kind:"말씀송", key:"확인 필요", tempo:"중간", level:2,
+      { type:"song", title:"사랑하는 자들아", kind:"말씀송", key:"E", tempo:"중간", level:2,
         note:"고린도전서 13:7을 읽고 시작합니다. 받은 사랑이 서로 사랑하는 것으로 흘러갑니다.", ref:"요한1서 4:7" },
-      { type:"song", title:"부르신 곳에서", kind:"워십", key:"확인 필요", tempo:"중간 → 고조", level:3,
+      { type:"song", title:"부르신 곳에서", kind:"워십", key:"A", tempo:"중간 → 고조", level:3,
         note:"'내 양을 먹이라'와 에베소서 2:10. 지금 내가 있는 자리가 사명의 자리라는 고백.", ref:"요한복음 21:15" },
       { type:"moment", label:"기도", title:"함께 기도",
         note:"아래 기도문을 회중 기도로 함께 드립니다." },
-      { type:"song", title:"부름 받아 나선 이 몸", kind:"찬송가 323장", key:"확인 필요", tempo:"빠름 (업템포 편곡)", level:4,
+      { type:"song", title:"부름 받아 나선 이 몸", kind:"찬송가 323장", key:"D→E", tempo:"빠름 (업템포 편곡)", level:4,
         note:"파송. 결단을 노래하며 마무리합니다. 대안: 내 모든 삶의 행동 주 안에.", ref:"에베소서 2:10" }
     ],
     prayer: "내게 주신 은혜에 감사합니다.\n어떻게, 누구에게 이 은혜들을 나누며 살지\n지혜를 주시고, 사람을 만나게 해 주시고, 감동을 주세요.",
@@ -544,9 +544,8 @@ function renderDetail(id){
     if(f.type==="song"){ n++; return `<li class="song">
       <div class="num">${n}</div>
       <div class="body card">
-        <h3>${esc(f.title)}${keyParen(f.key)}</h3>
+        <h3>${esc(f.title)}${/^찬송가/.test(f.kind||"")?" (찬)":""}${keyParen(f.key)}</h3>
         ${f.note?`<p>${esc(f.note)}</p>`:""}
-        <div class="links"><a href="${yt(f.title+" 찬양")}" target="_blank" rel="noopener">유튜브에서 듣기 ↗</a></div>
       </div></li>`; }
     return `<li class="moment"><div class="icon">${esc(f.label)}</div>
       <div class="card"><b>${esc(f.title)}</b>${esc(f.note||"")}</div></li>`;
