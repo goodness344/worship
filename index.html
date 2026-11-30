@@ -334,7 +334,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 
   <section class="view" id="v-new">
     <h2 class="sec" style="margin-top:0">콘티 입력</h2>
-    <p class="help" style="margin:0 0 16px">다 입력한 뒤, 맨 하단 “마크다운 복사하기” 버튼을 누르시고 김진승 형제에게 보내주시면 사이트에 반영됩니다. 입력중인 내용은 임시저장 돼 있어 수정이 가능합니다.</p>
+    <p class="help" style="margin:0 0 16px">전체를 입력한 뒤, 맨 하단 “마크다운 복사하기” 버튼을 누르시고 김진승 형제에게 보내주시면 사이트에 반영됩니다. 입력중인 내용은 임시저장 돼 있어 수정이 가능합니다.</p>
     <div id="loadNote" class="loadnote" hidden></div>
     <form id="f" class="form" autocomplete="off">
       <div class="card fgrid">
@@ -785,7 +785,7 @@ function loadIntoForm(c){
   drawFlow(); saveDraft();
   $("#fout").classList.remove("on"); $("#ftoast").textContent = "";
   const n = $("#loadNote");
-  n.innerHTML = `콘티 내용을 수정하시고 “마크다운 복사하기” 버튼을 누르시고 김진승 형제에게 보내주시면 수정된 내용이 반영됩니다.`;
+  n.innerHTML = `내용을 수정하시고 “마크다운 복사하기” 버튼을 누르시고 김진승 형제에게 보내주시면 수정된 내용이 반영됩니다.`;
   n.hidden = false;
   location.hash = "new";
 }
