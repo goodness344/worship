@@ -70,15 +70,16 @@
     out.push(`## ${SEC.flow}`);
     let n = 0;
     (c.flow || []).forEach(f => {
-      if (!f.title) return;
+      if (!f.title && f.type === "song") return;
       if (f.type === "song") {
         n++;
-        const key = f.key && f.key !== "확인 필요" ? ` | ${normKey(f.key)}` : "";
+        const key = f.key && f.key !== "확인 필요" ? ` - ${normKey(f.key)}` : "";
         out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}`);
       } else {
-        out.push(`- [${f.label || "나눔"}] ${f.title}`);
+        out.push(f.label || "나눔");
+        if (f.title) out.push(f.title);
       }
-      String(f.note || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => out.push(`    - ${s}`));
+      String(f.note || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => out.push(s));
     });
     out.push("");
 
@@ -125,24 +126,35 @@
     c.meditation = text(SEC.meditation);
     c.prayer = text(SEC.prayer);
 
+    // 찬양 흐름 읽기
+    //  곡:   1. 은혜 - D   /  2. 곡 (찬) - D-E   (예전 모양 "| D"도 읽음)
+    //  메모: 곡 아래 줄에 그냥 쓰기 (앞에 "- "가 있어도 됨)
+    //  나눔·기도: "나눔" 또는 "나눔:"만 쓰고 다음 줄부터 내용 (한 줄에 "나눔: 내용"도 됨)
+    //            예전 모양 "- [나눔] 내용"도 읽음
+    const KEY = "[A-Ga-g][#b♯♭]?m?(?:\\s*(?:→|->|=>|~|-)\\s*[A-Ga-g][#b♯♭]?m?)?";
+    const keyRe = new RegExp("\\s*[-|]\\s*(" + KEY + ")\\s*$");
+    const addNote = (it, t) => { if (t) it.note = it.note ? it.note + "\n" + t : t; };
     let last = null;
     (secs[SEC.flow] || []).forEach(line => {
-      if (!line.trim()) return;
-      const note = line.match(/^\s+[-*]\s*(.*)$/);
-      if (note && last) { last.note = last.note ? last.note + "\n" + note[1].trim() : note[1].trim(); return; }
+      if (!line.trim() || /^\s*%%.*%%\s*$/.test(line)) return;
       const song = line.match(/^\s*\d+[.)]\s*(.+)$/);
       if (song) {
         let t = song[1], key = "";
-        const bar = t.lastIndexOf("|");
-        if (bar >= 0) { key = normKey(t.slice(bar + 1)); t = t.slice(0, bar); }
+        const km = t.match(keyRe);
+        if (km) { key = normKey(km[1]); t = t.slice(0, km.index); }
+        else { const bar = t.lastIndexOf("|"); if (bar >= 0) { key = normKey(t.slice(bar + 1)); t = t.slice(0, bar); } }
         t = t.trim();
         let kind = "워십";
         if (/\(찬\)\s*$/.test(t)) { kind = "찬송가"; t = t.replace(/\s*\(찬\)\s*$/, ""); }
         last = { type: "song", title: t.trim(), kind, key: key || "확인 필요", note: "" };
         c.flow.push(last); return;
       }
-      const mo = line.match(/^\s*[-*]\s*\[([^\]]+)\]\s*(.*)$/);
-      if (mo) { last = { type: "moment", label: mo[1].trim(), title: mo[2].trim(), note: "" }; c.flow.push(last); }
+      const mo = line.match(/^\s*[-*]\s*\[([^\]]+)\]\s*(.*)$/)
+              || line.match(/^\s*(?:[-*]\s*)?(나눔|기도)\s*(?::\s*(.*))?$/);
+      if (mo) { last = { type: "moment", label: mo[1].trim(), title: (mo[2] || "").trim(), note: "" }; c.flow.push(last); return; }
+      if (!last) return;
+      const t = line.trim().replace(/^[-*]\s*/, "");
+      if (last.type === "moment" && !last.title) last.title = t; else addNote(last, t);
     });
     return c;
   }
