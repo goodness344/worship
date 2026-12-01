@@ -6,14 +6,14 @@
  * date: 2026-12-13
  * service: 주일예배
  * leader: 김진승
- * theme: "받은 은혜, 흘려보내는 삶"
+ * title: "받은 은혜, 흘려보내는 삶"
  * subtitle: "은혜를 나누는 것은 선택이 아니라 사명입니다"
- * text: 에베소서 2:10
+ * message: 에베소서 2:10
  * sheet: "https://..."
  * playlist: "https://..."
  * ---
  *
- * # 받은 은혜, 흘려보내는 삶
+ * (예전 노트의 theme·text, 본문 맨 위 "# 제목" 줄도 그대로 읽음)
  *
  * ## 묵상 말씀
  * (구절)
@@ -36,7 +36,7 @@
 (function (root) {
   "use strict";
 
-  const FIELDS = ["date", "service", "leader", "theme", "subtitle", "text", "sheet", "playlist"];
+  const FIELDS = ["date", "service", "leader", "title", "subtitle", "message", "sheet", "playlist"];
   const SEC = { verse: "묵상 말씀", flow: "찬양 흐름", meditation: "묵상 나눔", prayer: "함께 드리는 기도" };
 
   // YAML 값: 특수문자가 있으면 큰따옴표(JSON 문자열)로
@@ -58,12 +58,12 @@
   function toNote(c) {
     const fm = ["---", "share: true"];
     const vals = {
-      date: c.date, service: c.service, leader: c.leader, theme: c.theme,
-      subtitle: c.subtitle, text: c.mainText, sheet: c.sheet, playlist: c.playlist
+      date: c.date, service: c.service, leader: c.leader, title: c.theme,
+      subtitle: c.subtitle, message: c.mainText, sheet: c.sheet, playlist: c.playlist
     };
     FIELDS.forEach(k => { if (vals[k]) fm.push(`${k}: ${k === "date" ? vals[k] : yamlVal(vals[k])}`); });
     fm.push("---", "");
-    const out = fm.concat([`# ${c.theme || ""}`.trim(), ""]);
+    const out = fm;
 
     out.push(`## ${SEC.verse}`, c.verse || "", "");
 
@@ -103,9 +103,9 @@
     c.date = String(c.fm_date || "").slice(0, 10);
     c.service = c.fm_service || "주일예배";
     c.leader = c.fm_leader || "";
-    c.theme = c.fm_theme || "";
+    c.theme = c.fm_title || c.fm_theme || "";
     c.subtitle = c.fm_subtitle || "";
-    c.mainText = c.fm_text || "";
+    c.mainText = c.fm_message || c.fm_text || "";
     c.sheet = c.fm_sheet || "";
     c.playlist = c.fm_playlist || "";
     c.share = String(c.fm_share).toLowerCase() === "true";
