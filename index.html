@@ -284,6 +284,17 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 .hero-card .date{display:block;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .hero-card .date .band{background:none;color:var(--ink);padding:0;border-radius:0;font-weight:700;font-size:16px;line-height:1.4}
 .hero-card .date .band .dd{color:var(--ink)}
+
+/* 목록 줄 오른쪽 악보·플레이리스트 버튼 (2026-12-01) */
+.row{grid-template-columns:auto 1fr auto;cursor:pointer}
+.row .t a{color:inherit;text-decoration:none}
+.row .btns{display:flex;gap:6px}
+.row .ibtn{width:32px;height:32px}
+.row .ibtn svg{width:14px;height:14px}
+@media (max-width:520px){
+  .row{grid-template-columns:1fr auto}
+  .row .d{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -404,10 +415,12 @@ const sorted = () => [...CONTIS].sort((a,b)=>b.date.localeCompare(a.date));
 const statusPill = c => `<span class="pill ${c.status==="확정"?"done":""}">${esc(c.status)}</span>`;
 
 function rowHTML(c){
-  return `<a class="row" href="#${c.id}">
+  const sub = [c.leader, c.mainText, songsOf(c).length+"곡"].filter(Boolean).map(esc).join(" · ");
+  return `<div class="row" data-go="${c.id}" role="link" tabindex="0">
     <span class="d">${c.date.replaceAll("-",".")} (${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]}) · ${esc(c.service)}</span>
-    <span class="t">${esc(c.theme)}<small>${esc(c.leader)} · ${esc(c.mainText)} · ${songsOf(c).length}곡</small></span>
-  </a>`;
+    <span class="t"><a href="#${c.id}">${esc(c.theme)}</a><small>${sub}</small></span>
+    ${linkBtns(c)}
+  </div>`;
 }
 
 const ICON_SHEET = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
@@ -450,6 +463,16 @@ function renderHome(){
       : `<div class="empty" style="border-top:0">지난 콘티가 여기에 쌓입니다.</div>`) +
     `<a class="more" href="#archive">전체 보기 → 아카이브</a>`;
 }
+
+// 목록 줄: 줄 어디를 눌러도 콘티로, 악보·플레이리스트 버튼은 새 창
+document.addEventListener("click", e => {
+  if(e.target.closest("a")) return;
+  const row = e.target.closest(".row[data-go]"); if(row) location.hash = row.dataset.go;
+});
+document.addEventListener("keydown", e => {
+  const row = e.target.closest && e.target.closest(".row[data-go]");
+  if(row && e.target===row && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); location.hash = row.dataset.go; }
+});
 
 $("#hero").addEventListener("click", e => {
   if(e.target.closest("a")) return;
