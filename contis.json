@@ -113,10 +113,9 @@
         "note": ""
       },
       {
-        "type": "song",
-        "title": "나눔",
-        "kind": "워십",
-        "key": "확인 필요",
+        "type": "moment",
+        "label": "나눔",
+        "title": "",
         "note": ""
       },
       {
@@ -134,10 +133,9 @@
         "note": ""
       },
       {
-        "type": "song",
-        "title": "함께 기도",
-        "kind": "워십",
-        "key": "확인 필요",
+        "type": "moment",
+        "label": "기도",
+        "title": "",
         "note": ""
       }
     ],
