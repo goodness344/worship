@@ -113,9 +113,10 @@
         "note": ""
       },
       {
-        "type": "moment",
-        "label": "나눔",
-        "title": "",
+        "type": "song",
+        "title": "나눔",
+        "kind": "워십",
+        "key": "확인 필요",
         "note": ""
       },
       {
@@ -130,7 +131,14 @@
         "title": "내 삶의 이유라 (후렴) — E",
         "kind": "워십",
         "key": "확인 필요",
-        "note": "함께 기도"
+        "note": ""
+      },
+      {
+        "type": "song",
+        "title": "함께 기도",
+        "kind": "워십",
+        "key": "확인 필요",
+        "note": ""
       }
     ],
     "refs": [],
