@@ -322,7 +322,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
     <h2 class="sec" style="margin-top:0">전체 콘티</h2>
     <div class="filters">
       <label class="sr" for="q" hidden>검색</label>
-      <input id="q" type="search" placeholder="곡 이름, 인도자, 본문, 주제로 찾기">
+      <input id="q" type="search" placeholder="곡 이름, 인도자, 본문, 제목으로 찾기">
       <label for="leader" hidden>인도자</label>
       <select id="leader"><option value="">모든 인도자</option></select>
     </div>
@@ -352,10 +352,10 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
         <div class="fld"><label for="f-leader">인도자</label>
           <select id="f-leader" required></select>
           <input id="f-leader-new" type="text" placeholder="새 인도자 이름" hidden></div>
-        <div class="fld wide"><label for="f-theme">주제</label><input id="f-theme" type="text" placeholder="예: 받은 은혜, 흘려보내는 삶"></div>
-        <div class="fld wide"><label for="f-subtitle">간단한 설명 <span class="muted">(주제 아래 한 줄, 선택)</span></label><input id="f-subtitle" type="text" placeholder="예: 은혜를 나누는 것은 선택이 아니라 사명입니다"></div>
-        <div class="fld"><label for="f-main">대표 본문</label><input id="f-main" type="text" placeholder="예: 에베소서 2:10"></div>
-        <div class="fld wide"><label for="f-verse">묵상 본문 말씀 <span class="muted">(대표 본문 구절, 선택)</span></label><textarea id="f-verse" rows="3"></textarea></div>
+        <div class="fld wide"><label for="f-theme">제목</label><input id="f-theme" type="text" placeholder="예: 받은 은혜, 흘려보내는 삶"></div>
+        <div class="fld wide"><label for="f-subtitle">간단한 설명 <span class="muted">(제목 아래 한 줄, 선택)</span></label><input id="f-subtitle" type="text" placeholder="예: 은혜를 나누는 것은 선택이 아니라 사명입니다"></div>
+        <div class="fld"><label for="f-main">본문 장절 <span class="muted">(선택)</span></label><input id="f-main" type="text" placeholder="예: 에베소서 2:10"></div>
+        <div class="fld wide"><label for="f-verse">말씀 본문 <span class="muted">(구절, 선택)</span></label><textarea id="f-verse" rows="3"></textarea></div>
         <div class="fld wide"><label for="f-meditation">묵상 나눔 <span class="muted">(인도자가 쓴 묵상을 그대로, 길어도 괜찮아요)</span></label><textarea id="f-meditation" rows="10"></textarea></div>
       </div>
 
@@ -482,7 +482,7 @@ function renderDetail(id){
 
   // 섹션 번호: 보이는 섹션만 01부터 차례로
   let secNo=0; const sec = t => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}</h2>`;
-  // 묵상 말씀: 구절도 본문도 없으면 칸을 숨김
+  // 말씀 본문: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
         ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
       </div>` : "";
@@ -517,7 +517,7 @@ function renderDetail(id){
 
     ${sec("옵시디언으로 옮기기")}
     <div class="card">
-      <div class="muted" style="font-size:15px">이 콘티를 옵시디언 노트 형식(날짜, 본문, 주제, 묵상, 찬양 흐름과 key, 플레이리스트 링크)으로 정리했어요. 그대로 붙여 넣으면 됩니다.</div>
+      <div class="muted" style="font-size:15px">이 콘티를 옵시디언 노트 형식(날짜, 본문, 제목, 묵상, 찬양 흐름과 key, 플레이리스트 링크)으로 정리했어요. 그대로 붙여 넣으면 됩니다.</div>
       <div class="actions">
         <button id="copyMd">마크다운 복사</button>
         <button class="ghost" id="showMd">미리 보기</button>

@@ -15,7 +15,7 @@
  *
  * (예전 노트의 theme·text, 본문 맨 위 "# 제목" 줄도 그대로 읽음)
  *
- * ## 묵상 말씀
+ * ## 말씀 본문   (예전 이름 "묵상 말씀"도 읽음)
  * (구절)
  *
  * ## 찬양 흐름
@@ -37,7 +37,7 @@
   "use strict";
 
   const FIELDS = ["date", "service", "leader", "title", "subtitle", "message", "sheet", "playlist"];
-  const SEC = { verse: "묵상 말씀", flow: "찬양 흐름", meditation: "묵상 나눔", prayer: "함께 드리는 기도" };
+  const SEC = { verse: "말씀 본문", flow: "찬양 흐름", meditation: "묵상 나눔", prayer: "함께 드리는 기도" };
 
   // YAML 값: 특수문자가 있으면 큰따옴표(JSON 문자열)로
   const yamlVal = v => {
@@ -121,7 +121,7 @@
     });
     const text = name => (secs[name] || []).join("\n").trim();
     if (!c.theme && h1.length) c.theme = h1[0];
-    c.verse = text(SEC.verse);
+    c.verse = text(SEC.verse) || text("묵상 말씀");
     c.meditation = text(SEC.meditation);
     c.prayer = text(SEC.prayer);
 
