@@ -100,42 +100,42 @@
     "flow": [
       {
         "type": "song",
-        "title": "주의 음성을 내가 들으니 — G",
-        "kind": "워십",
-        "key": "확인 필요",
+        "title": "주의 음성을 내가 들으니",
+        "kind": "찬송가",
+        "key": "G",
         "note": ""
       },
       {
         "type": "song",
-        "title": "변찮는 주님의 사랑과 — G",
-        "kind": "워십",
-        "key": "확인 필요",
+        "title": "변찮는 주님의 사랑과",
+        "kind": "찬송가",
+        "key": "G",
         "note": ""
       },
       {
         "type": "moment",
         "label": "나눔",
-        "title": "",
+        "title": "바리세인과 세리의 기도, 내려놓음",
         "note": ""
       },
       {
         "type": "song",
-        "title": "시선 — E",
+        "title": "시선",
         "kind": "워십",
-        "key": "확인 필요",
+        "key": "E",
         "note": ""
       },
       {
         "type": "song",
-        "title": "내 삶의 이유라 (후렴) — E",
+        "title": "내 삶의 이유라",
         "kind": "워십",
-        "key": "확인 필요",
-        "note": ""
+        "key": "E",
+        "note": "후렴만"
       },
       {
         "type": "moment",
         "label": "기도",
-        "title": "",
+        "title": "삶의 이유되시는 하나님께 맡기고 내려놓는 우리가 되길.",
         "note": ""
       }
     ],
