@@ -305,6 +305,30 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 
 /* 말씀 본문: 노트의 줄바꿈 그대로 (2026-12-02) */
 .gl-verse{white-space:pre-line}
+
+/* 소통 (2026-12-02) */
+.talk-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;vertical-align:middle}
+.talk-btn b{color:var(--accent)}
+.talk-btn:hover{color:var(--accent)}
+.row .talk-btn{display:flex;margin-top:3px}
+.meta6 .talk-btn{margin-left:12px}
+.hero-card .leader{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-card .leader .btns{margin-left:auto}
+.talk{grid-column:1/-1;margin-top:10px;padding:12px;border-radius:10px;background:#eef3ef;cursor:auto}
+.hero-card .talk{background:#f6f9f6}
+.talk-list{display:grid;gap:10px;margin-bottom:10px}
+.talk-item{display:grid;grid-template-columns:30px 1fr;gap:9px}
+.talk-av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700}
+.talk-who{font-size:13.5px;font-weight:700}
+.talk-who span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.talk-item p{margin:1px 0 0;font-size:14.5px;white-space:pre-line;word-break:break-word}
+.talk-empty{margin:0;font-size:13.5px;color:var(--muted)}
+.talk-form{display:grid;grid-template-columns:84px 1fr auto;gap:6px}
+.talk-form input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+.talk-form button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;background:var(--accent);color:#f3f1e6;padding:0 14px;cursor:pointer}
+.talk-form button:disabled{opacity:.6}
+.talk-msg{grid-column:1/-1;margin:0;font-size:13px;color:#b0452c}
+.talk-msg:empty{display:none}
 </style>
 </head>
 <body>
@@ -409,6 +433,8 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 <footer><div class="wrap">콘티는 옵시디언 <b>10 Worship/찬양콘티</b> 노트를 기준으로 올립니다.</div></footer>
 
 <script src="conti-format.js"></script>
+<script src="talk-config.js"></script>
+<script src="talk.js"></script>
 <script>
 const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 
@@ -428,8 +454,9 @@ function rowHTML(c){
   const sub = [c.leader, c.mainText, songsOf(c).length+"곡"].filter(Boolean).map(esc).join(" · ");
   return `<div class="row" data-go="${c.id}" role="link" tabindex="0">
     <span class="d">${c.date.replaceAll("-",".")} (${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]}) · ${esc(c.service)}</span>
-    <span class="t"><a href="#${c.id}">${esc(c.theme)}</a><small>${sub}</small></span>
+    <span class="t"><a href="#${c.id}">${esc(c.theme)}</a><small>${sub}</small>${Talk.button(c)}</span>
     ${linkBtns(c)}
+    ${Talk.panel(c)}
   </div>`;
 }
 
@@ -450,7 +477,8 @@ function heroHTML(c){
     <div class="date"><span class="band"><span class="dd">${fmtDate(c.date)}</span> · ${esc(c.service)}</span></div>
     <a class="title" href="#${c.id}">${esc(c.theme)}</a>
     <ol class="songs">${songsOf(c).map(s=>`<li>${esc(s.title)}</li>`).join("")}</ol>
-    <div class="leader"><span>인도 ${esc(c.leader)}</span>${linkBtns(c)}</div>
+    <div class="leader"><span>인도 ${esc(c.leader)}</span>${Talk.button(c)}${linkBtns(c)}</div>
+    ${Talk.panel(c)}
   </div>`;
 }
 
@@ -476,7 +504,7 @@ function renderHome(){
 
 // 목록 줄: 줄 어디를 눌러도 콘티로, 악보·플레이리스트 버튼은 새 창
 document.addEventListener("click", e => {
-  if(e.target.closest("a")) return;
+  if(e.target.closest("a, button, input, .talk")) return;
   const row = e.target.closest(".row[data-go]"); if(row) location.hash = row.dataset.go;
 });
 document.addEventListener("keydown", e => {
@@ -485,7 +513,7 @@ document.addEventListener("keydown", e => {
 });
 
 $("#hero").addEventListener("click", e => {
-  if(e.target.closest("a")) return;
+  if(e.target.closest("a, button, input, .talk")) return;
   const card = e.target.closest("[data-go]"); if(card) location.hash = card.dataset.go;
 });
 
@@ -522,7 +550,8 @@ function renderDetail(id){
   $("#detail").innerHTML = `
     <a class="back" href="#home">← 콘티 목록</a>
     <div class="det-head">
-      <div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}</span></div>${linkBtns(c)}</div>
+      <div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div>
+      ${Talk.panel(c)}
       <i class="metarule" aria-hidden="true"></i>
       <h2>${esc(c.theme)}</h2>
       <div class="muted">${esc(c.subtitle)}</div>
@@ -785,7 +814,7 @@ fetch("contis.json", {cache: "no-cache"})
   .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
   .then(list => { CONTIS = list; })
   .catch(() => { window.LOAD_ERR = true; })
-  .finally(route);
+  .finally(() => { route(); Talk.loadCounts(); });
 </script>
 </body>
 </html>

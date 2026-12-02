@@ -161,7 +161,7 @@
 
   /* 노트 여러 개 → 정렬된 목록 + id (같은 날 여러 예배면 -2, -3) */
   function buildList(notes) {
-    const list = notes.map(parseNote).filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.date));
+    const list = notes.map(n => { if (typeof n === "string") return parseNote(n); const c = parseNote(n.text); if (n.file) c.file = n.file; return c; }).filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.date));
     list.sort((a, b) => a.date.localeCompare(b.date) || a.service.localeCompare(b.service, "ko"));
     const seen = {};
     list.forEach(c => {

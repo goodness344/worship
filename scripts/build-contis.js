@@ -7,7 +7,7 @@ const { buildList } = require("../conti-format.js");
 const root = path.join(__dirname, "..");
 const dir = path.join(root, "contis");
 const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith(".md")) : [];
-const notes = files.map(f => fs.readFileSync(path.join(dir, f), "utf8"));
+const notes = files.map(f => ({ text: fs.readFileSync(path.join(dir, f), "utf8"), file: f.replace(/\.md$/i, "") }));
 const list = buildList(notes);
 
 const skipped = files.length - list.length;
