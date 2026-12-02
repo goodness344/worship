@@ -392,9 +392,13 @@ header.site{padding-top:calc(30px + env(safe-area-inset-top, 0px))}
 #ptr.spin svg{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 html.standalone,html.standalone body{overscroll-behavior-y:contain}
+/* 아이폰 맨 위(시계·배터리 줄) 뿌옇게 보이지 않게: 그 높이만큼 초록 띠를 고정 (2026-12-02)
+   사파리는 화면 맨 위에 붙은 고정 띠의 색으로 상단을 칠함 */
+#topfill{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);background:#2e5a45;z-index:60;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="topfill" aria-hidden="true"></div>
 <header class="site">
   <div class="wrap">
     <div class="brandrow">
