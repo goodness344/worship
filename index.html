@@ -560,12 +560,12 @@ input, select, textarea{font-size:16px}
 
   <section class="view" id="v-songs">
     <div class="seg" id="songSeg" role="tablist">
-      <button type="button" data-v="used" role="tab" class="on">부른 곡 <small id="cntUsed"></small></button>
-      <button type="button" data-v="all" role="tab">전체 악보 <small id="cntAll"></small></button>
+      <button type="button" data-v="all" role="tab" class="on">모든 악보 <small id="cntAll"></small></button>
+      <button type="button" data-v="used" role="tab">부른 곡 <small id="cntUsed"></small></button>
     </div>
     <div id="songsAll" hidden>
       <p class="help" style="margin:0 0 12px">악보 폴더의 모든 곡이에요. 곡 이름이나 key로 찾고 바로 악보를 열어요.</p>
-      <div class="filters"><label for="aq" hidden>전체 악보 검색</label><input id="aq" type="search" placeholder="곡 이름으로 찾기"></div>
+      <div class="filters"><label for="aq" hidden>모든 악보 검색</label><input id="aq" type="search" placeholder="곡 이름으로 찾기"></div>
       <div class="keychips" id="akeys"><button type="button" data-k="" class="on">전체</button><button type="button" data-k="C">C</button><button type="button" data-k="D">D</button><button type="button" data-k="E">E</button><button type="button" data-k="F">F</button><button type="button" data-k="G">G</button><button type="button" data-k="A">A</button><button type="button" data-k="B">B</button><button type="button" data-k="Bb">B♭</button><button type="button" data-k="Eb">E♭</button><button type="button" data-k="Ab">A♭</button><button type="button" data-k="Db">D♭</button></div>
       <div class="tablewrap"><table class="alltbl">
         <thead><tr><th><button type="button" class="sortb" data-ak="title">곡<i></i></button></th><th><button type="button" class="sortb" data-ak="key">Key<i></i></button></th><th class="sh">악보</th></tr></thead>
@@ -921,7 +921,7 @@ document.addEventListener("click", ev => {
 });
 
 // ── [부른 곡 | 전체 악보] 전환
-let songsMode = "used";
+let songsMode = "all";   // 악보 찾기에 들어가면 모든 악보부터
 function renderSongsView(){
   const used = songsMode==="used";
   $("#songsUsed").hidden = !used; $("#songsAll").hidden = used;
