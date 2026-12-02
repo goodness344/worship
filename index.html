@@ -519,9 +519,11 @@ input, select, textarea{font-size:16px}
 #topfill{background:#fff}
 @media (display-mode: standalone){ html{background:#fff;color-scheme:light} }
 html.standalone{background:#fff;color-scheme:light}
-/* 홈 화면 앱에서만: 시계 줄 아래로 번지는 시스템 흐림이 헤더 초록에 걸치지 않게,
-   헤더 위에 흰 여백(시계 줄 높이 + 28px)을 두고 초록 헤더를 그만큼 아래로 (2026-12-03) */
-html.standalone header.site{padding-top:30px;border-top:calc(env(safe-area-inset-top, 0px) + 28px) solid #fff}
+
+/* 헤더 흰색: '온교회 찬양팀' 검정 · 'doFlow'·로고 초록 · 아래 초록 선 3px (2026-12-03) */
+header.site{background:#fff;color:var(--ink);border-bottom:3px solid var(--accent)}
+header.site h1 .ko{color:var(--ink);opacity:1}
+header.site h1 .en{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -530,7 +532,7 @@ html.standalone header.site{padding-top:30px;border-top:calc(env(safe-area-inset
 <header class="site">
   <div class="wrap">
     <div class="brandrow">
-      <img class="logo" src="logo-symbol.png" alt="온교회 로고" width="46" height="47">
+      <img class="logo" src="logo-green.png" alt="온교회 로고" width="46" height="47">
       <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span></h1>
     </div>
   </div>
