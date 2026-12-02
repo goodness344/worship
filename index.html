@@ -337,6 +337,16 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 .hero-card .leader{justify-content:flex-start}
 /* 제목이 단어 중간에서 끊기지 않게 */
 .hero-card .title,.det-head h2,.row .t a{word-break:keep-all}
+/* 다가오는 예배: 인도자를 날짜 줄 오른쪽에 작게 (2026-12-02) */
+.hero-card .date{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hero-card .date .who-r{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
+.hero-card .leader:empty{display:none}
+.hero-card .leader{min-height:38px}
+/* 목록 줄: 소통을 펼쳐도 줄 바탕은 그대로, 터치 기기에서는 눌린 색이 남지 않게 */
+.row:hover{background:none}
+@media (hover:hover){ .row:hover{background:var(--accent-soft)} }
+.row:has(.talk:not([hidden])), .row:has(.talk:not([hidden])):hover{background:none}
+.hero-card .leader > span.btns{background:none;border:0;padding:0;margin-left:auto}
 </style>
 </head>
 <body>
@@ -482,10 +492,10 @@ const todayKST = () => new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 
 function heroHTML(c){
   return `<div class="card hero-card" data-go="${c.id}">
-    <div class="date"><span class="band"><span class="dd">${fmtDate(c.date)}</span> · ${esc(c.service)}</span></div>
+    <div class="date"><span class="band"><span class="dd">${fmtDate(c.date)}</span> · ${esc(c.service)}</span><span class="who-r">인도 ${esc(c.leader)}</span></div>
     <a class="title" href="#${c.id}">${esc(c.theme)}</a>
     <ol class="songs">${songsOf(c).map(s=>`<li>${esc(s.title)}</li>`).join("")}</ol>
-    <div class="leader"><span>인도 ${esc(c.leader)}</span>${Talk.button(c)}${linkBtns(c)}</div>
+    <div class="leader">${Talk.button(c)}${linkBtns(c)}</div>
     ${Talk.panel(c)}
   </div>`;
 }
