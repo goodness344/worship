@@ -386,12 +386,13 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
 .allmore[hidden]{display:none}
 /* 아이폰 상단(시계·배터리 줄)까지 초록 헤더가 이어지게 (2026-12-02) */
 header.site{padding-top:calc(30px + env(safe-area-inset-top, 0px))}
-/* 홈 화면 앱: 당겨서 새로고침 (2026-12-02) */
-#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:50;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;transform:translateY(-70px);opacity:0;pointer-events:none}
-#ptr svg{width:18px;height:18px;color:var(--accent)}
-#ptr.spin svg{animation:ptrspin .8s linear infinite}
+/* 홈 화면 앱: 당겨서 새로고침 — 사파리처럼 화면 전체가 내려오고 위에 회색 바퀴 (2026-12-02) */
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 14px);z-index:40;width:28px;height:28px;margin-left:-14px;opacity:0;pointer-events:none}
+#ptr i{position:absolute;left:12.5px;top:0;width:3px;height:8px;border-radius:2px;background:#8e8e93;transform-origin:1.5px 14px;opacity:0}
+#ptr.spin{animation:ptrspin .9s steps(12) infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
-html.standalone,html.standalone body{overscroll-behavior-y:contain}
+html.standalone,html.standalone body{overscroll-behavior-y:none}
+#page{will-change:transform}
 /* 아이폰 맨 위(시계·배터리 줄) 뿌옇게 보이지 않게: 그 높이만큼 초록 띠를 고정 (2026-12-02)
    사파리는 화면 맨 위에 붙은 고정 띠의 색으로 상단을 칠함 */
 #topfill{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);background:#2e5a45;z-index:60;pointer-events:none}
@@ -399,6 +400,7 @@ html.standalone,html.standalone body{overscroll-behavior-y:contain}
 </head>
 <body>
 <div id="topfill" aria-hidden="true"></div>
+<div id="page">
 <header class="site">
   <div class="wrap">
     <div class="brandrow">
@@ -514,6 +516,7 @@ html.standalone,html.standalone body{overscroll-behavior-y:contain}
 </main>
 
 <footer><div class="wrap">콘티는 옵시디언 <b>10 Worship/찬양콘티</b> 노트를 기준으로 올립니다.</div></footer>
+</div><!-- #page -->
 
 <script src="conti-format.js"></script>
 <script src="talk-config.js"></script>
@@ -1023,22 +1026,25 @@ fetch("contis.json", {cache: "no-cache"})
   .catch(() => { window.LOAD_ERR = true; })
   .finally(() => { route(); Talk.loadCounts(); });
 </script>
-<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
+<div id="ptr" aria-hidden="true"></div>
 <script>
-// 홈 화면에 추가한 앱 화면에서만: 맨 위에서 아래로 당기면 새로고침 (사파리 안에서는 사파리 기능 그대로)
+// 홈 화면에 추가한 앱 화면에서만: 맨 위에서 아래로 당기면 화면이 따라 내려오고, 놓으면 새로고침 (사파리와 같은 모양)
 (function(){
   const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   if(!standalone) return;
   document.documentElement.classList.add("standalone");
-  const ptr = document.getElementById("ptr"), svg = ptr.querySelector("svg");
-  const LIMIT = 70;
+  const page = document.getElementById("page"), ptr = document.getElementById("ptr");
+  for(let i=0;i<12;i++){ const s=document.createElement("i"); s.style.transform=`rotate(${i*30}deg)`; ptr.appendChild(s); }
+  const spokes = [...ptr.children];
+  const LIMIT = 80, HOLD = 56;
   let y0 = null, dy = 0, busy = false;
-  const set = (d, anim) => {
-    ptr.style.transition = anim ? "transform .2s, opacity .2s" : "none";
-    const t = Math.min(d, LIMIT + 30);
-    ptr.style.transform = `translateY(${t - 70}px)`;
-    ptr.style.opacity = Math.min(1, d / LIMIT);
-    svg.style.transform = ptr.classList.contains("spin") ? "" : `rotate(${d * 3}deg)`;
+  const draw = (d, anim) => {
+    page.style.transition = anim ? "transform .3s cubic-bezier(.2,.8,.2,1)" : "none";
+    page.style.transform = d ? `translateY(${d}px)` : "";
+    const k = Math.min(1, d / (LIMIT * 0.6));   // 놓으면 새로고침되는 지점에서 바퀴가 다 참
+    ptr.style.opacity = Math.max(0, Math.min(1, (d - 24) / 18));   // 틈이 생긴 뒤에 나타남 (헤더 위에 겹치지 않게)
+    const n = ptr.classList.contains("spin") ? 12 : Math.round(k * 12);
+    spokes.forEach((s, i) => s.style.opacity = i < n ? (0.25 + 0.75 * ((i + 1) / 12)) : 0);
   };
   addEventListener("touchstart", e => {
     if(busy || window.scrollY > 0 || e.touches.length !== 1) { y0 = null; return; }
@@ -1046,17 +1052,20 @@ fetch("contis.json", {cache: "no-cache"})
   }, {passive:true});
   addEventListener("touchmove", e => {
     if(y0 === null) return;
-    if(window.scrollY > 0){ y0 = null; set(0, true); return; }
-    dy = Math.max(0, (e.touches[0].clientY - y0) * 0.5);   // 손가락보다 천천히 따라옴
-    if(dy > 0) set(dy, false);
-  }, {passive:true});
+    const raw = e.touches[0].clientY - y0;
+    if(raw <= 0 || window.scrollY > 0){ if(dy) draw(0, false); dy = 0; return; }
+    dy = raw < LIMIT ? raw * 0.6 : LIMIT * 0.6 + (raw - LIMIT) * 0.3;   // 당길수록 무거워짐
+    draw(dy, false);
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
   addEventListener("touchend", () => {
     if(y0 === null) return;
     y0 = null;
-    if(dy >= LIMIT){
-      busy = true; ptr.classList.add("spin"); set(LIMIT, true);
-      setTimeout(() => location.reload(), 250);
-    } else set(0, true);
+    if(dy >= LIMIT * 0.6){
+      busy = true; ptr.classList.add("spin"); draw(HOLD, true);
+      setTimeout(() => location.reload(), 600);
+    } else draw(0, true);
+    dy = 0;
   }, {passive:true});
 })();
 </script>
