@@ -8,9 +8,20 @@
   "use strict";
   const CFG = window.TALK_CONFIG || {};
   const ON = !!(CFG.url && CFG.key);
-  const API = ON ? CFG.url.replace(/\/$/, "") + "/rest/v1/conti_talk" : "";
+  const BASE = ON ? CFG.url.replace(/\/$/, "") + "/rest/v1" : "";
+  const API = BASE + "/conti_talk";
   const H = ON ? { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" } : {};
-  const NAME_KEY = "talk-name";
+  const NAME_KEY = "talk-name", TOKEN_KEY = "talk-token", MINE_KEY = "talk-mine", ADMIN_KEY = "talk-admin";
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+  // 이 기기의 글쓴이 표시 (처음 한 번 만들어 보관)
+  let token = store.get(TOKEN_KEY, "");
+  if (!token) { token = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("")); store.set(TOKEN_KEY, token); }
+  const mine = new Set(JSON.parse(store.get(MINE_KEY, "[]")));
+  const saveMine = () => store.set(MINE_KEY, JSON.stringify([...mine].slice(-500)));
+  let adminPass = store.get(ADMIN_KEY, "");
   const counts = {};      // conti_key → 글 수
   const cache = {};       // conti_key → 글 목록
   let loaded = false;
@@ -61,7 +72,8 @@
   function listHTML(items) {
     if (!items.length) return `<p class="talk-empty">아직 소통이 없어요. 첫 글을 남겨 주세요.</p>`;
     return items.map(x => `<div class="talk-item"><span class="talk-av">${esc((x.name || "?").trim().charAt(0))}</span>
-      <div><div class="talk-who">${esc(x.name)}<span>${when(x.created_at)}</span></div><p>${esc(x.body)}</p></div></div>`).join("");
+      <div><div class="talk-who">${esc(x.name)}<span>${when(x.created_at)}</span></div><p>${esc(x.body)}</p></div>
+      ${(adminPass || mine.has(x.id)) ? `<button type="button" class="talk-del" data-del="${x.id}" aria-label="지우기" title="지우기">×</button>` : ""}</div>`).join("");
   }
 
   function formHTML() {
@@ -77,7 +89,7 @@
   async function open(k, box) {
     box.innerHTML = `<div class="talk-list"><p class="talk-empty">불러오는 중…</p></div>` + formHTML();
     try {
-      const r = await fetch(API + "?select=name,body,created_at&conti_key=eq." + encodeURIComponent(k) + "&order=created_at.asc", { headers: H });
+      const r = await fetch(API + "?select=id,name,body,created_at&conti_key=eq." + encodeURIComponent(k) + "&order=created_at.asc", { headers: H });
       if (!r.ok) throw 0;
       cache[k] = await r.json();
       counts[k] = cache[k].length; refreshButtons();
@@ -93,10 +105,11 @@
     if (!name || !body) return;
     const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "";
     try {
-      const r = await fetch(API, { method: "POST", headers: Object.assign({ Prefer: "return=representation" }, H),
-        body: JSON.stringify({ conti_key: k, name, body }) });
+      const r = await fetch(API + "?select=id,name,body,created_at", { method: "POST", headers: Object.assign({ Prefer: "return=representation" }, H),
+        body: JSON.stringify({ conti_key: k, name, body, owner_token: token }) });
       if (!r.ok) throw 0;
       const [row] = await r.json();
+      mine.add(row.id); saveMine();
       try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
       (cache[k] = cache[k] || []).push(row);
       counts[k] = cache[k].length; refreshButtons();
@@ -118,6 +131,44 @@
     box.hidden = !show; b.setAttribute("aria-expanded", String(show));
     if (show) open(b.dataset.talk, box);
   }, true);
+  async function del(btn) {
+    const box = btn.closest(".talk"), k = box.dataset.talkPanel, id = Number(btn.dataset.del);
+    if (!confirm("이 글을 지울까요?")) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch(BASE + "/rpc/delete_talk", { method: "POST", headers: H,
+        body: JSON.stringify({ p_id: id, p_token: adminPass && !mine.has(id) ? adminPass : token }) });
+      if (!r.ok || !(await r.json())) throw 0;
+      cache[k] = (cache[k] || []).filter(x => x.id !== id);
+      mine.delete(id); saveMine();
+      counts[k] = cache[k].length; refreshButtons();
+      box.querySelector(".talk-list").innerHTML = listHTML(cache[k]);
+    } catch (e) { btn.disabled = false; alert("지우지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+  }
+  document.addEventListener("click", e => {
+    const d = e.target.closest(".talk-del"); if (!d) return;
+    e.preventDefault(); e.stopPropagation(); del(d);
+  }, true);
+
+  /* 관리자 모드: 주소 뒤에 ?admin 을 붙여 열면 비밀번호를 물어봄 (이 기기에만 기억) */
+  async function adminLogin() {
+    if (!ON || !/[?&]admin\b/.test(location.search)) return;
+    const clean = () => history.replaceState(null, "", location.pathname + location.hash);
+    if (adminPass) {
+      if (confirm("관리자 모드가 켜져 있어요. 끌까요?")) { adminPass = ""; store.set(ADMIN_KEY, null); alert("관리자 모드를 껐어요."); }
+      return clean();
+    }
+    const p = prompt("소통 관리자 비밀번호");
+    if (!p) return clean();
+    try {
+      const r = await fetch(BASE + "/rpc/is_talk_admin", { method: "POST", headers: H, body: JSON.stringify({ p_pass: p }) });
+      if (r.ok && await r.json() === true) { adminPass = p; store.set(ADMIN_KEY, p); alert("관리자 모드가 켜졌어요. 모든 글에 × 가 보여요."); }
+      else alert("비밀번호가 맞지 않아요.");
+    } catch (e) { alert("확인하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+    clean();
+  }
+  adminLogin();
+
   document.addEventListener("submit", e => {
     const f = e.target.closest(".talk-form"); if (!f) return;
     e.preventDefault(); send(f);
