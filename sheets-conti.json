@@ -1,35 +1,43 @@
 {
   "2026-12-13 주일예배 김진승": {
     "pdf": "2026-12-13 주일예배 김진승.pdf",
-    "sig": "v2:1L0CZw3QbGUChYkb3w6tG8q6kG04CBBdd,1WHQmkKvw1-QyycCnQq6L-PvxpsFARXoa,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
+    "sig": "v3:1L0CZw3QbGUChYkb3w6tG8q6kG04CBBdd,1WHQmkKvw1-QyycCnQq6L-PvxpsFARXoa,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
     "songs": [
       {
         "t": "주의 음성을 내가 들으니",
         "key": "G",
+        "ver": "",
         "used": "G",
         "note": "찬송가 · 예수전도단",
-        "keyOk": true
+        "keyOk": true,
+        "verOk": true
       },
       {
         "t": "변찮는 주님의 사랑과",
         "key": "G",
+        "ver": "",
         "used": "G",
         "note": "",
-        "keyOk": true
+        "keyOk": true,
+        "verOk": true
       },
       {
         "t": "시선",
         "key": "E",
+        "ver": "",
         "used": "E",
         "note": "",
-        "keyOk": true
+        "keyOk": true,
+        "verOk": true
       },
       {
         "t": "내 삶의 이유라",
         "key": "E",
+        "ver": "",
         "used": "E",
         "note": "후렴",
-        "keyOk": true
+        "keyOk": true,
+        "verOk": true
       }
     ]
   }
