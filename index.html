@@ -5,6 +5,10 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2e5a45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="doFlow">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>온교회 찬양팀 - doFlow</title>
 <meta name="description" content="온교회 찬양콘티 나눔">
 <meta property="og:type" content="website">
@@ -381,6 +385,12 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
 .allmore[hidden]{display:none}
 /* 아이폰 상단(시계·배터리 줄)까지 초록 헤더가 이어지게 (2026-12-02) */
 header.site{padding-top:calc(30px + env(safe-area-inset-top, 0px))}
+/* 홈 화면 앱: 당겨서 새로고침 (2026-12-02) */
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:50;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;transform:translateY(-70px);opacity:0;pointer-events:none}
+#ptr svg{width:18px;height:18px;color:var(--accent)}
+#ptr.spin svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+html.standalone,html.standalone body{overscroll-behavior-y:contain}
 </style>
 </head>
 <body>
@@ -1007,6 +1017,43 @@ fetch("contis.json", {cache: "no-cache"})
   .then(list => { CONTIS = list; })
   .catch(() => { window.LOAD_ERR = true; })
   .finally(() => { route(); Talk.loadCounts(); });
+</script>
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>
+<script>
+// 홈 화면에 추가한 앱 화면에서만: 맨 위에서 아래로 당기면 새로고침 (사파리 안에서는 사파리 기능 그대로)
+(function(){
+  const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if(!standalone) return;
+  document.documentElement.classList.add("standalone");
+  const ptr = document.getElementById("ptr"), svg = ptr.querySelector("svg");
+  const LIMIT = 70;
+  let y0 = null, dy = 0, busy = false;
+  const set = (d, anim) => {
+    ptr.style.transition = anim ? "transform .2s, opacity .2s" : "none";
+    const t = Math.min(d, LIMIT + 30);
+    ptr.style.transform = `translateY(${t - 70}px)`;
+    ptr.style.opacity = Math.min(1, d / LIMIT);
+    svg.style.transform = ptr.classList.contains("spin") ? "" : `rotate(${d * 3}deg)`;
+  };
+  addEventListener("touchstart", e => {
+    if(busy || window.scrollY > 0 || e.touches.length !== 1) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, {passive:true});
+  addEventListener("touchmove", e => {
+    if(y0 === null) return;
+    if(window.scrollY > 0){ y0 = null; set(0, true); return; }
+    dy = Math.max(0, (e.touches[0].clientY - y0) * 0.5);   // 손가락보다 천천히 따라옴
+    if(dy > 0) set(dy, false);
+  }, {passive:true});
+  addEventListener("touchend", () => {
+    if(y0 === null) return;
+    y0 = null;
+    if(dy >= LIMIT){
+      busy = true; ptr.classList.add("spin"); set(LIMIT, true);
+      setTimeout(() => location.reload(), 250);
+    } else set(0, true);
+  }, {passive:true});
+})();
 </script>
 </body>
 </html>
