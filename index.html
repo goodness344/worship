@@ -399,10 +399,12 @@ html.standalone,html.standalone body{overscroll-behavior-y:none}
 /* 홈 화면 앱: 아이폰은 상단 시계 줄을 "페이지 바탕색"으로 흐리게 칠함.
    바탕(html)을 헤더 초록으로, 내용(body)은 지금 밝은 색 그대로 → 상단이 초록으로 칠해짐 (2026-12-02) */
 @media (display-mode: standalone){
-  html{background:#2e5a45}
+  html{background:#2e5a45;color-scheme:dark}     /* 맨 바깥 층을 "어두운 화면"으로 알려 줌 → 상단 흐린 막·시계 글자가 어두운 쪽(흰 글자)으로 */
+  body{color-scheme:light}                      /* 실제 내용·입력칸은 지금처럼 밝게 */
   body{min-height:100vh;min-height:100dvh}
 }
-html.standalone{background:#2e5a45}
+html.standalone{background:#2e5a45;color-scheme:dark}
+html.standalone body{color-scheme:light}
 html.standalone body{min-height:100vh;min-height:100dvh}
 </style>
 </head>
