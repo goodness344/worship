@@ -412,7 +412,7 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
   <section class="view" id="v-songs">
     <h2 class="sec" style="margin-top:0">곡 기록</h2>
     <p class="help" style="margin:0 0 12px">콘티에 쓰인 곡이 자동으로 모입니다.<br>우리가 어떤 곡을, 어떤 Key로 불렀는지 확인합니다.</p>
-    <div class="filters"><label for="sq" hidden>곡 검색</label><input id="sq" type="search" placeholder="곡 이름으로 찾기"></div>
+    <div class="filters"><label for="sq" hidden>곡 검색</label><input id="sq" type="search" placeholder="곡 이름 또는 key로 찾기 (예: 시선, E)"></div>
     <div class="tablewrap"><table>
       <thead><tr><th><button type="button" class="sortb" data-k="title">곡<i></i></button></th><th><button type="button" class="sortb" data-k="count">횟수<i></i></button></th><th><button type="button" class="sortb" data-k="last">최근 날짜<i></i></button></th><th><button type="button" class="sortb" data-k="key">Key<i></i></button></th><th class="sh">악보</th></tr></thead>
       <tbody id="songTable"></tbody>
@@ -684,7 +684,10 @@ function renderSongs(){
     key:   (a,b)=>keyOf(a).localeCompare(keyOf(b))
   }[k];
   const q = ($("#sq").value||"").toLowerCase().replace(/\s+/g,"");
-  const rows = [...map.values()].filter(e=>!q || e.title.toLowerCase().replace(/\s+/g,"").includes(q)).sort((a,b)=> (k==="key" && (keyOf(a)==="\uffff")!==(keyOf(b)==="\uffff")) ? (keyOf(a)==="\uffff"?1:-1)
+  // key로 찾기: "E", "Eb", "f#" 처럼 key 모양이면 그 key로 부른 곡 (D→E 는 D와 E 둘 다)
+  const keyQ = /^[a-g][#b♭♯]?m?$/i.test(q) ? q.replace("♭","b").replace("♯","#") : "";
+  const hasKey = e => [...e.keys].some(k => k.split("→").some(x => x.trim().toLowerCase()===keyQ));
+  const rows = [...map.values()].filter(e=>!q || (keyQ ? hasKey(e) : e.title.toLowerCase().replace(/\s+/g,"").includes(q))).sort((a,b)=> (k==="key" && (keyOf(a)==="\uffff")!==(keyOf(b)==="\uffff")) ? (keyOf(a)==="\uffff"?1:-1)
     : (m*cmp(a,b) || b.last.localeCompare(a.last) || a.title.localeCompare(b.title,"ko")));
   document.querySelectorAll(".sortb").forEach(btn=>{
     const on = btn.dataset.k===k; btn.classList.toggle("on",on);
