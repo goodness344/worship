@@ -747,8 +747,14 @@ function mergedNote(c){
   const m = !c.sheet && MERGED[c.file]; if(!m) return "";
   const miss = m.songs.filter(x=>x.missing).map(x=>esc(x.t));
   const diff = m.songs.filter(x=>!x.missing && x.keyOk===false).map(x=>`${esc(x.t)} (${esc(x.used)} 악보)`);
-  if(!miss.length && !diff.length) return "";
-  return `<p class="mnote">${miss.length?`합친 악보에 없는 곡: ${miss.join(", ")}`:""}${miss.length&&diff.length?"<br>":""}${diff.length?`key가 다른 악보로 들어간 곡: ${diff.join(", ")}`:""}</p>`;
+  const nover = m.songs.filter(x=>!x.missing && x.ver && x.verOk===false).map(x=>`${esc(x.t)} @${esc(x.ver)}`);
+  const lines = [
+    miss.length && `합친 악보에 없는 곡: ${miss.join(", ")}`,
+    diff.length && `key가 다른 악보로 들어간 곡: ${diff.join(", ")}`,
+    nover.length && `적은 버전 악보가 없어 기본 악보로 넣은 곡: ${nover.join(", ")}`
+  ].filter(Boolean);
+  if(!lines.length) return "";
+  return `<p class="mnote">${lines.join("<br>")}</p>`;
 }
 function renderDetail(id){
   const c = CONTIS.find(x=>x.id===id);

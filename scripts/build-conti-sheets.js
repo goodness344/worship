@@ -37,17 +37,31 @@ const KEYS = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
 const ALIAS = { "C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb" };
 const idx = k => KEYS.indexOf(ALIAS[k] || k);
 
-function pick(files, wantKey, memo) {
+const vnorm = t => String(t || "").toLowerCase().replace(/\s+/g, "");
+// 파일 버전 설명("찬송가 · 예수전도단")에 원하는 버전 이름이 들어 있나 (앞 글자 일부만 써도 됨)
+const verHit = (f, ver) => !!ver && (f[1] || "").split(/\s*·\s*/).some(w => vnorm(w).startsWith(vnorm(ver)) || vnorm(w).includes(vnorm(ver)));
+
+function pick(files, wantKey, memo, ver) {
   const want = normKey(wantKey);
-  const same = files.filter(f => normKey(f[0]) === want || (idx(normKey(f[0])) >= 0 && idx(normKey(f[0])) === idx(want)));
+  const sameKey = f => normKey(f[0]) === want || (idx(normKey(f[0])) >= 0 && idx(normKey(f[0])) === idx(want));
+  const same = files.filter(sameKey);
+  const verAll = ver ? files.filter(f => verHit(f, ver)) : [];
+  // 1) 원하는 버전 + 같은 key
+  const vk = verAll.find(sameKey);
+  if (vk) return { file: vk, keyOk: true, verOk: true };
   const pool = same.length ? same : files;
+  // 2) 같은 key 안에서: 메모에 든 말과 같은 버전 → 설명 없는 기본 악보 → 첫 번째
   const byMemo = memo ? pool.find(f => f[1] && f[1].split(/\s*·\s*/).some(w => w && memo.includes(w))) : null;
   let f = byMemo || pool.find(f => !f[1]) || pool[0];
-  if (!same.length && idx(want) >= 0) {   // key가 없으면 가장 가까운 key
-    const dist = x => { const d = Math.abs(idx(normKey(x[0])) - idx(want)); return Math.min(d, 12 - d); };
-    f = [...files].sort((a, b) => dist(a) - dist(b))[0];
+  if (!same.length) {
+    // 3) 그 key 악보가 없음: 원하는 버전이 있으면 그 버전(key 다름), 없으면 가장 가까운 key
+    if (verAll.length) return { file: verAll[0], keyOk: false, verOk: true };
+    if (idx(want) >= 0) {
+      const dist = x => { const d = Math.abs(idx(normKey(x[0])) - idx(want)); return Math.min(d, 12 - d); };
+      f = [...files].sort((a, b) => dist(a) - dist(b))[0];
+    }
   }
-  return { file: f, keyOk: !!same.length };
+  return { file: f, keyOk: !!same.length, verOk: !ver };
 }
 
 async function download(id) {
@@ -85,16 +99,23 @@ async function addFile(doc, buf) {
   const man = {};
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
+  // 곡마다 마지막으로 고른 버전 기억 (@버전을 안 적으면 예전 콘티에서 고른 버전을 씀)
+  const byDate = [...contis].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const lastVer = new Map();
+  byDate.forEach(c => c.flow.forEach(f => { if (f.type === "song" && f.ver) lastVer.set(norm(f.title), f.ver); }));
+
   for (const c of contis) {
     if (!c.file) continue;
     const songs = c.flow.filter(f => f.type === "song");
     const plan = songs.map(s => {
       const g = byN.get(norm(s.title));
       if (!g || !g.f.length) return { t: s.title, key: s.key || "", missing: true };
-      const { file, keyOk } = pick(g.f, s.key, s.note || "");
-      return { t: s.title, key: s.key || "", id: file[2], used: file[0], note: file[1] || "", keyOk };
+      const ver = s.ver || lastVer.get(norm(s.title)) || "";
+      const { file, keyOk, verOk } = pick(g.f, s.key, s.note || "", ver);
+      // 기억으로 고른 버전이 없으면 조용히 넘어감, 직접 적은 버전이 없으면 안내
+      return { t: s.title, key: s.key || "", ver: s.ver || "", id: file[2], used: file[0], note: file[1] || "", keyOk, verOk: s.ver ? verOk : true };
     });
-    const sig = "v2:" + plan.map(p => p.id || "-").join(",");
+    const sig = "v3:" + plan.map(p => p.id || "-").join(",");
     const pdf = c.file + ".pdf";
     const prev = old[c.file];
     if (!plan.some(p => p.id)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
@@ -109,7 +130,7 @@ async function addFile(doc, buf) {
     }
     if (!doc.getPageCount()) { console.log(`· ${c.file}: 합칠 페이지 없음`); continue; }
     fs.writeFileSync(path.join(OUT_DIR, pdf), await doc.save());
-    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, used, note, keyOk, missing }) => ({ t, key, used, note, keyOk, missing })) };
+    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, ver, used, note, keyOk, verOk, missing }) => ({ t, key, ver, used, note, keyOk, verOk, missing })) };
     const miss = plan.filter(p => p.missing).map(p => p.t);
     console.log(`✓ ${pdf} (${doc.getPageCount()}쪽)` + (miss.length ? ` — 못 찾은 곡: ${miss.join(", ")}` : ""));
   }

@@ -74,7 +74,7 @@
       if (f.type === "song") {
         n++;
         const key = f.key && f.key !== "확인 필요" ? ` - ${normKey(f.key)}` : "";
-        out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}`);
+        out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}${f.ver ? ` @${f.ver}` : ""}`);
       } else {
         out.push(f.label || "나눔");
         if (f.title) out.push(f.title);
@@ -139,7 +139,10 @@
       if (!line.trim() || /^\s*%%.*%%\s*$/.test(line)) return;
       const song = line.match(/^\s*\d+[.)]\s*(.+)$/);
       if (song) {
-        let t = song[1], key = "";
+        let t = song[1], key = "", ver = "";
+        // 악보 버전(팀): "시선 - E @램넌트워십" 또는 "시선 @램넌트워십 - E" → 화면에는 안 보이고 합친 악보 고를 때만 씀
+        const vm = t.match(new RegExp("\\s+@\\s*([^@]+?)(\\s*[-|]\\s*" + KEY + ")?\\s*$"));
+        if (vm) { ver = vm[1].trim(); t = t.slice(0, vm.index) + (vm[2] || ""); }
         const km = t.match(keyRe);
         if (km) { key = normKey(km[1]); t = t.slice(0, km.index); }
         else { const bar = t.lastIndexOf("|"); if (bar >= 0) { key = normKey(t.slice(bar + 1)); t = t.slice(0, bar); } }
@@ -147,6 +150,7 @@
         let kind = "워십";
         if (/\(찬\)\s*$/.test(t)) { kind = "찬송가"; t = t.replace(/\s*\(찬\)\s*$/, ""); }
         last = { type: "song", title: t.trim(), kind, key: key || "확인 필요", note: "" };
+        if (ver) last.ver = ver;
         c.flow.push(last); return;
       }
       const mo = line.match(/^\s*[-*]\s*\[([^\]]+)\]\s*(.*)$/)
