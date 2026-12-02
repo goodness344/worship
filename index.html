@@ -396,6 +396,14 @@ html.standalone,html.standalone body{overscroll-behavior-y:none}
 /* 아이폰 맨 위(시계·배터리 줄) 뿌옇게 보이지 않게: 그 높이만큼 초록 띠를 고정 (2026-12-02)
    사파리는 화면 맨 위에 붙은 고정 띠의 색으로 상단을 칠함 */
 #topfill{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);background:#2e5a45;z-index:60;pointer-events:none}
+/* 홈 화면 앱: 아이폰은 상단 시계 줄을 "페이지 바탕색"으로 흐리게 칠함.
+   바탕(html)을 헤더 초록으로, 내용(body)은 지금 밝은 색 그대로 → 상단이 초록으로 칠해짐 (2026-12-02) */
+@media (display-mode: standalone){
+  html{background:#2e5a45}
+  body{min-height:100vh;min-height:100dvh}
+}
+html.standalone{background:#2e5a45}
+html.standalone body{min-height:100vh;min-height:100dvh}
 </style>
 </head>
 <body>
