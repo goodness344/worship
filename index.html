@@ -827,9 +827,8 @@ function renderAll(){
   const keyLabel = k => k.replace(/b/g,"♭");
   $("#allTable").innerHTML = list.length ? list.slice(0, allShown).map(g=>{
     const keys = [...new Set(g.f.map(([k])=>k).filter(Boolean))];
-    const meta = [g.tempo, ...(g.tags||[])].filter(Boolean).join(" · ");
     const n = usedMap.get(g.n);
-    return `<tr><td class="tt">${esc(g.t)}${g.hymn?' <span class="nw">(찬)</span>':""}${n?` <span class="used">부름 ${n}</span>`:""}${meta?`<div class="tempo">${esc(meta)}</div>`:""}</td>
+    return `<tr><td class="tt">${esc(g.t)}${g.hymn?' <span class="nw">(찬)</span>':""}${n?` <span class="used">부름 ${n}</span>`:""}</td>
       <td><span class="kk">${keys.map(k=>`<span>${esc(keyLabel(k))}</span>`).join("") || '<span class="muted">–</span>'}</span></td>
       <td class="sh">${sheetBtn({title:g.t, keys:new Set(allKey?[allKey]:[]), contiSheet:null}, 3)}</td></tr>`;
   }).join("") : `<tr><td colspan="3" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
