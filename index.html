@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f4ef">
+<meta name="theme-color" content="#2e5a45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="doFlow">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>온교회 찬양팀 - doFlow</title>
 <meta name="description" content="온교회 찬양콘티 나눔">
 <meta property="og:type" content="website">
@@ -514,21 +514,9 @@ input, select, textarea{font-size:16px}
 .mnote{font-size:14px;color:#8a5a00;background:#fbf3e0;border-radius:10px;padding:8px 12px;margin:10px 0 0;line-height:1.6}
 .dlbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--accent);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none}
 .dlbar:active{background:#eef4ef}
-/* 아이폰 맨 위(시계 줄): 흰 바탕 + 검은 시계 글자. 시스템이 덧씌우는 뿌연 효과가 흰 바탕에선 티 나지 않음 (2026-12-02)
-   상단 줄 설정(default)은 홈 화면에 다시 추가해야 적용됨 */
-#topfill{background:#fff}
-@media (display-mode: standalone){ html{background:#fff;color-scheme:light} }
-html.standalone{background:#fff;color-scheme:light}
-
-/* 헤더 흰색: '온교회 찬양팀' 검정 · 'doFlow'·로고 초록 · 아래 초록 선 3px (2026-12-03) */
-header.site{background:#fff;color:var(--ink);border-bottom:3px solid var(--accent)}
-header.site h1 .ko{color:var(--ink);opacity:1}
-header.site h1 .en{color:var(--accent)}
-/* 헤더·시계 줄을 본문 바탕색과 같게 (2026-12-03) */
-header.site{background:var(--bg)}
-#topfill{background:var(--bg)}
-@media (display-mode: standalone){ html{background:var(--bg)} }
-html.standalone{background:var(--bg)}
+/* 헤더 고정: 스크롤해도 초록 헤더 + 메뉴가 위에 그대로 (2026-12-03) */
+header.site{position:sticky;top:0;z-index:6}
+nav.tabs{top:var(--hh, 0px)}
 </style>
 </head>
 <body>
@@ -537,7 +525,7 @@ html.standalone{background:var(--bg)}
 <header class="site">
   <div class="wrap">
     <div class="brandrow">
-      <img class="logo" src="logo-green.png" alt="온교회 로고" width="46" height="47">
+      <img class="logo" src="logo-symbol.png" alt="온교회 로고" width="46" height="47">
       <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span></h1>
     </div>
   </div>
@@ -1169,6 +1157,10 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
+// 고정 헤더 높이 → 메뉴가 그 바로 아래에 붙도록
+(function(){ const h=document.querySelector("header.site"); if(!h) return;
+  const set=()=>document.documentElement.style.setProperty("--hh", h.offsetHeight+"px");
+  set(); addEventListener("resize", set); if(window.ResizeObserver) new ResizeObserver(set).observe(h); })();
 // 콘티 목록을 불러온 뒤 화면 표시
 Promise.all([
   fetch("contis.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
