@@ -434,7 +434,7 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
       <div class="filters"><label for="aq" hidden>전체 악보 검색</label><input id="aq" type="search" placeholder="곡 이름으로 찾기"></div>
       <div class="keychips" id="akeys"><button type="button" data-k="" class="on">전체</button><button type="button" data-k="C">C</button><button type="button" data-k="D">D</button><button type="button" data-k="E">E</button><button type="button" data-k="F">F</button><button type="button" data-k="G">G</button><button type="button" data-k="A">A</button><button type="button" data-k="B">B</button><button type="button" data-k="Bb">B♭</button><button type="button" data-k="Eb">E♭</button><button type="button" data-k="Ab">A♭</button><button type="button" data-k="Db">D♭</button></div>
       <div class="tablewrap"><table class="alltbl">
-        <thead><tr><th>곡</th><th>Key</th><th class="sh">악보</th></tr></thead>
+        <thead><tr><th><button type="button" class="sortb" data-ak="title">곡<i></i></button></th><th><button type="button" class="sortb" data-ak="key">Key<i></i></button></th><th class="sh">악보</th></tr></thead>
         <tbody id="allTable"></tbody>
       </table><button type="button" class="allmore" id="allMore" hidden>더 보기</button></div>
       <p class="help" id="allInfo" style="margin:8px 0 0;font-size:12.5px"></p>
@@ -691,7 +691,7 @@ $("#leader").addEventListener("change", renderArchive);
 let songSort = {k:"last", dir:"desc"};
 const SORT_FIRST = {title:"asc", count:"desc", last:"desc", key:"asc"};
 document.addEventListener("click", e => {
-  const b = e.target.closest(".sortb"); if(!b) return;
+  const b = e.target.closest(".sortb[data-k]"); if(!b) return;
   const k = b.dataset.k;
   songSort = songSort.k===k ? {k, dir: songSort.dir==="asc"?"desc":"asc"} : {k, dir: SORT_FIRST[k]};
   renderSongs();
@@ -719,7 +719,7 @@ function renderSongs(){
   const hasKey = e => [...e.keys].some(k => k.split("→").some(x => x.trim().toLowerCase()===keyQ));
   const rows = [...map.values()].filter(e=>!q || (keyQ ? hasKey(e) : e.title.toLowerCase().replace(/\s+/g,"").includes(q))).sort((a,b)=> (k==="key" && (keyOf(a)==="\uffff")!==(keyOf(b)==="\uffff")) ? (keyOf(a)==="\uffff"?1:-1)
     : (m*cmp(a,b) || b.last.localeCompare(a.last) || a.title.localeCompare(b.title,"ko")));
-  document.querySelectorAll(".sortb").forEach(btn=>{
+  document.querySelectorAll(".sortb[data-k]").forEach(btn=>{
     const on = btn.dataset.k===k; btn.classList.toggle("on",on);
     btn.querySelector("i").textContent = on ? (dir==="asc"?"▲":"▼") : "↕";
     btn.closest("th").setAttribute("aria-sort", on ? (dir==="asc"?"ascending":"descending") : "none");
@@ -729,7 +729,7 @@ function renderSongs(){
 
 // ───────── 악보 찾기: 곡별 악보 ─────────
 // sheets-all.json : 악보 폴더 전체 (매일 자동 갱신) / sheets.json : 예전 수동 목록 (전체 목록이 없을 때만)
-let SHEETS = {}, ALL = null, allShown = 50, allKey = "";
+let SHEETS = {}, ALL = null, allShown = 50, allKey = "", allSort = {k:"title", dir:"asc"};
 const normTitle = t => String(t||"").replace(/\(찬\)/g,"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
 const ALL_BY_N = new Map();
 fetch("sheets-all.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -799,13 +799,29 @@ $("#akeys").addEventListener("click", e=>{
   allKey = b.dataset.k; allShown = 50; renderAll();
 });
 $("#allMore").addEventListener("click", ()=>{ allShown += 50; renderAll(); });
+document.querySelectorAll(".sortb[data-ak]").forEach(btn=>btn.addEventListener("click", ()=>{
+  const k = btn.dataset.ak;
+  allSort = allSort.k===k ? {k, dir: allSort.dir==="asc"?"desc":"asc"} : {k, dir:"asc"};
+  allShown = 50; renderAll();
+}));
 
 function renderAll(){
   document.querySelectorAll("#akeys button").forEach(b=>b.classList.toggle("on", b.dataset.k===allKey));
   if(!ALL){ $("#allTable").innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;padding:22px">악보 목록을 준비하고 있어요.</td></tr>`; $("#allMore").hidden = true; return; }
   const q = normTitle($("#aq").value);
   const hasKey = g => g.f.some(([k])=>k.split("→").includes(allKey));
-  const list = ALL.songs.filter(g => (!q || g.n.includes(q)) && (!allKey || hasKey(g)));
+  const KEY_ORDER = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
+  const keyRank = g => { const r = g.f.map(([k])=>KEY_ORDER.indexOf(k.split("→")[0])).filter(i=>i>=0); return r.length ? Math.min(...r) : 99; };
+  const m = allSort.dir==="asc" ? 1 : -1;
+  const list = ALL.songs.filter(g => (!q || g.n.includes(q)) && (!allKey || hasKey(g)))
+    .slice().sort((a,b)=> allSort.k==="key"
+      ? ((keyRank(a)===99) !== (keyRank(b)===99) ? (keyRank(a)===99?1:-1) : m*(keyRank(a)-keyRank(b)) || a.t.localeCompare(b.t,"ko"))
+      : m*a.t.localeCompare(b.t,"ko"));
+  document.querySelectorAll(".sortb[data-ak]").forEach(btn=>{
+    const on = btn.dataset.ak===allSort.k; btn.classList.toggle("on",on);
+    btn.querySelector("i").textContent = on ? (allSort.dir==="asc"?"▲":"▼") : "↕";
+    btn.closest("th").setAttribute("aria-sort", on ? (allSort.dir==="asc"?"ascending":"descending") : "none");
+  });
   const usedMap = new Map();
   CONTIS.forEach(c=>songsOf(c).forEach(s=>{ const n=normTitle(s.title); usedMap.set(n,(usedMap.get(n)||0)+1); }));
   const keyLabel = k => k.replace(/b/g,"♭");
