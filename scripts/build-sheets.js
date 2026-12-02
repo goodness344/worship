@@ -37,7 +37,7 @@ function loadMeta() {
 // ── 파일 이름 → key, 곡, 버전
 const NOTE_WORDS = { hymn: "찬송가", keyboard: "건반", band: "밴드", lead: "리드시트", leadsheet: "리드시트", score: "스코어" };
 function parseName(name) {
-  let base = name.replace(/(\.(pdf|jpe?g|png))+$/i, "").trim();
+  let base = name.replace(/(\.(pdf|jpe?g|png|gif))+$/i, "").replace(/\s*copy$/i, "").trim();
   let key = "";
   const km = base.match(/^\(\s*([A-Ga-g][#b♭♯]?m?(?:\s*[-~→]\s*[A-Ga-g][#b♭♯]?m?)?)\s*\)\s*/);
   if (km) { key = km[1].replace(/\s+/g, "").replace("♭", "b").replace("♯", "#").replace(/[-~]/, "→"); key = key[0].toUpperCase() + key.slice(1); base = base.slice(km[0].length); }
@@ -47,6 +47,10 @@ function parseName(name) {
   const tail = core.match(/\(([^()]*)\)\s*$/);
   if (tail && !/^[A-G][#b]?m?$/.test(tail[1])) { notes.push(tail[1]); core = core.slice(0, tail.index).trim(); }
   core = core.replace(/\(\s*[A-Ga-g][#b]?m?\s*\)/g, "").trim();        // 메들리 안의 (A) 같은 key 표시
+  const ver = core.match(/^(.*[가-힣a-z])\s*-?\s*(\d)$/i);              // 끝 숫자: 나눠진 악보·두 번째 버전
+  if (ver) { core = ver[1]; notes.unshift(ver[2]); }
+  const who = core.match(/^(.*[가-힣])-([가-힣]{2,})$/);                  // 끝 "-이름": 편곡·버전
+  if (who) { core = who[1]; notes.unshift(who[2]); }
   parts.forEach(p => notes.push(NOTE_WORDS[p.toLowerCase()] || p));
   return { key, core, note: notes.join(" · ") };
 }
@@ -70,7 +74,7 @@ async function listFiles() {
 
 (async () => {
   const meta = loadMeta();
-  const files = (await listFiles()).filter(f => /pdf|image/.test(f.mimeType || "") || /\.(pdf|jpe?g|png)$/i.test(f.name));
+  const files = (await listFiles()).filter(f => /pdf|image/.test(f.mimeType || "") || /\.(pdf|jpe?g|png|gif)$/i.test(f.name));
   const groups = new Map();
   files.forEach(f => {
     const p = parseName(f.name);
