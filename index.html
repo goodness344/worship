@@ -352,6 +352,18 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 @media (max-width:820px){
   .form input,.form select,.form textarea,.talk-form input{font-size:16px}
 }
+/* 곡 기록: 악보 (2026-12-02) */
+th.sh,td.sh{text-align:center;width:52px}
+.sbtn{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:#fff;border:1px solid var(--accent);color:var(--accent);cursor:pointer;padding:0}
+.sbtn svg{width:14px;height:14px}
+.sbtn[aria-expanded=true]{background:var(--accent);color:#f3f1e6}
+tr.sheet-row td{background:#eef3ef;padding:10px 12px}
+.sheet-list{display:flex;flex-wrap:wrap;gap:6px}
+.sheet-list a{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:13.5px;color:var(--ink);text-decoration:none}
+.sheet-list a b{min-width:26px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;display:inline-grid;place-items:center}
+.sheet-list a.whole b{background:var(--gold-soft);color:var(--gold)}
+.sheet-list a:hover{border-color:var(--accent)}
+@media (max-width:520px){ #v-songs th,#v-songs td{padding:10px 7px} #v-songs td.tt{padding-left:12px} }
 </style>
 </head>
 <body>
@@ -402,7 +414,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
     <p class="help" style="margin:0 0 12px">콘티에 쓰인 곡이 자동으로 모입니다.<br>우리가 어떤 곡을, 어떤 Key로 불렀는지 확인합니다.</p>
     <div class="filters"><label for="sq" hidden>곡 검색</label><input id="sq" type="search" placeholder="곡 이름으로 찾기"></div>
     <div class="tablewrap"><table>
-      <thead><tr><th><button type="button" class="sortb" data-k="title">곡<i></i></button></th><th><button type="button" class="sortb" data-k="count">횟수<i></i></button></th><th><button type="button" class="sortb" data-k="last">최근 날짜<i></i></button></th><th><button type="button" class="sortb" data-k="key">Key<i></i></button></th></tr></thead>
+      <thead><tr><th><button type="button" class="sortb" data-k="title">곡<i></i></button></th><th><button type="button" class="sortb" data-k="count">횟수<i></i></button></th><th><button type="button" class="sortb" data-k="last">최근 날짜<i></i></button></th><th><button type="button" class="sortb" data-k="key">Key<i></i></button></th><th class="sh">악보</th></tr></thead>
       <tbody id="songTable"></tbody>
     </table></div>
   </section>
@@ -660,6 +672,7 @@ function renderSongs(){
   sorted().slice().reverse().forEach(c => songsOf(c).forEach(s=>{
     const e = map.get(s.title) || {title:s.title, kind:s.kind, count:0, last:"", keys:new Set()};
     e.count++; e.last=c.date; if(s.key && s.key!=="확인 필요") e.keys.add(s.key);
+    if(c.sheet) e.contiSheet = {url:c.sheet, date:c.date};   // 가장 최근 콘티의 합본 악보
     map.set(s.title,e);
   }));
   const {k, dir} = songSort, m = dir==="asc" ? 1 : -1;
@@ -678,8 +691,41 @@ function renderSongs(){
     btn.querySelector("i").textContent = on ? (dir==="asc"?"▲":"▼") : "↕";
     btn.closest("th").setAttribute("aria-sort", on ? (dir==="asc"?"ascending":"descending") : "none");
   });
-  $("#songTable").innerHTML = rows.length ? rows.map(e=>`<tr><td class="tt">${esc(e.title)}${/^찬송가/.test(e.kind||"")?' <span class="nw">(찬)</span>':""}</td><td class="n">${e.count}</td><td class="n">${e.last.slice(2).replaceAll("-",".")}</td><td class="k">${e.keys.size?[...e.keys].join(", "):'<span class="muted">미정</span>'}</td></tr>`).join("") : `<tr><td colspan="4" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
+  $("#songTable").innerHTML = rows.length ? rows.map(e=>`<tr><td class="tt">${esc(e.title)}${/^찬송가/.test(e.kind||"")?' <span class="nw">(찬)</span>':""}</td><td class="n">${e.count}</td><td class="n">${e.last.slice(2).replaceAll("-",".")}</td><td class="k">${e.keys.size?[...e.keys].join(", "):'<span class="muted">미정</span>'}</td><td class="sh">${sheetBtn(e)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
 }
+
+// ───────── 곡별 악보 (sheets.json) ─────────
+let SHEETS = {};
+const normTitle = t => String(t||"").replace(/\(찬\)/g,"").replace(/[\s.,!?'"“”‘’·~\-()]/g,"");
+fetch("sheets.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ SHEETS=(j&&j.songs)||{}; if($("#v-songs").classList.contains("on")) renderSongs(); }).catch(()=>{});
+function sheetFiles(e){
+  const files = (SHEETS[normTitle(e.title)]||[]).slice();
+  const used = [...e.keys].map(k=>k.split("→")[0]);
+  files.sort((a,b)=> (used.includes(b.key)-used.includes(a.key)));   // 부른 key 먼저
+  return files;
+}
+function sheetBtn(e){
+  if(!sheetFiles(e).length && !e.contiSheet) return '<span class="muted">–</span>';
+  return `<button type="button" class="sbtn" data-sheet="${esc(e.title)}" aria-label="${esc(e.title)} 악보" aria-expanded="false">${ICON_SHEET}</button>`;
+}
+function sheetListHTML(e){
+  const files = sheetFiles(e);
+  const items = files.map(f=>`<a href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view" target="_blank" rel="noopener"><b>${esc(f.key||"–")}</b><span>${esc(f.note||"악보")}</span></a>`);
+  if(e.contiSheet) items.push(`<a href="${esc(e.contiSheet.url)}" target="_blank" rel="noopener" class="合본"><b>합본</b><span>${e.contiSheet.date.slice(2).replaceAll("-",".")} 콘티 악보 전체</span></a>`);
+  return `<div class="sheet-list">${items.join("")}</div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".sbtn[data-sheet]"); if(!b) return;
+  const tr = b.closest("tr"), next = tr.nextElementSibling;
+  if(next && next.classList.contains("sheet-row")){ next.remove(); b.setAttribute("aria-expanded","false"); return; }
+  document.querySelectorAll(".sheet-row").forEach(r=>r.remove());
+  document.querySelectorAll(".sbtn[aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));
+  const title = b.dataset.sheet;
+  const e = {title, keys:new Set(), contiSheet:null};
+  sorted().slice().reverse().forEach(c=>songsOf(c).forEach(s=>{ if(s.title===title){ if(s.key && s.key!=="확인 필요") e.keys.add(s.key); if(c.sheet) e.contiSheet={url:c.sheet,date:c.date}; } }));
+  tr.insertAdjacentHTML("afterend", `<tr class="sheet-row"><td colspan="5">${sheetListHTML(e)}</td></tr>`);
+  b.setAttribute("aria-expanded","true");
+});
 
 // ───────── 콘티 입력 ─────────
 // 인도자 목록: 여기에 이름을 추가하면 드롭박스에 나타납니다.

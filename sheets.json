@@ -1,0 +1,43 @@
+{
+  "_설명": "곡별 악보 (구글 드라이브 > 클로드악보 > 악보). 곡 이름은 띄어쓰기·기호 없이. key = 파일명 앞 key, note = 버전·팀. Claude가 '악보 목록 갱신'으로 채움",
+  "_folder": "13nbgBHbhH9pq6kJ4tQGiHbQXHs_MG2EQ",
+  "songs": {
+    "시선": [
+      {"key": "E", "note": "", "id": "1hwrK0USjNasVb8ck_2XYffaxcgJQDwsQ"},
+      {"key": "E", "note": "예수전도단", "id": "1cjrgnUqdxyvg_tPCugXFvWgQMR14nW_7"},
+      {"key": "E", "note": "램넌트워십", "id": "1uKchYNLwtcQZGtIkpZ8EYnJTjtv9htBv"},
+      {"key": "E", "note": "JIN1912", "id": "1Oe1rgyfDczoRQ0HbW7Y1hu9_mdUfjEdc"}
+    ],
+    "변찮는주님의사랑과": [
+      {"key": "G", "note": "", "id": "1fEl8Eg_VDN4oaaodUCXnV3FiJLSMcSkp"}
+    ],
+    "주의음성을내가들으니": [
+      {"key": "G", "note": "찬송가 · 예수전도단", "id": "19YtY6s8ElVLMOkbY7oRRI2Xg2UP3YcXj"},
+      {"key": "F", "note": "제이어스", "id": "1BLu9g4eXgoXkrevkY_CUZpVe7VV29sxS"},
+      {"key": "A", "note": "제이어스", "id": "1_J6eBrmmHYQWbil4fPHEnRRtCIomlF0f"}
+    ],
+    "부르신곳에서": [
+      {"key": "E", "note": "", "id": "1p3JiqVo-NHEoYfVPhuP1kUquID3FI_U3"}
+    ],
+    "나같은죄인살리신": [
+      {"key": "E", "note": "찬송가", "id": "1F1eYzwT7pKcAlnMYBDF-sa8cPVE3wZ3y"}
+    ],
+    "내삶의이유라": [
+      {"key": "E", "note": "", "id": "1d_611scHWjQU-qaGYYZMx7Lori_88X-b"},
+      {"key": "E", "note": "후렴", "id": "1oxEs3CZeJUyudMtzi0N3Bt-2JH_r9yjK"},
+      {"key": "E", "note": "마음의 예배 메들리", "id": "1VDGaMec75e59_imTAyID_dKxZv9WzuvF"},
+      {"key": "Eb", "note": "", "id": "1UItynNWMLb6O9UU1-AJRMFLgDF-O4Wfp"},
+      {"key": "F", "note": "", "id": "1YtllH9dXbt3HxMvtduUhhq6f_1w3c9M-"},
+      {"key": "G", "note": "", "id": "1p5qP2MlDE-gzzV1MFw6uh-iRJkL_ZCSW"}
+    ],
+    "내모든삶의행동주안에": [
+      {"key": "D", "note": "", "id": "1DBrlPDr68osIjQY-XgXNned4_aiCzipG"}
+    ],
+    "기쁘다구주오셨네": [
+      {"key": "D", "note": "아이자야씩스티원", "id": "1f7eo79o_VOK91L6M2tq70sGrzOWZZ9Ed"},
+      {"key": "D", "note": "참 반가운 신도여 메들리", "id": "1zCsqN5KzVmOXwwvvpgoo6x7ZRmBKDlv8"},
+      {"key": "C", "note": "예수전도단 크리스마스", "id": "1rYDL4mVuHAuyL44aLs6pSmmoQrcGHODR"},
+      {"key": "", "note": "참 반가운 신도여 메들리 · 건반", "id": "1CEoYEKlyg9rCr3hpuXDFZ9hbMNVFJC_b"}
+    ]
+  }
+}
