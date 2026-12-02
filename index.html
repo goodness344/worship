@@ -675,7 +675,7 @@ const searchText = c => [c.theme, c.subtitle||"", c.mainText, c.leader, c.servic
   ...c.refs.map(r=>Array.isArray(r)?r[0]:r), ...songsOf(c).map(s=>s.title)].join("|").toLowerCase().replace(/\s+/g,"");
 
 function renderArchive(){
-  const leaders = [...new Set(CONTIS.map(c=>c.leader))];
+  const leaders = [...new Set([...LEADERS, ...CONTIS.map(c=>c.leader)].filter(Boolean))];   // 인도자 목록 + 콘티에 있는 다른 이름
   const sel = $("#leader");
   if(sel.options.length===1) leaders.forEach(l=>sel.insertAdjacentHTML("beforeend",`<option>${esc(l)}</option>`));
   const q = $("#q").value.trim().toLowerCase(), L = sel.value;
