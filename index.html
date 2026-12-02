@@ -445,6 +445,26 @@ input, select, textarea{font-size:16px}
 .gl-verse,.medi,p.prayer{font-size:16px}
 .gl-flow li.m .no{font-size:14px}
 .timeline .moment .icon{font-size:15px;height:28px}
+/* 콘티 상세: 흐름 하나로 (2026-12-02) — 섹션 제목 17px 초록 */
+#detail h2.sec{font-size:17px;color:var(--accent)}
+.flowtog{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:400;color:var(--accent);background:none;border:0;cursor:pointer;padding:2px 0;align-self:center}
+.flowtog svg{width:14px;height:14px;transition:transform .2s}
+.flowtog[aria-expanded=false] svg{transform:rotate(-90deg)}
+#detail h2.sec{display:flex;align-items:baseline}
+.pflow{padding:16px 16px 12px}
+.pflow ol{list-style:none;margin:0;padding:0 0 0 4px;position:relative}
+.pflow ol::before{content:"";position:absolute;left:17px;top:16px;bottom:16px;width:2px;background:var(--accent-soft)}
+.pflow li{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:0 12px;padding:9px 0}
+.pflow .n{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#f3f1e6;font-size:13px;font-weight:700;display:grid;place-items:center}
+.pflow .t{font-size:17px;font-weight:700;align-self:center;word-break:keep-all}
+.pflow .hy{font-size:13px;color:#7c877f;font-weight:400;margin-left:3px}
+.pflow .key{align-self:center;margin-left:0;font-size:14px;font-weight:800;color:var(--accent);background:#e6eee8;border:0;border-radius:7px;padding:1px 9px;letter-spacing:.02em}
+.pflow .memo{grid-column:2/4;position:relative;padding-left:20px;margin-top:3px;font-size:14px;color:#47524b;line-height:1.5;white-space:pre-line}
+.pflow .memo::before{content:"✎";position:absolute;left:2px;top:0;font-size:12px;color:#8b958e}
+.pflow .mo .n{background:#c9a862;color:#fff;font-size:11.5px}
+.pflow .mo .t{grid-column:2/4;font-size:15px;font-weight:400;color:#4d5a52}
+.pflow.fold .memo{display:none}
+.pflow.fold li{padding:6px 0}
 </style>
 </head>
 <body>
@@ -664,20 +684,17 @@ const keyTag = k => { k=(k||"").trim(); if(!k || k==="확인 필요") return "";
 function renderDetail(id){
   const c = CONTIS.find(x=>x.id===id);
   if(!c){ $("#detail").innerHTML = `<p>찾는 콘티가 없어요. <a href="#archive">아카이브</a>에서 다시 골라 주세요.</p>`; return; }
+  // 흐름 (요약 + 찬양 흐름을 하나로): 번호 동그라미 + 굵은 곡 이름 + key, 곡 아래 ✎ 메모, 나눔·기도는 황토 동그라미
   let n=0;
+  const hasMemo = c.flow.some(f=>f.note && f.note.trim());
   const flow = c.flow.map(f=>{
-    if(f.type==="song"){ n++; return `<li class="song">
-      <div class="num">${n}</div>
-      <div class="body card">
-        <h3>${esc(f.title)}${/^찬송가/.test(f.kind||"")?" (찬)":""}${keyParen(f.key)}</h3>
-        ${f.note?`<p>${esc(f.note)}</p>`:""}
-      </div></li>`; }
-    return `<li class="moment"><div class="icon">${esc(f.label)}</div>
-      <div class="card"><b>${esc(f.title)}</b>${esc(f.note||"")}</div></li>`;
+    const memo = f.note && f.note.trim() ? `<span class="memo">${esc(f.note.trim())}</span>` : "";
+    if(f.type==="song"){ n++; return `<li><span class="n">${n}</span><span class="t">${esc(f.title)}${/^찬송가/.test(f.kind||"")?'<span class="hy">(찬)</span>':""}</span>${keyTag(f.key)}${memo}</li>`; }
+    return `<li class="mo"><span class="n">${esc(f.label||"나눔")}</span><span class="t">${esc(f.title)}</span>${memo}</li>`;
   }).join("");
 
   // 섹션 번호: 보이는 섹션만 01부터 차례로
-  let secNo=0; const sec = t => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}</h2>`;
+  let secNo=0; const sec = (t, extra="") => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}${extra}</h2>`;
   // 말씀 본문: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
         ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
@@ -692,20 +709,14 @@ function renderDetail(id){
       <div class="muted">${esc(c.subtitle)}</div>
     </div>
 
-    <div class="card">
-      <div class="gl">
-        <ol class="gl-flow">${(()=>{let n=0;return c.flow.map(f=>f.type==="song"
-          ? `<li><span class="no">${++n}</span><span class="st">${esc(f.title)}${/^찬송가/.test(f.kind||"")?" (찬)":""}</span>${keyTag(f.key)}</li>`
-          : `<li class="m"><span class="no">${esc(f.label)}</span>${esc(f.title)}</li>`).join("");})()}</ol>
-      </div>
-      ${verseBlock}
-    </div>
+    ${sec("흐름", hasMemo ? `<button type="button" class="flowtog" id="flowTog" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>메모 접기</span></button>` : "")}
+    <div class="card pflow" id="pflow"><ol>${flow}</ol></div>
+
+    ${verseBlock ? `${sec("말씀")}
+    <div class="card">${verseBlock}</div>` : ""}
 
     ${c.meditation ? `${sec("묵상 나눔")}
     <div class="card"><div class="medi" id="medi">${esc(c.meditation)}</div><button type="button" class="ghost more-btn" id="mediMore" hidden>더보기</button></div>` : ""}
-
-    ${sec("찬양 흐름")}
-    <ol class="timeline">${flow}</ol>
 
     ${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
@@ -730,6 +741,10 @@ function renderDetail(id){
     else { medi.classList.add("open"); }
     more.onclick = () => { const o = medi.classList.toggle("open"); more.textContent = o ? "접기" : "더보기"; };
   }
+  const ft = $("#flowTog");
+  if(ft) ft.onclick = () => { const open = ft.getAttribute("aria-expanded")==="true";
+    ft.setAttribute("aria-expanded", String(!open)); $("#pflow").classList.toggle("fold", open);
+    ft.querySelector("span").textContent = open ? "메모 펼치기" : "메모 접기"; };
   $("#editConti").onclick = () => loadIntoForm(c);
   const md = toMarkdown(c);
   $("#md").textContent = md;
