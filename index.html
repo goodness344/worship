@@ -347,6 +347,11 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
 @media (hover:hover){ .row:hover{background:var(--accent-soft)} }
 .row:has(.talk:not([hidden])), .row:has(.talk:not([hidden])):hover{background:none}
 .hero-card .leader > span.btns{background:none;border:0;padding:0;margin-left:auto}
+/* 입력칸: 여러 줄 칸은 크게 + 손잡이로 높이 조절, 휴대폰 입력 때 화면이 확대되지 않게 16px (2026-12-02) */
+.form textarea{resize:vertical;min-height:120px;overflow-y:auto}
+@media (max-width:820px){
+  .form input,.form select,.form textarea,.talk-form input{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -418,7 +423,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
         <div class="fld wide"><label for="f-theme">제목</label><input id="f-theme" type="text" placeholder="예: 받은 은혜, 흘려보내는 삶"></div>
         <div class="fld wide"><label for="f-subtitle">간단한 설명 <span class="muted">(제목 아래 한 줄, 선택)</span></label><input id="f-subtitle" type="text" placeholder="예: 은혜를 나누는 것은 선택이 아니라 사명입니다"></div>
         <div class="fld"><label for="f-main">본문 장절 <span class="muted">(선택)</span></label><input id="f-main" type="text" placeholder="예: 에베소서 2:10"></div>
-        <div class="fld wide"><label for="f-verse">말씀 본문 <span class="muted">(구절, 선택)</span></label><textarea id="f-verse" rows="3"></textarea></div>
+        <div class="fld wide"><label for="f-verse">말씀 본문 <span class="muted">(구절, 선택)</span></label><textarea id="f-verse" rows="7"></textarea></div>
         <div class="fld wide"><label for="f-meditation">묵상 나눔 <span class="muted">(인도자가 쓴 묵상을 그대로, 길어도 괜찮아요)</span></label><textarea id="f-meditation" rows="10"></textarea></div>
       </div>
 
@@ -435,7 +440,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
       </div>
 
       <h3 class="fh">함께 드리는 기도</h3>
-      <textarea id="f-prayer" rows="3" placeholder="함께 드릴 기도 (없으면 비워 두세요)"></textarea>
+      <textarea id="f-prayer" rows="7" placeholder="함께 드릴 기도 (없으면 비워 두세요)"></textarea>
 
 
       <div class="actions" style="margin-top:18px">
@@ -813,6 +818,16 @@ $("#f").addEventListener("submit", async e => {
   catch(err){ $("#fout").classList.add("on"); $("#ftoast").textContent = "자동 복사가 막혀 있어요. 아래 내용을 직접 선택해 복사해 주세요."; }
 });
 
+// 여러 줄 입력칸: 쓰는 만큼 자동으로 늘어남 (최소 높이는 rows, 최대 화면 70%)
+function autosize(t){
+  if(!t || t.tagName!=="TEXTAREA") return;
+  const min = parseFloat(getComputedStyle(t).lineHeight||"24")*(+t.getAttribute("rows")||3) + 20;
+  t.style.height = "auto";
+  t.style.height = Math.min(Math.max(t.scrollHeight+2, min), window.innerHeight*0.7) + "px";
+}
+function autosizeAll(){ document.querySelectorAll(".form textarea").forEach(autosize); }
+document.addEventListener("input", e => { if(e.target.closest && e.target.closest(".form")) autosize(e.target); });
+
 // ───────── 화면 전환 (#home, #archive, #songs, #new, #c-날짜) ─────────
 function route(){
   const h = location.hash.slice(1) || "home";
@@ -823,7 +838,7 @@ function route(){
   if(tab==="detail") renderDetail(h);
   if(tab==="archive") renderArchive();
   if(tab==="songs") renderSongs();
-  if(tab==="new") initForm();
+  if(tab==="new"){ initForm(); requestAnimationFrame(autosizeAll); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
