@@ -3,6 +3,6 @@
  * key: anon / publishable 키 (공개용 키라 사이트에 넣어도 됨)
  */
 window.TALK_CONFIG = {
-  url: "",
-  key: ""
+  url: "https://wpjrugoaogsbxgjaeitt.supabase.co",
+  key: "sb_publishable_ITVwuV18hvX7G4idxmuQxA_ftF9bbZM"
 };

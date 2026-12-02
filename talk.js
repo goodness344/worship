@@ -10,7 +10,10 @@
   const ON = !!(CFG.url && CFG.key);
   const BASE = ON ? CFG.url.replace(/\/$/, "") + "/rest/v1" : "";
   const API = BASE + "/conti_talk";
-  const H = ON ? { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" } : {};
+  // 새 publishable 키(sb_...)는 apikey 머리말만, 예전 anon 키(JWT)는 Authorization도 함께
+  const H = !ON ? {} : /^sb_/.test(CFG.key)
+    ? { apikey: CFG.key, "Content-Type": "application/json" }
+    : { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" };
   const NAME_KEY = "talk-name", TOKEN_KEY = "talk-token", MINE_KEY = "talk-mine", ADMIN_KEY = "talk-admin";
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
