@@ -364,6 +364,20 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
 .sheet-list a.whole b{background:var(--gold-soft);color:var(--gold)}
 .sheet-list a:hover{border-color:var(--accent)}
 @media (max-width:520px){ #v-songs th,#v-songs td{padding:10px 7px} #v-songs td.tt{padding-left:12px} }
+/* 악보 찾기: 부른 곡 / 전체 악보 (2026-12-02) */
+.seg{display:inline-flex;background:#e9ece5;border-radius:999px;padding:3px;margin:0 0 14px}
+.seg button{font:inherit;font-size:14.5px;border:0;background:none;padding:6px 16px;border-radius:999px;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button small{font-size:12px;margin-left:3px;opacity:.8}
+.keychips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.keychips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;color:#4d5a52;cursor:pointer}
+.keychips button.on{background:var(--accent);border-color:var(--accent);color:#f3f1e6}
+.alltbl .used{display:inline-block;font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.alltbl .tempo{font-size:12px;color:var(--muted);margin-top:1px}
+.alltbl .kk{display:inline-flex;gap:4px;flex-wrap:wrap}
+.alltbl .kk span{font-size:12px;min-width:24px;text-align:center;border-radius:999px;background:#f5f5f2;padding:1px 7px;color:#3f4a43}
+.allmore{display:block;width:100%;font:inherit;font-size:14px;color:var(--accent);background:none;border:0;border-top:1px solid var(--line);padding:12px;cursor:pointer}
+.allmore[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -411,12 +425,28 @@ tr.sheet-row td{background:#eef3ef;padding:10px 12px}
 
   <section class="view" id="v-songs">
     <h2 class="sec" style="margin-top:0">악보 찾기</h2>
+    <div class="seg" id="songSeg" role="tablist">
+      <button type="button" data-v="used" role="tab" class="on">부른 곡 <small id="cntUsed"></small></button>
+      <button type="button" data-v="all" role="tab">전체 악보 <small id="cntAll"></small></button>
+    </div>
+    <div id="songsAll" hidden>
+      <p class="help" style="margin:0 0 12px">악보 폴더의 모든 곡이에요. 곡 이름이나 key로 찾고 바로 악보를 열어요.</p>
+      <div class="filters"><label for="aq" hidden>전체 악보 검색</label><input id="aq" type="search" placeholder="곡 이름으로 찾기"></div>
+      <div class="keychips" id="akeys"><button type="button" data-k="" class="on">전체</button><button type="button" data-k="C">C</button><button type="button" data-k="D">D</button><button type="button" data-k="E">E</button><button type="button" data-k="F">F</button><button type="button" data-k="G">G</button><button type="button" data-k="A">A</button><button type="button" data-k="B">B</button><button type="button" data-k="Bb">B♭</button><button type="button" data-k="Eb">E♭</button><button type="button" data-k="Ab">A♭</button><button type="button" data-k="Db">D♭</button></div>
+      <div class="tablewrap"><table class="alltbl">
+        <thead><tr><th>곡</th><th>Key</th><th class="sh">악보</th></tr></thead>
+        <tbody id="allTable"></tbody>
+      </table><button type="button" class="allmore" id="allMore" hidden>더 보기</button></div>
+      <p class="help" id="allInfo" style="margin:8px 0 0;font-size:12.5px"></p>
+    </div>
+    <div id="songsUsed">
     <p class="help" style="margin:0 0 12px">콘티에 쓰인 곡이 자동으로 모입니다.<br>우리가 어떤 곡을, 어떤 Key로 불렀는지 확인합니다.</p>
     <div class="filters"><label for="sq" hidden>곡 검색</label><input id="sq" type="search" placeholder="곡 이름 또는 key로 찾기 (예: 시선, E)"></div>
     <div class="tablewrap"><table>
       <thead><tr><th><button type="button" class="sortb" data-k="title">곡<i></i></button></th><th><button type="button" class="sortb" data-k="count">횟수<i></i></button></th><th><button type="button" class="sortb" data-k="last">최근 날짜<i></i></button></th><th><button type="button" class="sortb" data-k="key">Key<i></i></button></th><th class="sh">악보</th></tr></thead>
       <tbody id="songTable"></tbody>
     </table></div>
+    </div>
   </section>
 
   <section class="view" id="v-new">
@@ -697,25 +727,43 @@ function renderSongs(){
   $("#songTable").innerHTML = rows.length ? rows.map(e=>`<tr><td class="tt">${esc(e.title)}${/^찬송가/.test(e.kind||"")?' <span class="nw">(찬)</span>':""}</td><td class="n">${e.count}</td><td class="n">${e.last.slice(2).replaceAll("-",".")}</td><td class="k">${e.keys.size?[...e.keys].join(", "):'<span class="muted">미정</span>'}</td><td class="sh">${sheetBtn(e)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
 }
 
-// ───────── 곡별 악보 (sheets.json) ─────────
-let SHEETS = {};
-const normTitle = t => String(t||"").replace(/\(찬\)/g,"").replace(/[\s.,!?'"“”‘’·~\-()]/g,"");
+// ───────── 악보 찾기: 곡별 악보 ─────────
+// sheets-all.json : 악보 폴더 전체 (매일 자동 갱신) / sheets.json : 예전 수동 목록 (전체 목록이 없을 때만)
+let SHEETS = {}, ALL = null, allShown = 50, allKey = "";
+const normTitle = t => String(t||"").replace(/\(찬\)/g,"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+const ALL_BY_N = new Map();
+fetch("sheets-all.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{
+  if(j && j.songs){ ALL = j; j.songs.forEach(g=>ALL_BY_N.set(g.n,g)); }
+}).catch(()=>{}).finally(()=>{ if($("#v-songs").classList.contains("on")) renderSongsView(); });
 fetch("sheets.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ SHEETS=(j&&j.songs)||{}; if($("#v-songs").classList.contains("on")) renderSongs(); }).catch(()=>{});
+
+// 곡 이름(띄어쓰기 무시)으로 파일 찾기 → [{key,note,id}]
+function filesFor(n){
+  const g = ALL_BY_N.get(n);
+  if(g) return g.f.map(([key,note,id])=>({key,note,id}));
+  return (SHEETS[n]||[]).slice();
+}
+// 콘티에서 부른 기록 (곡 이름 기준): 횟수, 부른 key, 가장 최근 콘티 합본 악보
+function usageOf(n){
+  const u = {count:0, keys:new Set(), contiSheet:null};
+  sorted().slice().reverse().forEach(c=>songsOf(c).forEach(s=>{ if(normTitle(s.title)===n){ u.count++; if(s.key && s.key!=="확인 필요") u.keys.add(s.key); if(c.sheet) u.contiSheet={url:c.sheet,date:c.date}; } }));
+  return u;
+}
 function sheetFiles(e){
-  const files = (SHEETS[normTitle(e.title)]||[]).slice();
-  const used = [...e.keys].map(k=>k.split("→")[0]);
+  const files = filesFor(normTitle(e.title));
+  const used = [...(e.keys||[])].flatMap(k=>k.split("→"));
   files.sort((a,b)=> (used.includes(b.key)-used.includes(a.key)));   // 부른 key 먼저
   return files;
 }
-function sheetBtn(e){
+function sheetBtn(e, cols){
   if(!sheetFiles(e).length && !e.contiSheet) return '<span class="muted">–</span>';
-  return `<button type="button" class="sbtn" data-sheet="${esc(e.title)}" aria-label="${esc(e.title)} 악보" aria-expanded="false">${ICON_SHEET}</button>`;
+  return `<button type="button" class="sbtn" data-sheet="${esc(normTitle(e.title))}" data-cols="${cols||5}" aria-label="${esc(e.title)} 악보" aria-expanded="false">${ICON_SHEET}</button>`;
 }
 function sheetListHTML(e){
   const files = sheetFiles(e);
   const items = files.map(f=>`<a href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view" target="_blank" rel="noopener"><b>${esc(f.key||"–")}</b><span>${esc(f.note||"악보")}</span></a>`);
-  if(e.contiSheet) items.push(`<a href="${esc(e.contiSheet.url)}" target="_blank" rel="noopener" class="合본"><b>합본</b><span>${e.contiSheet.date.slice(2).replaceAll("-",".")} 콘티 악보 전체</span></a>`);
-  return `<div class="sheet-list">${items.join("")}</div>`;
+  if(e.contiSheet) items.push(`<a href="${esc(e.contiSheet.url)}" target="_blank" rel="noopener" class="whole"><b>합본</b><span>${e.contiSheet.date.slice(2).replaceAll("-",".")} 콘티 악보 전체</span></a>`);
+  return `<div class="sheet-list">${items.join("") || '<span class="muted">악보가 없어요.</span>'}</div>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest(".sbtn[data-sheet]"); if(!b) return;
@@ -723,12 +771,56 @@ document.addEventListener("click", ev => {
   if(next && next.classList.contains("sheet-row")){ next.remove(); b.setAttribute("aria-expanded","false"); return; }
   document.querySelectorAll(".sheet-row").forEach(r=>r.remove());
   document.querySelectorAll(".sbtn[aria-expanded=true]").forEach(x=>x.setAttribute("aria-expanded","false"));
-  const title = b.dataset.sheet;
-  const e = {title, keys:new Set(), contiSheet:null};
-  sorted().slice().reverse().forEach(c=>songsOf(c).forEach(s=>{ if(s.title===title){ if(s.key && s.key!=="확인 필요") e.keys.add(s.key); if(c.sheet) e.contiSheet={url:c.sheet,date:c.date}; } }));
-  tr.insertAdjacentHTML("afterend", `<tr class="sheet-row"><td colspan="5">${sheetListHTML(e)}</td></tr>`);
+  const n = b.dataset.sheet, u = usageOf(n);
+  const g = ALL_BY_N.get(n);
+  const e = {title: g ? g.t : n, keys:u.keys, contiSheet:u.contiSheet};
+  tr.insertAdjacentHTML("afterend", `<tr class="sheet-row"><td colspan="${b.dataset.cols||5}">${sheetListHTML(e)}</td></tr>`);
   b.setAttribute("aria-expanded","true");
 });
+
+// ── [부른 곡 | 전체 악보] 전환
+let songsMode = "used";
+function renderSongsView(){
+  const used = songsMode==="used";
+  $("#songsUsed").hidden = !used; $("#songsAll").hidden = used;
+  document.querySelectorAll("#songSeg button").forEach(b=>{ const on=b.dataset.v===songsMode; b.classList.toggle("on",on); b.setAttribute("aria-selected",String(on)); });
+  const usedCount = new Set(CONTIS.flatMap(c=>songsOf(c).map(s=>s.title))).size;
+  $("#cntUsed").textContent = usedCount || "";
+  $("#cntAll").textContent = ALL ? ALL.count : "";
+  if(used) renderSongs(); else renderAll();
+}
+$("#songSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-v]"); if(!b) return;
+  songsMode = b.dataset.v; allShown = 50; renderSongsView();
+});
+$("#aq").addEventListener("input", ()=>{ allShown = 50; renderAll(); });
+$("#akeys").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-k]"); if(!b) return;
+  allKey = b.dataset.k; allShown = 50; renderAll();
+});
+$("#allMore").addEventListener("click", ()=>{ allShown += 50; renderAll(); });
+
+function renderAll(){
+  document.querySelectorAll("#akeys button").forEach(b=>b.classList.toggle("on", b.dataset.k===allKey));
+  if(!ALL){ $("#allTable").innerHTML = `<tr><td colspan="3" class="muted" style="text-align:center;padding:22px">악보 목록을 준비하고 있어요.</td></tr>`; $("#allMore").hidden = true; return; }
+  const q = normTitle($("#aq").value);
+  const hasKey = g => g.f.some(([k])=>k.split("→").includes(allKey));
+  const list = ALL.songs.filter(g => (!q || g.n.includes(q)) && (!allKey || hasKey(g)));
+  const usedMap = new Map();
+  CONTIS.forEach(c=>songsOf(c).forEach(s=>{ const n=normTitle(s.title); usedMap.set(n,(usedMap.get(n)||0)+1); }));
+  const keyLabel = k => k.replace(/b/g,"♭");
+  $("#allTable").innerHTML = list.length ? list.slice(0, allShown).map(g=>{
+    const keys = [...new Set(g.f.map(([k])=>k).filter(Boolean))];
+    const meta = [g.tempo, ...(g.tags||[])].filter(Boolean).join(" · ");
+    const n = usedMap.get(g.n);
+    return `<tr><td class="tt">${esc(g.t)}${g.hymn?' <span class="nw">(찬)</span>':""}${n?` <span class="used">부름 ${n}</span>`:""}${meta?`<div class="tempo">${esc(meta)}</div>`:""}</td>
+      <td><span class="kk">${keys.map(k=>`<span>${esc(keyLabel(k))}</span>`).join("") || '<span class="muted">–</span>'}</span></td>
+      <td class="sh">${sheetBtn({title:g.t, keys:new Set(allKey?[allKey]:[]), contiSheet:null}, 3)}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
+  $("#allMore").hidden = list.length <= allShown;
+  $("#allMore").textContent = `더 보기 (${Math.min(50, list.length-allShown)}곡 더 · 전체 ${list.length}곡)`;
+  $("#allInfo").textContent = ALL.updated ? `악보 폴더 기준 · ${ALL.updated.slice(5).replace("-","/")} 갱신` : "";
+}
 
 // ───────── 콘티 입력 ─────────
 // 인도자 목록: 여기에 이름을 추가하면 드롭박스에 나타납니다.
@@ -886,7 +978,7 @@ function route(){
   if(tab==="home") renderHome();
   if(tab==="detail") renderDetail(h);
   if(tab==="archive") renderArchive();
-  if(tab==="songs") renderSongs();
+  if(tab==="songs") renderSongsView();
   if(tab==="new"){ initForm(); requestAnimationFrame(autosizeAll); }
   window.scrollTo(0,0);
 }

@@ -1,0 +1,43 @@
+name: 악보 목록 갱신
+
+on:
+  schedule:
+    - cron: "17 18 * * *"   # 매일 새벽 3:17 (한국 시간)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-sheets.js"
+      - "scripts/song-list.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 악보 폴더 읽기
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+        run: node scripts/build-sheets.js
+      - name: 바뀌었으면 저장
+        run: |
+          if [ -n "$(git status --porcelain sheets-all.json)" ]; then
+            git config user.name "doflow-bot"
+            git config user.email "doflow-bot@users.noreply.github.com"
+            git add sheets-all.json
+            git commit -m "악보 목록 갱신"
+            git pull --rebase
+            git push
+          else
+            echo "변경 없음"
+          fi
