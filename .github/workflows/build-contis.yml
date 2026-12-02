@@ -9,6 +9,7 @@ on:
       - "contis/**"
       - "conti-format.js"
       - "scripts/build-contis.js"
+      - "scripts/build-conti-sheets.js"
   workflow_dispatch:
 
 permissions:
@@ -28,15 +29,21 @@ jobs:
           node-version: 20
       - name: contis.json 만들기
         run: node scripts/build-contis.js
+      - name: 콘티별 합친 악보 만들기
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+        run: |
+          npm i --no-save --no-package-lock pdf-lib@1 >/dev/null
+          node scripts/build-conti-sheets.js
       - name: 바뀐 게 있으면 커밋
         run: |
-          if git diff --quiet -- contis.json; then
+          if [ -z "$(git status --porcelain contis.json sheets-conti.json sheets-conti)" ]; then
             echo "변경 없음"
             exit 0
           fi
           git config user.name "doflow-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add contis.json
+          for f in contis.json sheets-conti.json sheets-conti; do if [ -e "$f" ]; then git add -A "$f"; fi; done
           git commit -m "콘티 목록 갱신 (contis.json)"
           git pull --rebase origin main
           git push origin HEAD:main

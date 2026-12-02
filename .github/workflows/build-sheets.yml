@@ -29,12 +29,18 @@ jobs:
         env:
           DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
         run: node scripts/build-sheets.js
+      - name: 콘티별 합친 악보 다시 맞추기 (새 악보가 생겼을 수 있음)
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+        run: |
+          npm i --no-save --no-package-lock pdf-lib@1 >/dev/null
+          node scripts/build-conti-sheets.js
       - name: 바뀌었으면 저장
         run: |
-          if [ -n "$(git status --porcelain sheets-all.json)" ]; then
+          if [ -n "$(git status --porcelain sheets-all.json sheets-conti.json sheets-conti)" ]; then
             git config user.name "doflow-bot"
             git config user.email "doflow-bot@users.noreply.github.com"
-            git add sheets-all.json
+            for f in sheets-all.json sheets-conti.json sheets-conti; do if [ -e "$f" ]; then git add -A "$f"; fi; done
             git commit -m "악보 목록 갱신"
             git pull --rebase
             git push

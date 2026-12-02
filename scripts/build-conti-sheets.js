@@ -1,0 +1,106 @@
+// 콘티마다 곡 순서대로 드라이브 악보를 찾아 한 PDF로 합친다.
+// 결과: sheets-conti/<노트 이름>.pdf  +  sheets-conti.json (사이트가 악보 버튼에 씀)
+// 실행: DRIVE_API_KEY=... node scripts/build-conti-sheets.js
+//
+// 악보 고르는 규칙
+//  1) 곡 이름(띄어쓰기·기호 무시)으로 sheets-all.json에서 찾는다
+//  2) 콘티에 적힌 key(D-E처럼 올리면 시작 key)와 같은 악보를 고른다
+//  3) 같은 key가 여러 개면: 곡 메모에 들어 있는 말(예: 후렴)과 같은 악보 → 설명 없는 기본 악보 → 첫 번째
+//  4) 그 key 악보가 없으면 가장 가까운 악보를 넣고 'key 다름'으로 표시
+//  5) 곡을 못 찾으면 빼고 '못 찾은 곡'으로 표시
+const fs = require("fs");
+const path = require("path");
+const { PDFDocument } = require("pdf-lib");
+
+const ROOT = path.join(__dirname, "..");
+const KEY = process.env.DRIVE_API_KEY;
+const OUT_DIR = path.join(ROOT, "sheets-conti");
+const MAN = path.join(ROOT, "sheets-conti.json");
+
+const norm = t => String(t || "").replace(/\(찬\)/g, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+const normKey = k => String(k || "").trim().replace(/♭/g, "b").replace(/♯/g, "#").split(/\s*(?:->|=>|→|-|~)\s*/)[0];
+const KEYS = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
+const ALIAS = { "C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb" };
+const idx = k => KEYS.indexOf(ALIAS[k] || k);
+
+function pick(files, wantKey, memo) {
+  const want = normKey(wantKey);
+  const same = files.filter(f => normKey(f[0]) === want || (idx(normKey(f[0])) >= 0 && idx(normKey(f[0])) === idx(want)));
+  const pool = same.length ? same : files;
+  const byMemo = memo ? pool.find(f => f[1] && f[1].split(/\s*·\s*/).some(w => w && memo.includes(w))) : null;
+  let f = byMemo || pool.find(f => !f[1]) || pool[0];
+  if (!same.length && idx(want) >= 0) {   // key가 없으면 가장 가까운 key
+    const dist = x => { const d = Math.abs(idx(normKey(x[0])) - idx(want)); return Math.min(d, 12 - d); };
+    f = [...files].sort((a, b) => dist(a) - dist(b))[0];
+  }
+  return { file: f, keyOk: !!same.length };
+}
+
+async function download(id) {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&key=${KEY}`);
+  if (!r.ok) throw new Error(`다운로드 실패 ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+async function addFile(doc, buf) {
+  const head = buf.subarray(0, 8).toString("binary");
+  if (head.startsWith("%PDF")) {
+    const src = await PDFDocument.load(buf, { ignoreEncryption: true });
+    const pages = await doc.copyPages(src, src.getPageIndices());
+    pages.forEach(p => doc.addPage(p));
+    return;
+  }
+  let img;
+  if (buf[0] === 0xff && buf[1] === 0xd8) img = await doc.embedJpg(buf);
+  else if (head.startsWith("\x89PNG")) img = await doc.embedPng(buf);
+  else throw new Error("지원하지 않는 파일 형식");
+  // A4 세로에 맞춰 넣기 (여백 18pt)
+  const W = 595.28, H = 841.89, M = 18;
+  const s = Math.min((W - 2 * M) / img.width, (H - 2 * M) / img.height);
+  const w = img.width * s, h = img.height * s;
+  doc.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: H - M - h, width: w, height: h });
+}
+
+(async () => {
+  if (!KEY) { console.log("DRIVE_API_KEY 없음 — 건너뜀"); return; }
+  const contis = JSON.parse(fs.readFileSync(path.join(ROOT, "contis.json"), "utf8"));
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, "sheets-all.json"), "utf8"));
+  const byN = new Map(all.songs.map(g => [g.n, g]));
+  const old = fs.existsSync(MAN) ? JSON.parse(fs.readFileSync(MAN, "utf8")) : {};
+  const man = {};
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  for (const c of contis) {
+    if (!c.file) continue;
+    const songs = c.flow.filter(f => f.type === "song");
+    const plan = songs.map(s => {
+      const g = byN.get(norm(s.title));
+      if (!g || !g.f.length) return { t: s.title, key: s.key || "", missing: true };
+      const { file, keyOk } = pick(g.f, s.key, s.note || "");
+      return { t: s.title, key: s.key || "", id: file[2], used: file[0], note: file[1] || "", keyOk };
+    });
+    const sig = plan.map(p => p.id || "-").join(",");
+    const pdf = c.file + ".pdf";
+    const prev = old[c.file];
+    if (!plan.some(p => p.id)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
+    if (prev && prev.sig === sig && fs.existsSync(path.join(OUT_DIR, pdf))) { man[c.file] = prev; continue; }
+
+    const doc = await PDFDocument.create();
+    doc.setTitle(`${c.date} ${c.theme || c.service} 악보`);
+    for (const p of plan) {
+      if (!p.id) continue;
+      try { await addFile(doc, await download(p.id)); }
+      catch (e) { p.missing = true; p.err = e.message; delete p.id; }
+    }
+    if (!doc.getPageCount()) { console.log(`· ${c.file}: 합칠 페이지 없음`); continue; }
+    fs.writeFileSync(path.join(OUT_DIR, pdf), await doc.save());
+    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, used, note, keyOk, missing }) => ({ t, key, used, note, keyOk, missing })) };
+    const miss = plan.filter(p => p.missing).map(p => p.t);
+    console.log(`✓ ${pdf} (${doc.getPageCount()}쪽)` + (miss.length ? ` — 못 찾은 곡: ${miss.join(", ")}` : ""));
+  }
+
+  // 지워진 콘티의 PDF 정리
+  fs.readdirSync(OUT_DIR).filter(f => f.endsWith(".pdf") && !Object.values(man).some(m => m.pdf === f))
+    .forEach(f => { fs.unlinkSync(path.join(OUT_DIR, f)); console.log(`- 지움: ${f}`); });
+  fs.writeFileSync(MAN, JSON.stringify(man, null, 2) + "\n");
+})().catch(e => { console.error(e.message); process.exit(1); });
