@@ -11,6 +11,20 @@
 const fs = require("fs");
 const path = require("path");
 const { PDFDocument } = require("pdf-lib");
+const os = require("os");
+const { execFileSync } = require("child_process");
+
+// 암호(복사 방지)가 걸린 PDF는 pdf-lib가 내용을 못 읽어 빈 쪽이 되므로 qpdf로 먼저 풀어 준다
+function decrypt(buf) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-"));
+  const a = path.join(dir, "in.pdf"), b = path.join(dir, "out.pdf");
+  fs.writeFileSync(a, buf);
+  try { execFileSync("qpdf", ["--decrypt", a, b], { stdio: "ignore" }); }
+  catch (e) { if (e.status !== 3) throw new Error("PDF 암호 해제 실패"); }   // 3 = 경고만 있음
+  const out = fs.readFileSync(b);
+  fs.rmSync(dir, { recursive: true, force: true });
+  return out;
+}
 
 const ROOT = path.join(__dirname, "..");
 const KEY = process.env.DRIVE_API_KEY;
@@ -45,7 +59,8 @@ async function download(id) {
 async function addFile(doc, buf) {
   const head = buf.subarray(0, 8).toString("binary");
   if (head.startsWith("%PDF")) {
-    const src = await PDFDocument.load(buf, { ignoreEncryption: true });
+    let src = await PDFDocument.load(buf, { ignoreEncryption: true });
+    if (src.isEncrypted) src = await PDFDocument.load(decrypt(buf));
     const pages = await doc.copyPages(src, src.getPageIndices());
     pages.forEach(p => doc.addPage(p));
     return;
@@ -79,7 +94,7 @@ async function addFile(doc, buf) {
       const { file, keyOk } = pick(g.f, s.key, s.note || "");
       return { t: s.title, key: s.key || "", id: file[2], used: file[0], note: file[1] || "", keyOk };
     });
-    const sig = plan.map(p => p.id || "-").join(",");
+    const sig = "v2:" + plan.map(p => p.id || "-").join(",");
     const pdf = c.file + ".pdf";
     const prev = old[c.file];
     if (!plan.some(p => p.id)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
