@@ -465,6 +465,8 @@ input, select, textarea{font-size:16px}
 .pflow .mo .t{grid-column:2/4;font-size:15px;font-weight:400;color:#4d5a52}
 .pflow.fold .memo{display:none}
 .pflow.fold li{padding:6px 0}
+/* 말씀: 장절을 구절 위로 (2026-12-02) */
+.gl-src{margin:0 0 8px;font-weight:700;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -697,7 +699,7 @@ function renderDetail(id){
   let secNo=0; const sec = (t, extra="") => `<h2 class="sec"><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}${extra}</h2>`;
   // 말씀 본문: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
-        ${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}` : `<div class="gl-ref">${esc(c.mainText)}</div>`}
+        ${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>` : ""}
       </div>` : "";
   $("#detail").innerHTML = `
     <a class="back" href="#home">← 콘티 목록</a>
