@@ -517,6 +517,12 @@ input, select, textarea{font-size:16px}
 /* 헤더 고정: 스크롤해도 초록 헤더 + 메뉴가 위에 그대로 (2026-12-03) */
 header.site{position:sticky;top:0;z-index:6}
 nav.tabs{top:var(--hh, 0px)}
+/* 앱에서 위로 당길 때 드러나는 뒤쪽을 초록으로 (흰 틈 없애기), 새로고침 표시는 흰색 (2026-12-03) */
+html.standalone body{background:#2e5a45}
+html.standalone #page{background:var(--bg);min-height:100vh;min-height:100dvh}
+html.standalone #ptr i{background:#f3f1e6}
+/* 고정 헤더 위아래 여백 줄임 (본문 보이는 칸 넓히기) (2026-12-03) */
+header.site{padding-top:calc(16px + env(safe-area-inset-top, 0px));padding-bottom:16px}
 </style>
 </head>
 <body>
