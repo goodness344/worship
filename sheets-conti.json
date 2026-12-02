@@ -1,23 +1,23 @@
 {
   "2026-12-13 주일예배 김진승": {
     "pdf": "2026-12-13 주일예배 김진승.pdf",
-    "sig": "v3:1L0CZw3QbGUChYkb3w6tG8q6kG04CBBdd,1WHQmkKvw1-QyycCnQq6L-PvxpsFARXoa,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
+    "sig": "v3:1L0CZw3QbGUChYkb3w6tG8q6kG04CBBdd,1A7YL_a9c6rSevhI_dL3wrR6EpMdUNMsx,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
     "songs": [
       {
         "t": "주의 음성을 내가 들으니",
         "key": "G",
-        "ver": "",
+        "ver": "제이어스",
         "used": "G",
         "note": "찬송가 · 예수전도단",
         "keyOk": true,
-        "verOk": true
+        "verOk": false
       },
       {
         "t": "변찮는 주님의 사랑과",
         "key": "G",
-        "ver": "",
+        "ver": "피아워십",
         "used": "G",
-        "note": "",
+        "note": "피아워십",
         "keyOk": true,
         "verOk": true
       },
