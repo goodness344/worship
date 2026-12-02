@@ -505,6 +505,10 @@ input, select, textarea{font-size:16px}
 /* 상세 섹션 제목 자간을 목록 섹션 이름과 같게 (.08em) (2026-12-02) */
 #detail h2.sec{letter-spacing:.08em}
 #detail h2.sec .flowtog{letter-spacing:normal}
+/* 아카이브·악보 찾기·콘티 입력 제목을 목록 섹션 이름처럼 (16px 초록 굵게, 자간 .08em) · 부른 곡 key도 칩으로 (2026-12-02) */
+#v-archive h2.sec,#v-songs h2.sec,#v-new h2.sec{font-family:var(--font-body);font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+#songTable .kk{display:inline-flex;gap:4px;flex-wrap:wrap}
+#songTable .kk span:not(.muted){font-size:13px;min-width:24px;text-align:center;border-radius:999px;padding:1px 7px;color:var(--ink);font-weight:700;background:#eceee9}
 </style>
 </head>
 <body>
@@ -849,7 +853,7 @@ function renderSongs(){
     btn.querySelector("i").textContent = on ? (dir==="asc"?"▲":"▼") : "↕";
     btn.closest("th").setAttribute("aria-sort", on ? (dir==="asc"?"ascending":"descending") : "none");
   });
-  $("#songTable").innerHTML = rows.length ? rows.map(e=>`<tr><td class="tt">${esc(e.title)}${/^찬송가/.test(e.kind||"")?' <span class="nw">(찬)</span>':""}</td><td class="n">${e.count}</td><td class="n">${e.last.slice(2).replaceAll("-",".")}</td><td class="k">${e.keys.size?[...e.keys].join(", "):'<span class="muted">미정</span>'}</td><td class="sh">${sheetBtn(e)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
+  $("#songTable").innerHTML = rows.length ? rows.map(e=>`<tr><td class="tt">${esc(e.title)}${/^찬송가/.test(e.kind||"")?' <span class="nw">(찬)</span>':""}</td><td class="n">${e.count}</td><td class="n">${e.last.slice(2).replaceAll("-",".")}</td><td class="k"><span class="kk">${e.keys.size?[...e.keys].map(k=>`<span>${esc(k)}</span>`).join(""):'<span class="muted">미정</span>'}</span></td><td class="sh">${sheetBtn(e)}</td></tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
 }
 
 // ───────── 악보 찾기: 곡별 악보 ─────────
