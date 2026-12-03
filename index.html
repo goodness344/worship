@@ -552,6 +552,13 @@ html.xmas .xm-snow i{position:absolute;top:-8px;border-radius:50%;background:#ff
 html.xmas .xm-drift{display:block;position:absolute;left:0;right:0;bottom:-1px;height:22px;z-index:3;pointer-events:none}
 html.xmas .xm-drift svg{display:block;width:100%;height:100%;fill:var(--bg)}
 @media (prefers-reduced-motion: reduce){html.xmas .xm-snow i{animation:none}}
+/* 크리스마스 음악 스피커 (12월에만, 헤더 오른쪽 위) (2026-12-04) */
+.xm-spk{display:none}
+html.xmas .xm-spk{display:grid;place-items:center;position:absolute;z-index:5;right:12px;top:calc(10px + env(safe-area-inset-top, 0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#f3f1e6;cursor:pointer;padding:0}
+html.xmas .xm-spk.on{background:#e8c46b;color:#2e5a45}
+html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
+@keyframes xmpulse{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion: reduce){html.xmas .xm-spk.on svg{animation:none}}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -568,6 +575,7 @@ html.xmas .xm-drift svg{display:block;width:100%;height:100%;fill:var(--bg)}
       <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span><span class="mc" aria-hidden="true">Merry Christmas</span></h1>
     </div>
   </div>
+  <button type="button" class="xm-spk" id="xmSpk" aria-label="크리스마스 음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button>
   <div class="xm-snow" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s;animation-duration:6s;width:3px;height:3px"></i><i style="left:37%;animation-delay:-0.7s;animation-duration:7s;width:4px;height:4px"></i><i style="left:74%;animation-delay:-1.4s;animation-duration:8s;width:5px;height:5px"></i><i style="left:11%;animation-delay:-2.1s;animation-duration:9s;width:3px;height:3px"></i><i style="left:48%;animation-delay:-2.8s;animation-duration:10s;width:4px;height:4px"></i><i style="left:85%;animation-delay:-3.5s;animation-duration:6s;width:5px;height:5px"></i><i style="left:22%;animation-delay:-4.2s;animation-duration:7s;width:3px;height:3px"></i><i style="left:59%;animation-delay:-4.9s;animation-duration:8s;width:4px;height:4px"></i><i style="left:96%;animation-delay:-5.6s;animation-duration:9s;width:5px;height:5px"></i><i style="left:33%;animation-delay:-0.3s;animation-duration:10s;width:3px;height:3px"></i><i style="left:70%;animation-delay:-1.0s;animation-duration:6s;width:4px;height:4px"></i><i style="left:7%;animation-delay:-1.7s;animation-duration:7s;width:5px;height:5px"></i><i style="left:44%;animation-delay:-2.4s;animation-duration:8s;width:3px;height:3px"></i><i style="left:81%;animation-delay:-3.1s;animation-duration:9s;width:4px;height:4px"></i><i style="left:18%;animation-delay:-3.8s;animation-duration:10s;width:5px;height:5px"></i><i style="left:55%;animation-delay:-4.5s;animation-duration:6s;width:3px;height:3px"></i><i style="left:92%;animation-delay:-5.2s;animation-duration:7s;width:4px;height:4px"></i><i style="left:29%;animation-delay:-5.9s;animation-duration:8s;width:5px;height:5px"></i><i style="left:66%;animation-delay:-0.6s;animation-duration:9s;width:3px;height:3px"></i><i style="left:3%;animation-delay:-1.3s;animation-duration:10s;width:4px;height:4px"></i><i style="left:40%;animation-delay:-2.0s;animation-duration:6s;width:5px;height:5px"></i><i style="left:77%;animation-delay:-2.7s;animation-duration:7s;width:3px;height:3px"></i><i style="left:14%;animation-delay:-3.4s;animation-duration:8s;width:4px;height:4px"></i><i style="left:51%;animation-delay:-4.1s;animation-duration:9s;width:5px;height:5px"></i><i style="left:88%;animation-delay:-4.8s;animation-duration:10s;width:3px;height:3px"></i><i style="left:25%;animation-delay:-5.5s;animation-duration:6s;width:4px;height:4px"></i><i style="left:62%;animation-delay:-0.2s;animation-duration:7s;width:5px;height:5px"></i><i style="left:99%;animation-delay:-0.9s;animation-duration:8s;width:3px;height:3px"></i><i style="left:36%;animation-delay:-1.6s;animation-duration:9s;width:4px;height:4px"></i><i style="left:73%;animation-delay:-2.3s;animation-duration:10s;width:5px;height:5px"></i></div>
   <div class="xm-drift" aria-hidden="true"><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 12 V6 Q6 0 12 5 T26 4 T40 6 T54 3 T68 6 T82 3 T100 5 V12 Z"/></svg></div>
 </header>
@@ -1213,6 +1221,26 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
+// 크리스마스 음악: 처음엔 꺼짐, 스피커로 켜고 끔. 켠 상태는 기기에 기억(다음엔 첫 터치에 시작). 유튜브 열면 멈춤 (2026-12-04)
+(function(){
+  const btn=document.getElementById("xmSpk");
+  if(!btn || !document.documentElement.classList.contains("xmas")) return;
+  const OFF=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`, ON=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`, KEY="doflow-xmas-music";
+  let audio=null;
+  const get=()=>{ if(!audio){ audio=new Audio("xmas-music.mp3"); audio.loop=true; audio.volume=0.5; audio.preload="none"; } return audio; };
+  const show=on=>{ btn.classList.toggle("on",on); btn.innerHTML=on?ON:OFF; btn.setAttribute("aria-pressed",on); btn.setAttribute("aria-label",on?"음악 끄기":"크리스마스 음악 켜기"); };
+  const save=v=>{ try{ localStorage.setItem(KEY,v); }catch(e){} };
+  const play=()=>get().play().then(()=>show(true)).catch(()=>show(false));
+  const stop=()=>{ if(audio) audio.pause(); show(false); };
+  btn.addEventListener("click",e=>{ e.stopPropagation(); if(btn.classList.contains("on")){ stop(); save("off"); } else { save("on"); play(); } });
+  // 지난번에 켜 두었으면: 브라우저 규칙상 첫 터치 때 시작
+  let wanted=false; try{ wanted=localStorage.getItem(KEY)==="on"; }catch(e){}
+  if(wanted){ const first=e=>{ if(e.target.closest && e.target.closest("#xmSpk")) return; if(!btn.classList.contains("on")) play(); };
+    document.addEventListener("pointerdown",first,{once:true,capture:true}); }
+  // 유튜브 링크를 누르면 멈춤 (켜 둔 설정은 그대로)
+  document.addEventListener("click",e=>{ const a=e.target.closest && e.target.closest('a[href*="youtu"]'); if(a && audio && !audio.paused) stop(); },true);
+})();
+
 // 합친 악보 누르면: 휴대폰 공유 창(악보 앱·파일에 저장·카톡 등)을 바로 띄움.
 // 공유를 못 쓰는 기기(컴퓨터 등)는 그냥 PDF 파일로 내려받음 (2026-12-03)
 (function(){
