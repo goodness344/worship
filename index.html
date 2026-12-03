@@ -514,8 +514,8 @@ input, select, textarea{font-size:16px}
 .mnote{font-size:14px;color:#8a5a00;background:#fbf3e0;border-radius:10px;padding:8px 12px;margin:10px 0 0;line-height:1.6}
 .dlbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--accent);color:var(--accent);font-weight:700;font-size:15px;text-decoration:none}
 .dlbar:active{background:#eef4ef}
-.pdl{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:6px 0 2px;padding-top:10px;border-top:1px dashed var(--line);color:var(--accent);font-size:14px;font-weight:700;text-decoration:none}
-.pdl .ic{flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--accent);background:#fff;display:grid;place-items:center}
+.pdl{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:6px 0 0;padding-top:9px;border-top:1px dashed var(--line);color:var(--accent);font-size:13px;font-weight:700;text-decoration:none}
+.pdl .ic{flex:none;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--accent);background:#fff;display:grid;place-items:center}
 .pdl:active{opacity:.7}
 /* 헤더 고정: 스크롤해도 초록 헤더 + 메뉴가 위에 그대로 (2026-12-03) */
 header.site{position:sticky;top:0;z-index:6}
@@ -751,7 +751,7 @@ const keyTag = k => { k=(k||"").trim(); if(!k || k==="확인 필요") return "";
 const pdfName = c => [c.date, c.service, c.leader].filter(Boolean).map(x => String(x).replace(/[\\/:*?"<>|\s]+/g,"")).join("_") + ".pdf";
 function mergedDL(c){
   const m = !c.sheet && MERGED[c.file]; if(!m) return "";
-  return `<a class="pdl share-pdf" href="sheets-conti/${encodeURIComponent(m.pdf)}" download="${esc(pdfName(c))}"><span class="ic"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>악보 PDF 열기·저장</a>`;
+  return `<a class="pdl share-pdf" href="sheets-conti/${encodeURIComponent(m.pdf)}" download="${esc(pdfName(c))}"><span class="ic"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>악보 PDF 열기·저장</a>`;
 }
 function mergedNote(c){
   const m = !c.sheet && MERGED[c.file]; if(!m) return "";
@@ -1203,7 +1203,7 @@ window.addEventListener("hashchange", route);
 
 // 고정 헤더 높이 → 메뉴가 그 바로 아래에 붙도록
 (function(){ const h=document.querySelector("header.site"); if(!h) return;
-  const set=()=>document.documentElement.style.setProperty("--hh", h.offsetHeight+"px");
+  const set=()=>document.documentElement.style.setProperty("--hh", (Math.floor(h.getBoundingClientRect().height) - 1)+"px");
   set(); addEventListener("resize", set); if(window.ResizeObserver) new ResizeObserver(set).observe(h); })();
 // 콘티 목록을 불러온 뒤 화면 표시
 Promise.all([
