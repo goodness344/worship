@@ -127,7 +127,7 @@
     const b = e.target.closest(".talk-btn[data-talk]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    const scope = b.closest(".row, .hero-card, .det-head") || document;
+    const scope = b.closest(".row, .hero-card, #detail") || document;
     const box = scope.querySelector(`.talk[data-talk-panel="${CSS.escape(b.dataset.talk)}"]`);
     if (!box) return;
     const show = box.hidden;
