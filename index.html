@@ -538,6 +538,9 @@ header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-botto
 .row .ibtn.pill{width:auto;height:32px;padding:0 12px;font-size:13px}
 /* 상세: 소통 칸을 고정 줄 안에서 펼침 → 스크롤 위치와 상관없이 바로 아래에 보임. 길면 칸 안에서 스크롤 (2026-12-03) */
 .dstick .talk{max-height:calc(100vh - var(--hh,0px) - var(--nh,0px) - 120px);max-height:calc(100dvh - var(--hh,0px) - var(--nh,0px) - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px}
+/* 콘티 입력: 곡마다 '악보 버전' 칸 (2026-12-03) */
+.frow .cells .ver{grid-column:1/-1}
+.flowhint{font-size:14px;color:var(--muted);margin:-4px 0 10px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -629,6 +632,7 @@ header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-botto
       </div>
 
       <h3 class="fh">찬양 흐름</h3>
+    <p class="flowhint">악보는 곡 제목과 key로 자동으로 모아져요. 원하는 팀의 악보가 있으면 '악보 버전'에 팀 이름을 적어 주세요 (악보 찾기 → 악보 버튼에서 이름 확인).</p>
       <div id="f-flow" class="flowedit"></div>
       <div class="actions" style="margin-top:10px">
         <button type="button" class="ghost" id="addSong">＋ 곡 추가</button>
@@ -636,7 +640,7 @@ header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-botto
       </div>
 
       <div class="card fgrid" style="margin-top:24px">
-        <div class="fld wide"><label for="f-sheet">악보 링크 <span class="muted">(NAS 공유 링크 등, 선택)</span></label><input id="f-sheet" type="url" placeholder="https://"></div>
+        <div class="fld wide" style="display:none"><label for="f-sheet">악보 링크</label><input id="f-sheet" type="url"></div>
         <div class="fld wide"><label for="f-playlist">유튜브 플레이리스트 링크 <span class="muted">(선택)</span></label><input id="f-playlist" type="url" placeholder="https://youtube.com/playlist?list=..."></div>
       </div>
 
@@ -1056,6 +1060,7 @@ function drawFlow(){
       <input class="t" data-i="${i}" data-k="title" value="${esc(f.title)}" placeholder="곡 제목" aria-label="곡 제목">
       <input data-i="${i}" data-k="key" value="${esc(f.key)}" placeholder="key (예: D 또는 D→E)" aria-label="key">
       <label class="hymn"><input type="checkbox" data-i="${i}" data-k="hymn" ${/^찬송가/.test(f.kind||"")?"checked":""}> 찬송가</label>
+      <input class="ver" data-i="${i}" data-k="ver" value="${esc(f.ver||"")}" placeholder="악보 버전 (선택, 예: 예수전도단)" aria-label="악보 버전">
       <input class="note" data-i="${i}" data-k="note" value="${esc(f.note)}" placeholder="멘트·팀 메모 (선택)" aria-label="메모">
       </div>${tools}</div>`; }
     return `<div class="frow m"><div class="no">${esc(f.label)}</div><div class="cells">
@@ -1068,6 +1073,7 @@ function drawFlow(){
 $("#f-flow").addEventListener("input", e => {
   const i=e.target.dataset.i, k=e.target.dataset.k; if(i===undefined) return;
   if(k==="hymn") fflow[i].kind = e.target.checked ? "찬송가" : "워십";
+  else if(k==="ver") fflow[i].ver = e.target.value.replace(/^\s*@+\s*/,"").trim();   // '@'를 붙여 써도 됨
   else fflow[i][k]=e.target.value;
   if(k==="label") drawFlow();
   saveDraft();
@@ -1141,7 +1147,7 @@ $("#f").addEventListener("submit", async e => {
   const leader = v.leader===NEW_LEADER ? v["leader-new"].trim() : v.leader;
   if(!v.date || !leader){ $("#ftoast").textContent = "날짜와 인도자를 먼저 입력해 주세요."; return; }
   const flow = v.flow.filter(f=>f.title.trim()).map(f => f.type==="song"
-    ? {type:"song", title:f.title.trim(), kind:f.kind, key:f.key.trim()||"확인 필요", note:f.note.trim()}
+    ? {type:"song", title:f.title.trim(), kind:f.kind, key:f.key.trim()||"확인 필요", note:f.note.trim(), ...((f.ver||"").trim() ? {ver:f.ver.trim()} : {})}
     : {type:"moment", label:f.label, title:f.title.trim(), note:f.note.trim()});
   const data = {
     date:v.date, service:(v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", leader,
