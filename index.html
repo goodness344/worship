@@ -1226,8 +1226,15 @@ window.addEventListener("hashchange", route);
   const btn=document.getElementById("xmSpk");
   if(!btn || !document.documentElement.classList.contains("xmas")) return;
   const OFF=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`, ON=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`, KEY="doflow-xmas-music";
-  let audio=null;
-  const get=()=>{ if(!audio){ audio=new Audio("xmas-music.mp3"); audio.loop=true; audio.volume=0.5; audio.preload="none"; } return audio; };
+  // 곡 목록: 켤 때마다 섞어서 차례로, 한 바퀴 돌면 다시 섞음 (같은 곡 연속 없음)
+  const TRACKS=["xmas-music-1.mp3","xmas-music-2.mp3","xmas-music-3.mp3","xmas-music-4.mp3"];
+  let audio=null, order=[], pos=0;
+  const shuffle=()=>{ const last=order[order.length-1]; order=TRACKS.slice();
+    for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+    if(order.length>1 && order[0]===last) [order[0],order[1]]=[order[1],order[0]]; pos=0; };
+  const next=()=>{ if(pos>=order.length) shuffle(); audio.src=order[pos++]; };
+  const get=()=>{ if(!audio){ audio=new Audio(); audio.volume=0.5; audio.preload="none"; shuffle(); next();
+      audio.addEventListener("ended",()=>{ next(); audio.play().catch(()=>show(false)); }); } return audio; };
   const show=on=>{ btn.classList.toggle("on",on); btn.innerHTML=on?ON:OFF; btn.setAttribute("aria-pressed",on); btn.setAttribute("aria-label",on?"음악 끄기":"크리스마스 음악 켜기"); };
   const save=v=>{ try{ localStorage.setItem(KEY,v); }catch(e){} };
   const play=()=>get().play().then(()=>show(true)).catch(()=>show(false));
