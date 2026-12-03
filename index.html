@@ -527,6 +527,12 @@ html.standalone #ptr i{background:#f3f1e6}
 /* 고정 헤더 위아래 여백 줄임 (본문 보이는 칸 넓히기) (2026-12-03) */
 header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-bottom:22px}
 .hero-card ol.songs .hhy{font-size:13px;color:#7c877f;margin-left:3px}
+/* 상세: '← 콘티 목록' 없앰, 날짜·인도·소통·악보·유튜브 줄을 메뉴 아래 고정 (2026-12-03) */
+.dstick-mark{display:block;height:0}
+.dstick{position:sticky;top:calc(var(--hh, 0px) + var(--nh, 0px));z-index:4;background:var(--bg);margin:0 -18px;padding:10px 18px;transition:box-shadow .15s}
+.dstick.stuck{box-shadow:0 6px 10px -8px rgba(31,42,36,.35);border-bottom:1px solid var(--line)}
+#detail .det-head{margin-top:0}
+#detail .dstick-mark + .dstick{margin-top:-10px}  /* 맨 위 여백을 다른 페이지(메뉴 아래 34px)와 같게 */
 </style>
 </head>
 <body>
@@ -786,9 +792,9 @@ function renderDetail(id){
         ${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}${c.verse ? `<p class="gl-verse">${esc(c.verse)}</p>` : ""}
       </div>` : "";
   $("#detail").innerHTML = `
-    <a class="back" href="#home">← 콘티 목록</a>
+    <i class="dstick-mark" aria-hidden="true"></i>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div></div>
     <div class="det-head">
-      <div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div>
       ${Talk.panel(c)}
       <i class="metarule" aria-hidden="true"></i>
       <h2>${esc(c.theme)}</h2>
@@ -1157,13 +1163,27 @@ function autosizeAll(){ document.querySelectorAll(".form textarea").forEach(auto
 document.addEventListener("input", e => { if(e.target.closest && e.target.closest(".form")) autosize(e.target); });
 
 // ───────── 화면 전환 (#home, #archive, #songs, #new, #c-날짜) ─────────
+// 상세 위쪽(날짜·인도·소통·악보·유튜브) 고정 줄: 붙으면 아래 그림자
+let dstickIO=null;
+function watchDStick(){
+  const m=document.querySelector(".dstick-mark"), d=document.querySelector(".dstick"); if(!m||!d||!window.IntersectionObserver) return;
+  if(dstickIO) dstickIO.disconnect();
+  const top = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||0)+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nh"))||0);
+  dstickIO=new IntersectionObserver(([e])=>d.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < top()+1), {rootMargin:`-${top()+1}px 0px 0px 0px`});
+  dstickIO.observe(m);
+}
+// 고정 줄에서 '소통'을 누르면 펼쳐지는 칸이 보이도록 맨 위로
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".dstick .talk-btn");
+  if(b && document.querySelector(".dstick.stuck")) setTimeout(() => window.scrollTo({top:0, behavior:"smooth"}), 0);
+});
 function route(){
   const h = location.hash.slice(1) || "home";
   const tab = h.startsWith("c-") ? "detail" : (["home","archive","songs","new"].includes(h) ? h : "home");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="v-"+tab));
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on", a.dataset.tab===tab || (tab==="detail" && a.dataset.tab==="home")));
   if(tab==="home") renderHome();
-  if(tab==="detail") renderDetail(h);
+  if(tab==="detail"){ renderDetail(h); watchDStick(); }
   if(tab==="archive") renderArchive();
   if(tab==="songs") renderSongsView();
   if(tab==="new"){ initForm(); requestAnimationFrame(autosizeAll); }
@@ -1204,8 +1224,11 @@ window.addEventListener("hashchange", route);
 
 // 고정 헤더 높이 → 메뉴가 그 바로 아래에 붙도록
 (function(){ const h=document.querySelector("header.site"); if(!h) return;
-  const set=()=>document.documentElement.style.setProperty("--hh", (Math.floor(h.getBoundingClientRect().height) - 1)+"px");
-  set(); addEventListener("resize", set); if(window.ResizeObserver) new ResizeObserver(set).observe(h); })();
+  const nv=document.querySelector("nav.tabs");
+  const set=()=>{ const r=document.documentElement.style;
+    r.setProperty("--hh", (Math.floor(h.getBoundingClientRect().height) - 1)+"px");
+    if(nv) r.setProperty("--nh", Math.floor(nv.getBoundingClientRect().height)+"px"); };
+  set(); addEventListener("resize", set); if(window.ResizeObserver){ const ro=new ResizeObserver(set); ro.observe(h); if(nv) ro.observe(nv); } })();
 // 콘티 목록을 불러온 뒤 화면 표시
 Promise.all([
   fetch("contis.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
