@@ -806,7 +806,7 @@ function renderDetail(id){
     </div>
 
     ${sec("흐름", hasMemo ? `<button type="button" class="flowtog" id="flowTog" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>메모 접기</span></button>` : "")}
-    <div class="card pflow" id="pflow"><ol>${flow}</ol>${mergedDL(c)}</div>
+    <div class="card pflow" id="pflow"><ol>${flow}</ol></div>
     ${mergedNote(c)}
 
     ${verseBlock ? `${sec("말씀")}
