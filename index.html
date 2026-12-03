@@ -27,7 +27,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Gowun+Dodum&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Gowun+Dodum&family=Montserrat:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 /* 디자인: B 숲. 레이아웃: 한 줄 읽기 칼럼(최대 760px) + 상단 고정 탭. 콘티 상세는 '한눈에 → 흐름 타임라인 → 기도 → 메모 → 예배 후 기록' 순서 */
 :root{
@@ -541,7 +541,22 @@ header.site{padding-top:calc(32px + env(safe-area-inset-top, 0px));padding-botto
 /* 콘티 입력: 곡마다 '악보 버전' 칸 (2026-12-03) */
 .frow .cells .ver{grid-column:1/-1}
 .flowhint{font-size:14px;color:var(--muted);margin:-4px 0 10px;line-height:1.6}
+/* 크리스마스 헤더 (12월에만, html.xmas): 눈 내림 + Merry Christmas + 눈 쌓인 아래쪽 (2026-12-04) */
+.mc,.xm-snow,.xm-drift{display:none}
+html.xmas header.site{overflow:hidden;padding-bottom:36px}
+html.xmas header.site .wrap{position:relative;z-index:2}
+html.xmas .mc{display:block;font-family:"Great Vibes",cursive;font-size:22px;line-height:1.1;color:#e8c46b;margin-top:2px}
+html.xmas .xm-snow{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
+html.xmas .xm-snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;animation:xmfall linear infinite}
+@keyframes xmfall{to{transform:translateY(170px) translateX(10px)}}
+html.xmas .xm-drift{display:block;position:absolute;left:0;right:0;bottom:-1px;height:22px;z-index:3;pointer-events:none}
+html.xmas .xm-drift svg{display:block;width:100%;height:100%;fill:var(--bg)}
+@media (prefers-reduced-motion: reduce){html.xmas .xm-snow i{animation:none}}
 </style>
+<script>
+(function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
+  if((m===11 && q.indexOf("noxmas")<0) || q.indexOf("xmas")>-1 && q.indexOf("noxmas")<0) document.documentElement.classList.add("xmas"); })();
+</script>
 </head>
 <body>
 <div id="topfill" aria-hidden="true"></div>
@@ -550,9 +565,11 @@ header.site{padding-top:calc(32px + env(safe-area-inset-top, 0px));padding-botto
   <div class="wrap">
     <div class="brandrow">
       <img class="logo" src="logo-symbol.png" alt="온교회 로고" width="46" height="47">
-      <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span></h1>
+      <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span><span class="mc" aria-hidden="true">Merry Christmas</span></h1>
     </div>
   </div>
+  <div class="xm-snow" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s;animation-duration:6s;width:3px;height:3px"></i><i style="left:37%;animation-delay:-0.7s;animation-duration:7s;width:4px;height:4px"></i><i style="left:74%;animation-delay:-1.4s;animation-duration:8s;width:5px;height:5px"></i><i style="left:11%;animation-delay:-2.1s;animation-duration:9s;width:3px;height:3px"></i><i style="left:48%;animation-delay:-2.8s;animation-duration:10s;width:4px;height:4px"></i><i style="left:85%;animation-delay:-3.5s;animation-duration:6s;width:5px;height:5px"></i><i style="left:22%;animation-delay:-4.2s;animation-duration:7s;width:3px;height:3px"></i><i style="left:59%;animation-delay:-4.9s;animation-duration:8s;width:4px;height:4px"></i><i style="left:96%;animation-delay:-5.6s;animation-duration:9s;width:5px;height:5px"></i><i style="left:33%;animation-delay:-0.3s;animation-duration:10s;width:3px;height:3px"></i><i style="left:70%;animation-delay:-1.0s;animation-duration:6s;width:4px;height:4px"></i><i style="left:7%;animation-delay:-1.7s;animation-duration:7s;width:5px;height:5px"></i><i style="left:44%;animation-delay:-2.4s;animation-duration:8s;width:3px;height:3px"></i><i style="left:81%;animation-delay:-3.1s;animation-duration:9s;width:4px;height:4px"></i><i style="left:18%;animation-delay:-3.8s;animation-duration:10s;width:5px;height:5px"></i><i style="left:55%;animation-delay:-4.5s;animation-duration:6s;width:3px;height:3px"></i><i style="left:92%;animation-delay:-5.2s;animation-duration:7s;width:4px;height:4px"></i><i style="left:29%;animation-delay:-5.9s;animation-duration:8s;width:5px;height:5px"></i><i style="left:66%;animation-delay:-0.6s;animation-duration:9s;width:3px;height:3px"></i><i style="left:3%;animation-delay:-1.3s;animation-duration:10s;width:4px;height:4px"></i><i style="left:40%;animation-delay:-2.0s;animation-duration:6s;width:5px;height:5px"></i><i style="left:77%;animation-delay:-2.7s;animation-duration:7s;width:3px;height:3px"></i><i style="left:14%;animation-delay:-3.4s;animation-duration:8s;width:4px;height:4px"></i><i style="left:51%;animation-delay:-4.1s;animation-duration:9s;width:5px;height:5px"></i><i style="left:88%;animation-delay:-4.8s;animation-duration:10s;width:3px;height:3px"></i><i style="left:25%;animation-delay:-5.5s;animation-duration:6s;width:4px;height:4px"></i><i style="left:62%;animation-delay:-0.2s;animation-duration:7s;width:5px;height:5px"></i><i style="left:99%;animation-delay:-0.9s;animation-duration:8s;width:3px;height:3px"></i><i style="left:36%;animation-delay:-1.6s;animation-duration:9s;width:4px;height:4px"></i><i style="left:73%;animation-delay:-2.3s;animation-duration:10s;width:5px;height:5px"></i></div>
+  <div class="xm-drift" aria-hidden="true"><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 12 V6 Q6 0 12 5 T26 4 T40 6 T54 3 T68 6 T82 3 T100 5 V12 Z"/></svg></div>
 </header>
 <nav class="tabs" aria-label="메뉴">
   <div class="wrap">
