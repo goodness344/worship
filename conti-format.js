@@ -143,6 +143,7 @@
         // 악보 버전(팀): "시선 - E @램넌트워십" 또는 "시선 @램넌트워십 - E" → 화면에는 안 보이고 합친 악보 고를 때만 씀
         const vm = t.match(new RegExp("\\s+@\\s*([^@]+?)(\\s*[-|]\\s*" + KEY + ")?\\s*$"));
         if (vm) { ver = vm[1].trim(); t = t.slice(0, vm.index) + (vm[2] || ""); }
+        t = t.replace(/\s*[-|]\s*(미정|모름|확인\s*필요|\?+)\s*$/, "");   // key 미정은 비워 둠
         const km = t.match(keyRe);
         if (km) { key = normKey(km[1]); t = t.slice(0, km.index); }
         else { const bar = t.lastIndexOf("|"); if (bar >= 0) { key = normKey(t.slice(bar + 1)); t = t.slice(0, bar); } }
