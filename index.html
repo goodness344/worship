@@ -533,6 +533,9 @@ header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-botto
 .dstick.stuck{box-shadow:0 6px 10px -8px rgba(31,42,36,.35);border-bottom:1px solid var(--line)}
 #detail .det-head{margin-top:0}
 #detail .dstick-mark + .dstick{margin-top:-10px}  /* 맨 위 여백을 다른 페이지(메뉴 아래 34px)와 같게 */
+/* 악보 버튼: 아이콘 대신 '악보' 글자 알약 (2026-12-03) */
+.ibtn.pill{width:auto;border-radius:999px;padding:0 14px;font-size:14px;font-weight:700;text-decoration:none;line-height:1}
+.row .ibtn.pill{width:auto;height:32px;padding:0 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -689,8 +692,8 @@ function linkBtns(c){
   const b = [];
   const sheet = sheetURL(c);
   const mg = !c.sheet && MERGED[c.file];
-  if(mg) b.push(`<a class="ibtn share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 PDF 열기·저장" title="악보">${ICON_SHEET}</a>`);
-  else if(sheet) b.push(`<a class="ibtn" href="${esc(sheet)}" target="_blank" rel="noopener" aria-label="악보 보기" title="악보">${ICON_SHEET}</a>`);
+  if(mg) b.push(`<a class="ibtn pill share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 PDF 열기·저장" title="악보">악보</a>`);
+  else if(sheet) b.push(`<a class="ibtn pill" href="${esc(sheet)}" target="_blank" rel="noopener" aria-label="악보 보기" title="악보">악보</a>`);
   if(c.playlist) b.push(`<a class="ibtn fill" href="${esc(c.playlist)}" target="_blank" rel="noopener" aria-label="플레이리스트 듣기" title="플레이리스트">${ICON_PLAY}</a>`);
   return b.length ? `<span class="btns">${b.join("")}</span>` : "";
 }
