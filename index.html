@@ -526,6 +526,7 @@ html.standalone #page{background:var(--bg);min-height:100vh;min-height:100dvh}
 html.standalone #ptr i{background:#f3f1e6}
 /* 고정 헤더 위아래 여백 줄임 (본문 보이는 칸 넓히기) (2026-12-03) */
 header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-bottom:22px}
+.hero-card ol.songs .hhy{font-size:13px;color:#7c877f;margin-left:3px}
 </style>
 </head>
 <body>
@@ -695,7 +696,7 @@ function heroHTML(c){
   return `<div class="card hero-card" data-go="${c.id}">
     <div class="date"><span class="band"><span class="dd">${fmtDate(c.date)}</span> · ${esc(c.service)}</span><span class="who-r">인도 ${esc(c.leader)}</span></div>
     <a class="title" href="#${c.id}">${esc(c.theme)}</a>
-    <ol class="songs">${songsOf(c).map(s=>{const k=(s.key||"").trim(); return `<li><span>${esc(s.title)}${k&&k!=="확인 필요"?` <span class="hk">${esc(k.replace(/\s*(->|=>|-|~)\s*/g,"→"))}</span>`:""}</span></li>`;}).join("")}</ol>
+    <ol class="songs">${songsOf(c).map(s=>{const k=(s.key||"").trim(); return `<li><span>${esc(s.title)}${/^찬송가/.test(s.kind||"")?'<span class="hhy">(찬)</span>':""}${k&&k!=="확인 필요"?` <span class="hk">${esc(k.replace(/\s*(->|=>|-|~)\s*/g,"→"))}</span>`:""}</span></li>`;}).join("")}</ol>
     <div class="leader">${Talk.button(c)}${linkBtns(c)}</div>
     ${Talk.panel(c)}
   </div>`;
