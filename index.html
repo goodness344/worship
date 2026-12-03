@@ -536,6 +536,8 @@ header.site{padding-top:calc(22px + env(safe-area-inset-top, 0px));padding-botto
 /* 악보 버튼: 아이콘 대신 '악보' 글자 알약 (2026-12-03) */
 .ibtn.pill{width:auto;border-radius:999px;padding:0 14px;font-size:14px;font-weight:700;text-decoration:none;line-height:1}
 .row .ibtn.pill{width:auto;height:32px;padding:0 12px;font-size:13px}
+/* 상세: 소통 칸을 고정 줄 안에서 펼침 → 스크롤 위치와 상관없이 바로 아래에 보임. 길면 칸 안에서 스크롤 (2026-12-03) */
+.dstick .talk{max-height:calc(100vh - var(--hh,0px) - var(--nh,0px) - 120px);max-height:calc(100dvh - var(--hh,0px) - var(--nh,0px) - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px}
 </style>
 </head>
 <body>
@@ -796,9 +798,8 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div></div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
     <div class="det-head">
-      ${Talk.panel(c)}
       <i class="metarule" aria-hidden="true"></i>
       <h2>${esc(c.theme)}</h2>
       <div class="muted">${esc(c.subtitle)}</div>
@@ -1175,11 +1176,6 @@ function watchDStick(){
   dstickIO=new IntersectionObserver(([e])=>d.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < top()+1), {rootMargin:`-${top()+1}px 0px 0px 0px`});
   dstickIO.observe(m);
 }
-// 고정 줄에서 '소통'을 누르면 펼쳐지는 칸이 보이도록 맨 위로
-document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest(".dstick .talk-btn");
-  if(b && document.querySelector(".dstick.stuck")) setTimeout(() => window.scrollTo({top:0, behavior:"smooth"}), 0);
-});
 function route(){
   const h = location.hash.slice(1) || "home";
   const tab = h.startsWith("c-") ? "detail" : (["home","archive","songs","new"].includes(h) ? h : "home");
