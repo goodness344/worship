@@ -1,4 +1,42 @@
 {
+  "2026-12-06 주일예배 박효국": {
+    "pdf": "2026-12-06 주일예배 박효국.pdf",
+    "sig": "v3:1t2KGFVb_Hzg0UxMeJub37n8gEPIer4da,1uFdNbva1LWRza8oey3-OI26oSIfgFcye,-,1XY2hc6ngIBgmbRHd3ibCnxxtNY90bW5B",
+    "songs": [
+      {
+        "t": "사랑한다 말하시네",
+        "key": "확인 필요",
+        "ver": "",
+        "used": "D",
+        "note": "",
+        "keyOk": false,
+        "verOk": true
+      },
+      {
+        "t": "삶의 예배",
+        "key": "확인 필요",
+        "ver": "",
+        "used": "G→A",
+        "note": "",
+        "keyOk": false,
+        "verOk": true
+      },
+      {
+        "t": "주님 마음 내게 주소서",
+        "key": "확인 필요",
+        "missing": true
+      },
+      {
+        "t": "온맘다해",
+        "key": "확인 필요",
+        "ver": "",
+        "used": "E",
+        "note": "",
+        "keyOk": false,
+        "verOk": true
+      }
+    ]
+  },
   "2026-12-13 주일예배 김진승": {
     "pdf": "2026-12-13 주일예배 김진승.pdf",
     "sig": "v3:19btWwPB5G3qkes-S2DmGBpH1Jf_JFytk,1A7YL_a9c6rSevhI_dL3wrR6EpMdUNMsx,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
