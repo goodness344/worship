@@ -93,12 +93,13 @@
     md = String(md).replace(/\r\n?/g, "\n").replace(/^﻿/, "");
     const c = { flow: [], refs: [] };
     let body = md;
-    const m = md.match(/^---\n([\s\S]*?)\n---\n?/);
-    if (m) {
-      body = md.slice(m[0].length);
+    // 속성 블록(--- … ---). 붙여 넣다 두 번 겹친 경우도 이어서 읽고, 뒤 블록 값이 우선 (빈 값은 무시)
+    let m;
+    while ((m = body.match(/^\s*---\n([\s\S]*?)\n---\n?/))) {
+      body = body.slice(m[0].length);
       m[1].split("\n").forEach(line => {
         const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
-        if (kv) c["fm_" + kv[1]] = unYaml(kv[2]);
+        if (kv) { const v = unYaml(kv[2]); if (v !== "" || !(("fm_" + kv[1]) in c)) c["fm_" + kv[1]] = v; }
       });
     }
     c.date = String(c.fm_date || "").slice(0, 10);
