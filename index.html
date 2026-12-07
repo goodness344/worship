@@ -230,6 +230,28 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .meta6 b{font-size:16px;color:var(--ink);font-weight:700}
 .meta6 span{font-size:14.5px;color:#4d5a52}
 .chiprow:has(.meta6){align-items:center}
+/* 섬김이 */
+.teamline{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.teamline .tm{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px;line-height:1.5;color:var(--ink)}
+.teamline .tm i{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:5px}
+.teamline .tm.ld{background:var(--accent-soft);border-color:transparent}
+.teamlab{font-size:13px;color:var(--muted);letter-spacing:.12em;margin-top:14px}
+.teamedit .fixed{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.teamedit .fx{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px;min-height:46px}
+.teamedit .fx:last-child{border-bottom:0}
+.teamedit .fx .r{width:78px;flex:none;color:var(--muted);font-size:14px}
+.teamedit .fx .nm.off{color:var(--muted)}
+.teamedit .fx input{flex:1;min-width:0;padding:6px 10px;font-size:16px}
+.teamedit .fx .chg{all:unset;margin-left:auto;font-size:14px;color:var(--accent);cursor:pointer;padding:4px 2px;flex:none}
+.teamedit .lab{font-size:14px;font-weight:500;margin:16px 0 6px}
+.teamedit .lab small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:4px}
+.teamedit .pick{display:flex;flex-wrap:wrap;gap:7px}
+.teamedit .pk{all:unset;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:15px;line-height:1.3}
+.teamedit .pk.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.teamedit .pk.add{color:var(--accent);border-style:dashed}
+.teamedit .addin{display:flex;gap:6px;margin-top:8px}
+.teamedit .addin input{flex:1;min-width:0}
+.teamedit .addin[hidden]{display:none}
 .metarule{display:block;height:1px;background:var(--line);margin:12px 0 4px}
 #detail .det-head + h2.sec{margin-top:30px}
 /* 한눈에: 묵상 본문 + 곡 흐름 */
@@ -695,6 +717,8 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
           <div class="fld wide"><label for="f-theme">제목 <span class="muted">(선택)</span></label><input id="f-theme" type="text" placeholder="예: 받은 은혜, 흘려보내는 삶"></div>
           <div class="fld wide"><label for="f-subtitle">간단한 설명 <span class="muted">(제목 아래 한 줄, 선택)</span></label><input id="f-subtitle" type="text" placeholder="예: 은혜를 나누는 것은 선택이 아니라 사명입니다"></div>
         </div>
+        <h3 class="wq" style="margin-top:26px">섬김이</h3>
+        <div id="f-team" class="teamedit"></div>
       </div>
 
       <div class="wstep" data-step="2">
@@ -873,6 +897,12 @@ function mergedNote(c){
   if(!lines.length) return "";
   return `<p class="mnote">${lines.join("<br>")}</p>`;
 }
+// 섬김이 칩 (콘티에 섬김이가 적혀 있을 때만)
+function teamChips(c){
+  const t = (c.team || []).filter(x => x[1]);
+  if(!t.length) return "";
+  return `<div class="teamlab">섬김이</div><div class="teamline"><span class="tm ld"><i>인도</i>${esc(c.leader)}</span>${t.map(x => `<span class="tm"><i>${esc(x[0])}</i>${esc(x[1])}</span>`).join("")}</div>`;
+}
 // 수정하기: 이 기기에서 그 콘티를 '카톡 보내기'로 보낸 사람(인도자)과 관리자만. 옵시디언으로 옮기기: 관리자만 (2026-12-07)
 const SENT_KEY = "doflow-sent";
 const contiKey = (date, service, leader) => `${date}|${service}|${leader}`;
@@ -905,6 +935,7 @@ function renderDetail(id){
       <i class="metarule" aria-hidden="true"></i>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
+      ${teamChips(c)}
     </div>
 
     ${sec("흐름", hasMemo ? `<button type="button" class="flowtog" id="flowTog" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>메모 접기</span></button>` : "")}
@@ -1187,18 +1218,92 @@ $("#f-flow").addEventListener("click", e => {
 $("#addSong").onclick = () => { fflow.push(blankSong()); drawFlow(); saveDraft(); };
 $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDraft(); };
 
+// ───────── 섬김이 (1단계) ─────────
+// 고정 멤버는 미리 채움(바꾸기로 고침), 기타·보컬은 최근 이름 칩에서 고르기
+const TEAM_FIXED = [["건반","나의영"],["신디","김지수"],["드럼","윤지훈"],["영상·자막","최미옥"]];
+const TEAM_PICK = ["기타","보컬"];
+const teamDefault = () => ({ fixed: Object.fromEntries(TEAM_FIXED), pick: {기타:[], 보컬:[]}, extra: {기타:[], 보컬:[]} });
+let fteam = teamDefault();
+function teamFromList(list){
+  const t = teamDefault(); TEAM_FIXED.forEach(([r]) => t.fixed[r] = "");
+  let anyFixed = false;
+  (list || []).forEach(([r, n]) => {
+    if(r in t.fixed){ t.fixed[r] = t.fixed[r] ? t.fixed[r] + " " + n : n; anyFixed = true; }
+    else if(TEAM_PICK.includes(r)) t.pick[r].push(n);
+  });
+  if(!anyFixed && !(list||[]).length) return teamDefault();
+  return t;
+}
+function teamToList(t){
+  const out = [];
+  ContiFormat.ROLES.forEach(r => {
+    if(r in t.fixed) String(t.fixed[r]||"").split(/[\s,/]+/).filter(Boolean).forEach(n => out.push([r, n]));
+    if(TEAM_PICK.includes(r)) (t.pick[r]||[]).forEach(n => out.push([r, n]));
+  });
+  return out;
+}
+// 최근 이름: 지난 콘티들(최근 것부터) + 이 기기에서 직접 넣은 이름
+function recentNames(role){
+  const seen = new Set();
+  [...CONTIS].sort((a,b) => b.date.localeCompare(a.date)).forEach(c => (c.team||[]).forEach(([r,n]) => { if(r===role) seen.add(n); }));
+  (fteam.extra[role]||[]).forEach(n => seen.add(n));
+  (fteam.pick[role]||[]).forEach(n => seen.add(n));
+  return [...seen].slice(0, 12);
+}
+function drawTeam(){
+  const box = $("#f-team"); if(!box) return;
+  box.innerHTML = `<div class="fixed">${TEAM_FIXED.map(([r]) => `<div class="fx" data-r="${r}"><span class="r">${r}</span><span class="nm${fteam.fixed[r] ? "" : " off"}">${esc(fteam.fixed[r] || "이번엔 없음")}</span><button type="button" class="chg">바꾸기</button></div>`).join("")}</div>
+    ${TEAM_PICK.map(r => `<div class="lab">${r}<small>여러 명 고를 수 있어요</small></div>
+      <div class="pick" data-r="${r}">${recentNames(r).map(n => `<button type="button" class="pk${fteam.pick[r].includes(n) ? " on" : ""}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="pk add">＋ 직접 입력</button></div>
+      <div class="addin" data-r="${r}" hidden><input type="text" placeholder="${r} 이름"><button type="button" class="ghost">넣기</button></div>`).join("")}`;
+}
+$("#f-team").addEventListener("click", e => {
+  const chg = e.target.closest(".chg");
+  if(chg){
+    const row = chg.closest(".fx"), r = row.dataset.r, cur = row.querySelector("input");
+    if(!cur){ const sp = row.querySelector(".nm"); const i = document.createElement("input"); i.type = "text"; i.value = fteam.fixed[r] || ""; i.placeholder = "비워 두면 이번엔 없음"; sp.replaceWith(i); chg.textContent = "완료"; i.focus(); }
+    else { fteam.fixed[r] = cur.value.trim(); drawTeam(); saveDraft(); }
+    return;
+  }
+  const pk = e.target.closest(".pk");
+  if(pk){
+    const r = pk.closest(".pick").dataset.r;
+    if(pk.classList.contains("add")){ const a = $(`#f-team .addin[data-r="${r}"]`); a.hidden = !a.hidden; if(!a.hidden) a.querySelector("input").focus(); return; }
+    const n = pk.dataset.n, l = fteam.pick[r], i = l.indexOf(n);
+    if(i >= 0) l.splice(i, 1); else l.push(n);
+    pk.classList.toggle("on", i < 0); saveDraft(); return;
+  }
+  const add = e.target.closest(".addin button");
+  if(add){ const a = add.closest(".addin"); addTeamName(a.dataset.r, a.querySelector("input").value); }
+});
+$("#f-team").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  const a = e.target.closest(".addin"), fx = e.target.closest(".fx");
+  if(a){ e.preventDefault(); addTeamName(a.dataset.r, e.target.value); }
+  else if(fx){ e.preventDefault(); fx.querySelector(".chg").click(); }
+});
+function addTeamName(r, v){
+  v.split(/[\s,/]+/).map(x => x.trim()).filter(Boolean).forEach(n => {
+    if(!fteam.extra[r].includes(n)) fteam.extra[r].push(n);
+    if(!fteam.pick[r].includes(n)) fteam.pick[r].push(n);
+  });
+  drawTeam(); saveDraft();
+}
+
 const FIELDS = ["date","service","service-new","leader","leader-new","theme","subtitle","main","verse","meditation","sheet","playlist","prayer"];
-function readForm(){ const o={}; FIELDS.forEach(k=>o[k]=$("#f-"+k).value); o.flow=fflow; return o; }
+function readForm(){ const o={}; FIELDS.forEach(k=>o[k]=$("#f-"+k).value); o.flow=fflow; o.team=fteam; return o; }
 function saveDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(readForm())); }catch(e){} }
 function loadDraft(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){}
+  fteam = teamDefault();
   if(d){ FIELDS.forEach(k=>{ if(d[k]!==undefined) $("#f-"+k).value=d[k]; }); fflow=d.flow||[];
+         if(d.team && d.team.fixed){ fteam = Object.assign(teamDefault(), d.team); }
          $("#f-leader-new").hidden = $("#f-leader").value!==NEW_LEADER;
          $("#f-service-new").hidden = $("#f-service").value!=="__new"; }
   if(!fflow.length) fflow=[blankSong(),blankSong(),blankMoment(),blankSong(),blankSong()];
-  drawFlow();
+  drawFlow(); drawTeam();
 }
-$("#f").addEventListener("input", e => { if(!e.target.closest("#f-flow")) saveDraft(); });
+$("#f").addEventListener("input", e => { if(!e.target.closest("#f-flow") && !e.target.closest("#f-team")) saveDraft(); });
 
 // 이미 올라간 콘티를 입력 화면으로 불러오기 (이 브라우저의 입력 칸만 바뀜, 사이트는 그대로)
 function loadIntoForm(c){
@@ -1218,6 +1323,7 @@ function loadIntoForm(c){
   $("#f-sheet").value = c.sheet || "";
   $("#f-playlist").value = c.playlist || "";
   $("#f-prayer").value = c.prayer || "";
+  fteam = teamFromList(c.team); drawTeam();
   fflow = c.flow.map(f => f.type==="song"
     ? {type:"song", title:f.title||"", kind:/^찬송가/.test(f.kind||"")?"찬송가":(f.kind||"워십"), key:(f.key==="확인 필요"?"":(f.key||"")), tempo:f.tempo||"", note:f.note||"", ver:f.ver||"", files:(f.files||[]).slice()}
     : {type:"moment", label:f.label||"나눔", title:f.title||"", note:f.note||""});
@@ -1255,7 +1361,7 @@ function buildNote(){
     date:v.date, service:(v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", leader,
     theme:v.theme.trim(), subtitle:v.subtitle.trim(), mainText:v.main.trim(), verse:v.verse.trim(),
     refs:[], meditation:v.meditation.trim(),
-    flow, prayer:v.prayer.trim(),
+    flow, prayer:v.prayer.trim(), team:teamToList(fteam),
     sheet:v.sheet.trim(), playlist:v.playlist.trim().replace(/[?&]si=[^&]*/,"")
   };
   return ContiFormat.toNote(data);
@@ -1315,6 +1421,7 @@ function drawSummary(){
   const own = songs.filter(f => (f.files||[]).length).length;
   $("#wSummary").innerHTML = `<b>${v.date ? fmtDate(v.date) : "날짜 없음"} · ${esc(v.service==="__new" ? v["service-new"] : v.service)}</b>
     <span>인도 ${esc(leader||"")}${v.theme.trim() ? " · " + esc(v.theme.trim()) : ""}</span>
+    ${teamToList(fteam).length ? `<span>섬김이 ${esc(teamToList(fteam).map(x => x[0] + " " + x[1]).join(", "))}</span>` : ""}
     <ol>${songs.map(f => `<li>${esc(f.title)}${f.key ? ` <em>${esc(f.key)}</em>` : ""}${(f.files||[]).length ? ` <small>내 악보 ${f.files.length}장</small>` : ""}</li>`).join("")}</ol>`;
 }
 
@@ -1511,7 +1618,7 @@ Promise.all([
   fetch("contis.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
   fetch("sheets-conti.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
 ])
-  .then(([list, merged]) => { CONTIS = list; MERGED = merged || {}; })
+  .then(([list, merged]) => { CONTIS = list; MERGED = merged || {}; if(initForm.done) drawTeam(); })
   .catch(() => { window.LOAD_ERR = true; })
   .finally(() => { route(); Talk.loadCounts(); });
 </script>

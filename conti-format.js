@@ -11,6 +11,7 @@
  * message: 에베소서 2:10
  * sheet: "https://..."
  * playlist: "https://..."
+ * team: "건반 나의영, 신디 김지수, 기타 박○○, 드럼 윤지훈, 영상·자막 최미옥, 보컬 이○○, 보컬 정○○"
  * ---
  *
  * (예전 노트의 theme·text, 본문 맨 위 "# 제목" 줄도 그대로 읽음)
@@ -36,7 +37,7 @@
 (function (root) {
   "use strict";
 
-  const FIELDS = ["date", "service", "leader", "title", "subtitle", "message", "sheet", "playlist"];
+  const FIELDS = ["date", "service", "leader", "title", "subtitle", "message", "sheet", "playlist", "team"];
   const SEC = { verse: "말씀 본문", flow: "찬양 흐름", meditation: "묵상 나눔", prayer: "함께 드리는 기도" };
 
   // YAML 값: 특수문자가 있으면 큰따옴표(JSON 문자열)로
@@ -54,12 +55,37 @@
   const normKey = k => String(k || "").trim().replace(/\s*(->|=>|~|-)\s*/g, "→");
   const isHymn = f => /^찬송가/.test(f.kind || "");
 
+  // 섬김이: [[역할, 이름], …]  ↔  "건반 나의영, 기타 박○○, 보컬 이○○, 보컬 정○○"
+  const ROLES = ["건반", "신디", "기타", "드럼", "영상·자막", "보컬"];
+  const roleOf = r => {
+    r = String(r || "").replace(/\s+/g, "");
+    if (/^(건반|피아노|키보드)$/.test(r)) return "건반";
+    if (/^신디/.test(r)) return "신디";
+    if (/기타$/.test(r)) return "기타";
+    if (/^드럼/.test(r)) return "드럼";
+    if (/영상|자막|ppt/i.test(r)) return "영상·자막";
+    if (/^(보컬|싱어|보컬싱어|싱어보컬)$/.test(r)) return "보컬";
+    return r;
+  };
+  function parseTeam(str) {
+    const out = [];
+    String(str || "").split(/[,，\n]/).forEach(item => {
+      const m = item.trim().match(/^(영상\s*[·/&]?\s*자막|(?:어쿠스틱|일렉)\s*기타|싱어\s*[·/]?\s*보컬|보컬\s*[·/]?\s*싱어|\S+)\s+(.+)$/);
+      if (!m) return;
+      const role = roleOf(m[1]);
+      m[2].split(/[\s/]+/).map(x => x.trim()).filter(Boolean).forEach(n => out.push([role, n]));
+    });
+    const rank = r => { const i = ROLES.indexOf(r); return i < 0 ? 99 : i; };
+    return out.map((x, i) => [x, i]).sort((a, b) => rank(a[0][0]) - rank(b[0][0]) || a[1] - b[1]).map(x => x[0]);
+  }
+  const teamStr = team => (team || []).filter(x => x && x[0] && x[1]).map(x => `${x[0]} ${x[1]}`).join(", ");
+
   /* 사이트 데이터 → 노트 마크다운 */
   function toNote(c) {
     const fm = ["---", "share: true"];
     const vals = {
       date: c.date, service: c.service, leader: c.leader, title: c.theme,
-      subtitle: c.subtitle, message: c.mainText, sheet: c.sheet, playlist: c.playlist
+      subtitle: c.subtitle, message: c.mainText, sheet: c.sheet, playlist: c.playlist, team: teamStr(c.team)
     };
     FIELDS.forEach(k => { if (vals[k]) fm.push(`${k}: ${k === "date" ? vals[k] : yamlVal(vals[k])}`); });
     fm.push("---", "");
@@ -111,6 +137,7 @@
     c.mainText = c.fm_message || c.fm_text || "";
     c.sheet = c.fm_sheet || "";
     c.playlist = c.fm_playlist || "";
+    c.team = parseTeam(c.fm_team);
     c.share = String(c.fm_share).toLowerCase() === "true";
     Object.keys(c).filter(k => k.startsWith("fm_")).forEach(k => delete c[k]);
 
@@ -181,7 +208,7 @@
     return list;
   }
 
-  const api = { toNote, parseNote, buildList };
+  const api = { toNote, parseNote, buildList, parseTeam, teamStr, ROLES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ContiFormat = api;
 })(typeof window !== "undefined" ? window : this);
