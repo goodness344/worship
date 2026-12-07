@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, "c")
 SITE = "https://worship.bisang.co"
 KO = os.environ.get("FONT_KO", "GowunDodum-Regular.ttf")
 EN = os.environ.get("FONT_EN", "Montserrat.ttf")
-VER = "v1"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
+VER = "v2"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
 
 GREEN, CREAM, GOLD, SOFT = (46, 90, 69), (243, 241, 230), (232, 196, 107), (200, 214, 204)
 
@@ -37,11 +37,28 @@ def wrap(draw, text, font, width, max_lines):
         lines[-1] += "…"
     return lines
 
+def wrap_items(draw, items, font, width, max_lines):
+    """곡 이름이 중간에 끊기지 않게 곡 단위로 줄바꿈 ('·'는 줄 끝에 남기지 않음)"""
+    lines, cur = [], ""
+    for it in items:
+        t = it if not cur else cur + "  ·  " + it
+        if draw.textlength(t, font=font) <= width: cur = t
+        else:
+            if cur: lines.append(cur)
+            cur = it if draw.textlength(it, font=font) <= width else wrap(draw, it, font, width, 1)[0]
+    if cur: lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        while draw.textlength(lines[-1] + "  …", font=font) > width and lines[-1]:
+            lines[-1] = lines[-1][:-1]
+        lines[-1] += "  …"
+    return lines
+
 def image(c, path):
     W, H, P = 1200, 630, 80
     im = Image.new("RGB", (W, H), GREEN)
     d = ImageDraw.Draw(im)
-    f_date, f_title, f_song = ImageFont.truetype(KO, 40), ImageFont.truetype(KO, 84), ImageFont.truetype(KO, 34)
+    f_date, f_title, f_song = ImageFont.truetype(KO, 40), ImageFont.truetype(KO, 84), ImageFont.truetype(KO, 46)
     f_brand_ko, f_brand = ImageFont.truetype(KO, 26), ImageFont.truetype(EN, 40)
     try: f_brand.set_variation_by_axes([700])
     except Exception: pass
@@ -49,13 +66,14 @@ def image(c, path):
     title = c.get("theme") or c["service"]
     top = f"{fmt(c['date'])}  {c['service']}" if c.get("theme") else fmt(c["date"])
     d.text((P, y), top, font=f_date, fill=GOLD); y += 78
-    for line in wrap(d, title, f_title, W - 2 * P, 2):
+    tl = wrap(d, title, f_title, W - 2 * P, 2)
+    for line in tl:
         d.text((P, y), line, font=f_title, fill=CREAM, stroke_width=1, stroke_fill=CREAM); y += 104
-    y += 10
+    y += 14
     songs = [f["title"] for f in c["flow"] if f["type"] == "song"]
-    if songs:
-        for line in wrap(d, " · ".join(songs[:6]), f_song, W - 2 * P, 2):
-            d.text((P, y), line, font=f_song, fill=SOFT); y += 50
+    if songs:   # 곡 목록은 크게, 제목이 한 줄이면 3줄·두 줄이면 2줄까지
+        for line in wrap_items(d, songs[:8], f_song, W - 2 * P, 3 if len(tl) == 1 else 2):
+            d.text((P, y), line, font=f_song, fill=SOFT); y += 64
     # 오른쪽 아래 이름표
     bw = d.textlength("doFlow", font=f_brand)
     d.text((W - P - bw, H - 78), "doFlow", font=f_brand, fill=CREAM)
