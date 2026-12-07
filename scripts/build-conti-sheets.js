@@ -64,6 +64,14 @@ function pick(files, wantKey, memo, ver) {
   return { file: f, keyOk: !!same.length, verOk: !ver };
 }
 
+// 인도자가 올린 악보(Supabase 공개 저장소)만 받음
+async function downloadUrl(u) {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/conti-sheets\//.test(u)) throw new Error("허용되지 않은 주소");
+  const r = await fetch(u);
+  if (!r.ok) throw new Error(`다운로드 실패 ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
 async function download(id) {
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&key=${KEY}`);
   if (!r.ok) throw new Error(`다운로드 실패 ${r.status}`);
@@ -108,6 +116,8 @@ async function addFile(doc, buf) {
     if (!c.file) continue;
     const songs = c.flow.filter(f => f.type === "song");
     const plan = songs.map(s => {
+      // 인도자가 콘티 입력에서 직접 올린 악보가 있으면 그 파일들을 올린 순서대로 (자동 악보 대신)
+      if (s.files && s.files.length) return { t: s.title, key: s.key || "", own: s.files.slice(), keyOk: true, verOk: true };
       const g = byN.get(norm(s.title));
       if (!g || !g.f.length) return { t: s.title, key: s.key || "", missing: true };
       const ver = s.ver || lastVer.get(norm(s.title)) || "";
@@ -115,22 +125,29 @@ async function addFile(doc, buf) {
       // 기억으로 고른 버전이 없으면 조용히 넘어감, 직접 적은 버전이 없으면 안내
       return { t: s.title, key: s.key || "", ver: s.ver || "", id: file[2], used: file[0], note: file[1] || "", keyOk, verOk: s.ver ? verOk : true };
     });
-    const sig = "v3:" + plan.map(p => p.id || "-").join(",");
+    const sig = "v4:" + plan.map(p => p.own ? p.own.join("+") : (p.id || "-")).join(",");
     const pdf = c.file + ".pdf";
     const prev = old[c.file];
-    if (!plan.some(p => p.id)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
+    if (!plan.some(p => p.id || p.own)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
     if (prev && prev.sig === sig && fs.existsSync(path.join(OUT_DIR, pdf))) { man[c.file] = prev; continue; }
 
     const doc = await PDFDocument.create();
     doc.setTitle(`${c.date} ${c.theme || c.service} 악보`);
     for (const p of plan) {
+      if (p.own) {
+        for (const u of p.own) {
+          try { await addFile(doc, await downloadUrl(u)); }
+          catch (e) { p.missing = true; p.err = e.message; }
+        }
+        continue;
+      }
       if (!p.id) continue;
       try { await addFile(doc, await download(p.id)); }
       catch (e) { p.missing = true; p.err = e.message; delete p.id; }
     }
     if (!doc.getPageCount()) { console.log(`· ${c.file}: 합칠 페이지 없음`); continue; }
     fs.writeFileSync(path.join(OUT_DIR, pdf), await doc.save());
-    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, ver, used, note, keyOk, verOk, missing }) => ({ t, key, ver, used, note, keyOk, verOk, missing })) };
+    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, ver, used, note, keyOk, verOk, missing, own }) => ({ t, key, ver, used: own ? "내 악보" : used, note, keyOk, verOk, missing, own: own ? own.length : undefined })) };
     const miss = plan.filter(p => p.missing).map(p => p.t);
     console.log(`✓ ${pdf} (${doc.getPageCount()}쪽)` + (miss.length ? ` — 못 찾은 곡: ${miss.join(", ")}` : ""));
   }

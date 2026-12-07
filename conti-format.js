@@ -75,6 +75,7 @@
         n++;
         const key = f.key && f.key !== "확인 필요" ? ` - ${normKey(f.key)}` : "";
         out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}${f.ver ? ` @${f.ver}` : ""}`);
+        (f.files || []).forEach(u => out.push(`악보: ${u}`));
       } else {
         out.push(f.label || "나눔");
         if (f.title) out.push(f.title);
@@ -159,6 +160,8 @@
               || line.match(/^\s*(?:[-*]\s*)?(나눔|기도)\s*(?::\s*(.*))?$/);
       if (mo) { last = { type: "moment", label: mo[1].trim(), title: (mo[2] || "").trim(), note: "" }; c.flow.push(last); return; }
       if (!last) return;
+      const up = line.match(/^\s*악보\s*[:：]\s*(https?:\/\/\S+)\s*$/);
+      if (up && last.type === "song") { (last.files = last.files || []).push(up[1]); return; }
       const t = line.trim().replace(/^[-*]\s*/, "");
       if (last.type === "moment" && !last.title) last.title = t; else addNote(last, t);
     });
