@@ -594,6 +594,7 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 .whint{font-size:15px;color:var(--muted);line-height:1.6;margin:0 0 14px}
 .wnav{display:flex;gap:10px;margin-top:22px}
 .wnav button{flex:1;padding:14px;font-size:17px;border-radius:14px}
+.wnav button[hidden]{display:none}
 #wNext{flex:2}
 .scheck{display:flex;flex-direction:column;gap:10px}
 .srow{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;border:1.5px solid transparent}
@@ -835,6 +836,7 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
       </div>
 
       <div class="wnav">
+        <button type="button" class="ghost" id="wReset">새로 쓰기</button>
         <button type="button" class="ghost" id="wPrev">이전</button>
         <button type="button" id="wNext">다음 →</button>
       </div>
@@ -1520,7 +1522,7 @@ function wGo(n){
   document.querySelectorAll("#v-new .wstep").forEach(el => el.hidden = +el.dataset.step !== wStep);
   document.querySelectorAll("#v-new .wbar span").forEach((el,i) => el.classList.toggle("on", i < wStep));
   $("#wNum").textContent = `${wStep} / 5`;
-  $("#wPrev").style.visibility = wStep === 1 ? "hidden" : "visible";
+  $("#wPrev").hidden = wStep === 1; $("#wReset").hidden = wStep !== 1;   // 1단계: 이전 대신 새로 쓰기
   $("#wNext").hidden = wStep === 5;
   if(wStep === 3) drawSheetCheck();
   if(wStep === 5) drawSummary();
@@ -1529,6 +1531,7 @@ function wGo(n){
   requestAnimationFrame(autosizeAll);
 }
 $("#wPrev").onclick = () => wGo(wStep - 1);
+$("#wReset").onclick = () => { if(confirm("지금 적힌 내용을 모두 지우고 새로 쓸까요?")) $("#resetF").click(); };
 $("#wNext").onclick = () => {
   if(wStep === 1){
     const v = readForm(); const leader = v.leader===NEW_LEADER ? v["leader-new"].trim() : v.leader;
