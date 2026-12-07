@@ -596,6 +596,7 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 .wsum em{font-style:normal;font-size:13px;color:var(--accent)}.wsum small{font-size:12px;color:#7a5a12}
 .kakaobtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fee500;color:#191919;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:700}
 .ftoast{display:block;text-align:center;font-size:15px;color:var(--accent);margin-top:10px}
+.req{color:#a33d1c;font-size:13px;font-weight:700}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -680,7 +681,7 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
       <div class="wnum" id="wNum">1 / 5</div>
     </div>
     <div id="loadNote" class="loadnote" hidden></div>
-    <form id="f" class="form" autocomplete="off">
+    <form id="f" class="form" autocomplete="off" novalidate>
       <div class="wstep" data-step="1">
         <h3 class="wq">언제, 누가 인도하나요?</h3>
         <div class="card fgrid">
@@ -712,7 +713,7 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
         <div id="sheetCheck" class="scheck"></div>
         <input id="sheetFile" type="file" accept="image/*,application/pdf" multiple hidden>
         <div class="card fgrid" style="margin-top:18px">
-          <div class="fld wide"><label for="f-playlist">유튜브 플레이리스트 링크 <span class="muted">(선택)</span></label><input id="f-playlist" type="url" placeholder="https://youtube.com/playlist?list=..."></div>
+          <div class="fld wide"><label for="f-playlist">유튜브 플레이리스트 링크 <span class="req">(꼭 넣어 주세요)</span></label><input id="f-playlist" type="url" placeholder="https://youtube.com/playlist?list=..." required></div>
           <div class="fld wide" style="display:none"><label for="f-sheet">악보 링크</label><input id="f-sheet" type="url"></div>
         </div>
       </div>
@@ -1261,6 +1262,7 @@ $("#f").addEventListener("submit", async e => {
   e.preventDefault();
   const text = buildNote();
   if(!text){ $("#ftoast").textContent = "1단계에서 날짜와 인도자를 먼저 입력해 주세요."; return; }
+  if(!playlistOk()){ $("#ftoast").textContent = "3단계에서 유튜브 플레이리스트 링크를 넣어 주세요."; return; }
   $("#fout").textContent = text;
   if(navigator.share){
     try{ await navigator.share({text}); $("#ftoast").textContent = "보냈어요. 고마워요!"; return; }
@@ -1272,6 +1274,8 @@ $("#copyOnly").onclick = () => { const t = buildNote(); if(!t){ $("#ftoast").tex
 
 // ───────── 단계별 입력 (1 기본 정보 → 2 찬양 흐름 → 3 악보 확인 → 4 말씀·묵상·기도 → 5 보내기) ─────────
 let wStep = 1;
+// 유튜브 링크 필수 (youtube.com / youtu.be 주소)
+const playlistOk = () => /^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i.test($("#f-playlist").value.trim());
 function wGo(n){
   wStep = Math.max(1, Math.min(5, n));
   document.querySelectorAll("#v-new .wstep").forEach(el => el.hidden = +el.dataset.step !== wStep);
@@ -1293,6 +1297,7 @@ $("#wNext").onclick = () => {
     if(!leader){ $("#f-leader").focus(); return toast("인도자를 골라 주세요"); }
   }
   if(wStep === 2 && !fflow.some(f => f.type==="song" && f.title.trim())) return toast("곡을 한 곡 이상 적어 주세요");
+  if(wStep === 3 && !playlistOk()){ $("#f-playlist").focus(); return toast("유튜브 플레이리스트 링크를 넣어 주세요"); }
   wGo(wStep + 1);
 };
 function drawSummary(){
