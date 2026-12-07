@@ -1013,7 +1013,7 @@ function renderSongs(){
 }
 
 // ───────── 악보 찾기: 곡별 악보 ─────────
-// sheets-all.json : 악보 폴더 전체 (매일 자동 갱신) / sheets.json : 예전 수동 목록 (전체 목록이 없을 때만)
+// sheets-all.json : 악보 폴더 전체 (1시간마다 확인, updated = 목록이 마지막으로 바뀐 날) / sheets.json : 예전 수동 목록 (전체 목록이 없을 때만)
 let SHEETS = {}, ALL = null, allShown = 50, allKey = "", allSort = {k:"title", dir:"asc"};
 const normTitle = t => String(t||"").replace(/\(찬\)/g,"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
 const ALL_BY_N = new Map();
@@ -1119,7 +1119,7 @@ function renderAll(){
   }).join("") : `<tr><td colspan="3" class="muted" style="text-align:center;padding:22px">찾는 곡이 없어요.</td></tr>`;
   $("#allMore").hidden = list.length <= allShown;
   $("#allMore").textContent = `더 보기 (${Math.min(50, list.length-allShown)}곡 더 · 전체 ${list.length}곡)`;
-  $("#allInfo").textContent = ALL.updated ? `악보 폴더 기준 · ${ALL.updated.slice(5).replace("-","/")} 갱신` : "";
+  $("#allInfo").textContent = ALL.updated ? `악보 폴더 기준 · 1시간마다 확인 · 마지막 변경 ${ALL.updated.slice(5).replace("-","/")}` : "";
 }
 
 // ───────── 콘티 입력 ─────────
