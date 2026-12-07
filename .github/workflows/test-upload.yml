@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' talk-config.js)
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' talk-config.js | tail -1)
           KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' talk-config.js)
           python3 -c "import base64;open('t.jpg','wb').write(base64.b64decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA='))"
           P="2000-01-01/test-$(date +%s).jpg"
