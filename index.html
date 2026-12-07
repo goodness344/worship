@@ -1534,7 +1534,11 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
-document.addEventListener("talk-admin", () => { if(CONTIS.length) route(); });   // 관리자 모드를 켜고 끄면 지금 화면 다시 그리기
+document.addEventListener("talk-admin", () => { if(CONTIS.length) route(); });
+// 홈 화면 앱처럼 주소창이 없을 때: 로고를 빠르게 5번 누르면 관리자 모드 켜기/끄기
+{ let n = 0, t = 0; const lg = document.querySelector("header.site .logo");
+  if(lg) lg.addEventListener("click", () => { const now = Date.now(); n = now - t < 700 ? n + 1 : 1; t = now;
+    if(n >= 5){ n = 0; window.Talk && Talk.adminLogin && Talk.adminLogin(); } }); }   // 관리자 모드를 켜고 끄면 지금 화면 다시 그리기
 // 콘티 공유: 휴대폰은 공유 창, 아니면 링크 복사. 링크는 콘티별 미리보기 페이지(/c/날짜/) → 바로 그 콘티로 이동 (2026-12-07)
 function toast(msg){ let t=document.querySelector(".gtoast"); if(!t){ t=document.createElement("div"); t.className="gtoast"; t.setAttribute("role","status"); document.body.appendChild(t); }
   t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }

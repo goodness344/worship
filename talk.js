@@ -154,8 +154,8 @@
   }, true);
 
   /* 관리자 모드: 주소 뒤에 ?admin 을 붙여 열면 비밀번호를 물어봄 (이 기기에만 기억) */
-  async function adminLogin() {
-    if (!ON || !/[?&]admin\b/.test(location.search)) return;
+  async function adminLogin(force) {
+    if (!ON || (!force && !/[?&]admin\b/.test(location.search))) return;
     const clean = () => history.replaceState(null, "", location.pathname + location.hash);
     if (adminPass) {
       if (confirm("관리자 모드가 켜져 있어요. 끌까요?")) { adminPass = ""; store.set(ADMIN_KEY, null); alert("관리자 모드를 껐어요."); document.dispatchEvent(new Event("talk-admin")); }
@@ -177,5 +177,5 @@
     e.preventDefault(); send(f);
   });
 
-  window.Talk = { on: ON, button, panel, loadCounts, refreshButtons, isAdmin: () => !!adminPass };
+  window.Talk = { on: ON, button, panel, loadCounts, refreshButtons, isAdmin: () => !!adminPass, adminLogin: () => adminLogin(true) };
 })();
