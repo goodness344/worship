@@ -1374,7 +1374,7 @@ function recentNames(role){
   [...CONTIS].sort((a,b) => b.date.localeCompare(a.date)).forEach(c => (c.team||[]).forEach(([r,n]) => { if(r===role) seen.add(n); }));
   (fteam.extra[role]||[]).forEach(n => seen.add(n));
   (fteam.pick[role]||[]).forEach(n => seen.add(n));
-  return [...seen].slice(0, 16);
+  return [...seen].slice(0, 16).sort((a,b) => a.localeCompare(b,"ko"));   // 가나다 순 (순서에 다른 뜻이 없도록)
 }
 function drawTeam(){
   const box = $("#f-team"); if(!box) return;
