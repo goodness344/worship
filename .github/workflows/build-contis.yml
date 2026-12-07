@@ -10,6 +10,7 @@ on:
       - "conti-format.js"
       - "scripts/build-contis.js"
       - "scripts/build-conti-sheets.js"
+      - "scripts/build-share-pages.py"
   workflow_dispatch:
 
 permissions:
@@ -36,15 +37,22 @@ jobs:
           command -v qpdf >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq qpdf >/dev/null)
           npm i --no-save --no-package-lock pdf-lib@1 >/dev/null
           node scripts/build-conti-sheets.js
+      - name: 콘티별 카톡 미리보기 만들기 (c/날짜/)
+        run: |
+          pip install --quiet pillow
+          mkdir -p /tmp/fonts
+          curl -sSL -o /tmp/fonts/ko.ttf https://github.com/google/fonts/raw/main/ofl/gowundodum/GowunDodum-Regular.ttf
+          curl -sSL -o /tmp/fonts/en.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+          FONT_KO=/tmp/fonts/ko.ttf FONT_EN=/tmp/fonts/en.ttf python3 scripts/build-share-pages.py
       - name: 바뀐 게 있으면 커밋
         run: |
-          if [ -z "$(git status --porcelain contis.json sheets-conti.json sheets-conti)" ]; then
+          if [ -z "$(git status --porcelain contis.json sheets-conti.json sheets-conti c)" ]; then
             echo "변경 없음"
             exit 0
           fi
           git config user.name "doflow-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in contis.json sheets-conti.json sheets-conti; do if [ -e "$f" ]; then git add -A "$f"; fi; done
+          for f in contis.json sheets-conti.json sheets-conti c; do if [ -e "$f" ]; then git add -A "$f"; fi; done
           git commit -m "콘티 목록 갱신 (contis.json)"
           git pull --rebase origin main
           git push origin HEAD:main

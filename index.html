@@ -560,6 +560,11 @@ html.xmas .xm-spk.on{background:#e8c46b;color:#2e5a45}
 html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 @keyframes xmpulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion: reduce){html.xmas .xm-spk.on svg{animation:none}}
+/* 콘티 공유 버튼 (상세 위 고정 줄, 소통 옆) + 알림 (2026-12-07) */
+.shr{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1px solid #c9cfc6;background:#fff;color:#5d6a61;cursor:pointer;padding:0}
+.shr:active{background:#eef0eb}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(31,42,36,.92);color:#fff;font-size:15px;padding:10px 18px;border-radius:999px;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -828,7 +833,7 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}</span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
@@ -1222,6 +1227,20 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
+// 콘티 공유: 휴대폰은 공유 창, 아니면 링크 복사. 링크는 콘티별 미리보기 페이지(/c/날짜/) → 바로 그 콘티로 이동 (2026-12-07)
+function toast(msg){ let t=document.querySelector(".toast"); if(!t){ t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest(".shr"); if(!b) return;
+  e.stopPropagation();
+  const c = CONTIS.find(x => x.id === b.dataset.share); if(!c) return;
+  const url = location.origin + "/c/" + c.id.replace(/^c-/,"") + "/";
+  const title = `${fmtDate(c.date)} ${c.service}` + (c.theme ? ` · ${c.theme}` : "");
+  if(navigator.share){ try{ await navigator.share({title, url}); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(url); toast("링크를 복사했어요"); }
+  catch(err){ prompt("이 링크를 복사해 주세요", url); }
+});
+
 // 크리스마스 음악: 처음엔 꺼짐, 스피커로 켜고 끔. 켠 상태는 기기에 기억(다음엔 첫 터치에 시작). 유튜브 열면 멈춤 (2026-12-04)
 (function(){
   const btn=document.getElementById("xmSpk");
