@@ -10,7 +10,8 @@ OUT = os.path.join(ROOT, "c")
 SITE = "https://worship.bisang.co"
 KO = os.environ.get("FONT_KO", "GowunDodum-Regular.ttf")
 EN = os.environ.get("FONT_EN", "Montserrat.ttf")
-VER = "v3"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
+VER = "v4"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
+DATE_PX = int(os.environ.get("DATE_PX", "50"))   # 날짜 글씨 크기
 
 GREEN, CREAM, GOLD, SOFT = (46, 90, 69), (243, 241, 230), (232, 196, 107), (200, 214, 204)
 
@@ -58,14 +59,14 @@ def image(c, path):
     W, H, P = 1200, 630, 80
     im = Image.new("RGB", (W, H), GREEN)
     d = ImageDraw.Draw(im)
-    f_date, f_title, f_song = ImageFont.truetype(KO, 40), ImageFont.truetype(KO, 84), ImageFont.truetype(KO, 46)
+    f_date, f_title, f_song = ImageFont.truetype(KO, DATE_PX), ImageFont.truetype(KO, 84), ImageFont.truetype(KO, 46)
     f_brand_ko, f_brand = ImageFont.truetype(KO, 26), ImageFont.truetype(EN, 40)
     try: f_brand.set_variation_by_axes([700])
     except Exception: pass
-    y = 92
+    y = 80
     title = c.get("theme") or c["service"]
     top = f"{fmt(c['date'])}  {c['service']}" if c.get("theme") else fmt(c["date"])
-    d.text((P, y), top, font=f_date, fill=GOLD); y += 78
+    d.text((P, y), top, font=f_date, fill=GOLD); y += int(DATE_PX * 1.95)
     tl = wrap(d, title, f_title, W - 2 * P, 2)
     for line in tl:
         d.text((P, y), line, font=f_title, fill=CREAM, stroke_width=1, stroke_fill=CREAM); y += 104
