@@ -1,0 +1,36 @@
+name: 백업
+
+on:
+  schedule:
+    - cron: "43 14 * * 0"   # 매주 일요일 밤 11:43 (한국 시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-data
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 소통 글·올린 악보 복사
+        run: node scripts/backup.js
+      - name: 바뀌었으면 저장
+        run: |
+          if [ -n "$(git status --porcelain backup)" ]; then
+            git config user.name "doflow-bot"
+            git config user.email "doflow-bot@users.noreply.github.com"
+            git add -A backup
+            git commit -m "주간 백업"
+            git pull --rebase
+            git push
+          else
+            echo "변경 없음"
+          fi
