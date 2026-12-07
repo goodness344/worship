@@ -873,6 +873,13 @@ function mergedNote(c){
   if(!lines.length) return "";
   return `<p class="mnote">${lines.join("<br>")}</p>`;
 }
+// 수정하기: 이 기기에서 그 콘티를 '카톡 보내기'로 보낸 사람(인도자)과 관리자만. 옵시디언으로 옮기기: 관리자만 (2026-12-07)
+const SENT_KEY = "doflow-sent";
+const contiKey = (date, service, leader) => `${date}|${service}|${leader}`;
+const isAdmin = () => !!(window.Talk && Talk.isAdmin && Talk.isAdmin());
+const sentList = () => { try{ return JSON.parse(localStorage.getItem(SENT_KEY)) || []; }catch(e){ return []; } };
+const canEdit = c => isAdmin() || sentList().includes(contiKey(c.date, c.service, c.leader));
+function markSent(date, service, leader){ try{ const l = sentList(); const k = contiKey(date, service, leader); if(!l.includes(k)){ l.push(k); localStorage.setItem(SENT_KEY, JSON.stringify(l.slice(-50))); } }catch(e){} }
 function renderDetail(id){
   const c = CONTIS.find(x=>x.id===id);
   if(!c){ $("#detail").innerHTML = `<p>찾는 콘티가 없어요. <a href="#archive">콘티 모음</a>에서 다시 골라 주세요.</p>`; return; }
@@ -913,9 +920,9 @@ function renderDetail(id){
     ${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer).replace(/\n/g,"<br>")}</p>
 
-    <div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button></div>
+    ${canEdit(c) ? `<div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button></div>` : ""}
 
-    ${sec("옵시디언으로 옮기기")}
+    ${isAdmin() ? `${sec("옵시디언으로 옮기기")}
     <div class="card">
       <div class="muted" style="font-size:15px">이 콘티를 옵시디언 노트 형식(날짜, 본문, 제목, 묵상, 찬양 흐름과 key, 플레이리스트 링크)으로 정리했어요. 그대로 붙여 넣으면 됩니다.</div>
       <div class="actions">
@@ -924,7 +931,7 @@ function renderDetail(id){
         <span class="toast" id="toast" role="status"></span>
       </div>
       <pre class="md" id="md"></pre>
-    </div>`;
+    </div>` : ""}`;
 
   // 묵상 나눔: 길면 접어 두고 '더보기'
   const medi = $("#medi"), more = $("#mediMore");
@@ -937,7 +944,8 @@ function renderDetail(id){
   if(ft) ft.onclick = () => { const open = ft.getAttribute("aria-expanded")==="true";
     ft.setAttribute("aria-expanded", String(!open)); $("#pflow").classList.toggle("fold", open);
     ft.querySelector("span").textContent = open ? "메모 펼치기" : "메모 접기"; };
-  $("#editConti").onclick = () => loadIntoForm(c);
+  if($("#editConti")) $("#editConti").onclick = () => loadIntoForm(c);
+  if(!$("#md")) return;
   const md = toMarkdown(c);
   $("#md").textContent = md;
   $("#showMd").onclick = () => { const on = $("#md").classList.toggle("on"); $("#showMd").textContent = on ? "미리 보기 닫기" : "미리 보기"; };
@@ -1264,6 +1272,7 @@ $("#f").addEventListener("submit", async e => {
   if(!text){ $("#ftoast").textContent = "1단계에서 날짜와 인도자를 먼저 입력해 주세요."; return; }
   if(!playlistOk()){ $("#ftoast").textContent = "3단계에서 유튜브 플레이리스트 링크를 넣어 주세요."; return; }
   $("#fout").textContent = text;
+  { const v = readForm(); markSent(v.date, (v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", v.leader===NEW_LEADER ? v["leader-new"].trim() : v.leader); }
   if(navigator.share){
     try{ await navigator.share({text}); $("#ftoast").textContent = "보냈어요. 고마워요!"; return; }
     catch(err){ if(err && err.name==="AbortError"){ $("#ftoast").textContent = ""; return; } }

@@ -177,5 +177,5 @@
     e.preventDefault(); send(f);
   });
 
-  window.Talk = { on: ON, button, panel, loadCounts, refreshButtons };
+  window.Talk = { on: ON, button, panel, loadCounts, refreshButtons, isAdmin: () => !!adminPass };
 })();
