@@ -272,7 +272,7 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .loadnote{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.6;margin-bottom:16px}
 .hymn{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted);white-space:nowrap;padding:0 4px}
 .hymn input{width:auto!important;accent-color:var(--accent)}
-footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--muted)}
+footer{padding:0 0 calc(40px + env(safe-area-inset-bottom))}
 @media (max-width:520px){
   .row{grid-template-columns:1fr auto}
   .row .d{grid-column:1/-1}
@@ -749,7 +749,7 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
   </section>
 </main>
 
-<footer><div class="wrap">콘티는 옵시디언 <b>10 Worship/찬양콘티</b> 노트를 기준으로 올립니다.</div></footer>
+<footer aria-hidden="true"></footer>
 </div><!-- #page -->
 
 <script src="conti-format.js"></script>
