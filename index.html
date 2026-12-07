@@ -231,10 +231,9 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .meta6 span{font-size:14.5px;color:#4d5a52}
 .chiprow:has(.meta6){align-items:center}
 /* 섬김이 */
-.teamline{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
-.teamline .tm{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px;line-height:1.5;color:var(--ink)}
-.teamline .tm i{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:5px}
-.teamline .tm.ld{background:var(--accent-soft);border-color:transparent}
+.teamgrid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin:8px 0 2px;font-size:15.5px;line-height:1.5}
+.teamgrid dt{color:var(--muted);font-size:13.5px;padding-top:1px;white-space:nowrap}
+.teamgrid dd{margin:0;min-width:0;word-break:keep-all}
 .teamlab{font-size:13px;color:var(--muted);letter-spacing:.12em;margin-top:14px}
 .teamedit .fixed{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
 .teamedit .fx{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:16px;min-height:46px}
@@ -899,9 +898,10 @@ function mergedNote(c){
 }
 // 섬김이 칩 (콘티에 섬김이가 적혀 있을 때만)
 function teamChips(c){
-  const t = (c.team || []).filter(x => x[1]);
-  if(!t.length) return "";
-  return `<div class="teamlab">섬김이</div><div class="teamline"><span class="tm ld"><i>인도</i>${esc(c.leader)}</span>${t.map(x => `<span class="tm"><i>${esc(x[0])}</i>${esc(x[1])}</span>`).join("")}</div>`;
+  const g = new Map();
+  (c.team || []).filter(x => x[1]).forEach(([r, n]) => { if(!g.has(r)) g.set(r, []); g.get(r).push(n); });
+  if(!g.size) return "";
+  return `<div class="teamlab">섬김이</div><dl class="teamgrid">${[...g].map(([r, ns]) => `<dt>${esc(r)}</dt><dd>${esc(ns.join(", "))}</dd>`).join("")}</dl>`;
 }
 // 수정하기: 이 기기에서 그 콘티를 '카톡 보내기'로 보낸 사람(인도자)과 관리자만. 옵시디언으로 옮기기: 관리자만 (2026-12-07)
 const SENT_KEY = "doflow-sent";
