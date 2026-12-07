@@ -158,14 +158,14 @@
     if (!ON || !/[?&]admin\b/.test(location.search)) return;
     const clean = () => history.replaceState(null, "", location.pathname + location.hash);
     if (adminPass) {
-      if (confirm("관리자 모드가 켜져 있어요. 끌까요?")) { adminPass = ""; store.set(ADMIN_KEY, null); alert("관리자 모드를 껐어요."); }
+      if (confirm("관리자 모드가 켜져 있어요. 끌까요?")) { adminPass = ""; store.set(ADMIN_KEY, null); alert("관리자 모드를 껐어요."); document.dispatchEvent(new Event("talk-admin")); }
       return clean();
     }
     const p = prompt("소통 관리자 비밀번호");
     if (!p) return clean();
     try {
       const r = await fetch(BASE + "/rpc/is_talk_admin", { method: "POST", headers: H, body: JSON.stringify({ p_pass: p }) });
-      if (r.ok && await r.json() === true) { adminPass = p; store.set(ADMIN_KEY, p); alert("관리자 모드가 켜졌어요. 모든 글에 × 가 보여요."); }
+      if (r.ok && await r.json() === true) { adminPass = p; store.set(ADMIN_KEY, p); alert("관리자 모드가 켜졌어요. 소통 글 지우기, 콘티 수정하기, 옵시디언 복사가 보여요."); document.dispatchEvent(new Event("talk-admin")); }
       else alert("비밀번호가 맞지 않아요.");
     } catch (e) { alert("확인하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
     clean();
