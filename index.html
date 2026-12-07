@@ -1358,6 +1358,14 @@ function teamFromList(list){
   if(!anyFixed && !(list||[]).length) return teamDefault();
   return t;
 }
+// 저장된 임시 글의 섬김이를 지금 역할 이름에 맞춤 (예: 예전 '드럼' → '드럼·음향'), 빠진 고정 칸은 기본 이름으로
+function fixTeam(old){
+  const t = teamDefault(), f = Object.assign({}, old.fixed || {});
+  if("드럼" in f && !("드럼·음향" in f)){ f["드럼·음향"] = f["드럼"]; }
+  TEAM_FIXED.forEach(([r]) => { if(r in f) t.fixed[r] = f[r]; });
+  TEAM_PICK.forEach(r => { t.pick[r] = (old.pick && old.pick[r]) || []; t.extra[r] = (old.extra && old.extra[r]) || []; });
+  return t;
+}
 function teamToList(t){
   const out = [];
   ContiFormat.ROLES.forEach(r => {
@@ -1423,7 +1431,7 @@ function loadDraft(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){}
   fteam = teamDefault();
   if(d){ FIELDS.forEach(k=>{ if(d[k]!==undefined) $("#f-"+k).value=d[k]; }); fflow=d.flow||[];
-         if(d.team && d.team.fixed){ fteam = Object.assign(teamDefault(), d.team); }
+         if(d.team && d.team.fixed){ fteam = fixTeam(d.team); }
          $("#f-leader-new").hidden = $("#f-leader").value!==NEW_LEADER;
          $("#f-service-new").hidden = $("#f-service").value!=="__new"; }
   if(!fflow.length) fflow=[blankSong(),blankSong(),blankMoment(),blankSong(),blankSong()];
