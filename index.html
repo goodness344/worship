@@ -1344,7 +1344,7 @@ $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDra
 
 // ───────── 섬김이 (1단계) ─────────
 // 고정 멤버는 미리 채움(바꾸기로 고침), 기타·보컬은 최근 이름 칩에서 고르기
-const TEAM_FIXED = [["건반","나의영"],["신디","김지수"],["드럼","윤지훈"],["영상·자막","최미옥"]];
+const TEAM_FIXED = [["건반","나의영"],["신디","김지수"],["드럼·음향","윤지훈"],["영상·자막","최미옥"]];
 const TEAM_PICK = ["기타","보컬"];
 const teamDefault = () => ({ fixed: Object.fromEntries(TEAM_FIXED), pick: {기타:[], 보컬:[]}, extra: {기타:[], 보컬:[]} });
 let fteam = teamDefault();

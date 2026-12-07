@@ -11,7 +11,7 @@
  * message: 에베소서 2:10
  * sheet: "https://..."
  * playlist: "https://..."
- * team: "건반 나의영, 신디 김지수, 드럼 윤지훈, 영상·자막 최미옥, 기타 박○○, 보컬 이○○, 보컬 정○○"
+ * team: "건반 나의영, 신디 김지수, 드럼·음향 윤지훈, 영상·자막 최미옥, 기타 박○○, 보컬 이○○, 보컬 정○○"
  * ---
  *
  * (예전 노트의 theme·text, 본문 맨 위 "# 제목" 줄도 그대로 읽음)
@@ -56,13 +56,13 @@
   const isHymn = f => /^찬송가/.test(f.kind || "");
 
   // 섬김이: [[역할, 이름], …]  ↔  "건반 나의영, 기타 박○○, 보컬 이○○, 보컬 정○○"
-  const ROLES = ["건반", "신디", "드럼", "영상·자막", "기타", "보컬"];   // 고정 멤버 먼저, 기타·보컬은 뒤
+  const ROLES = ["건반", "신디", "드럼·음향", "영상·자막", "기타", "보컬"];   // 고정 멤버 먼저, 기타·보컬은 뒤
   const roleOf = r => {
     r = String(r || "").replace(/\s+/g, "");
     if (/^(건반|피아노|키보드)$/.test(r)) return "건반";
     if (/^신디/.test(r)) return "신디";
     if (/기타$/.test(r)) return "기타";
-    if (/^드럼/.test(r)) return "드럼";
+    if (/^드럼|음향/.test(r)) return "드럼·음향";
     if (/영상|자막|ppt/i.test(r)) return "영상·자막";
     if (/^(보컬|싱어|보컬싱어|싱어보컬)$/.test(r)) return "보컬";
     return r;
@@ -70,7 +70,7 @@
   function parseTeam(str) {
     const out = [];
     String(str || "").split(/[,，\n]/).forEach(item => {
-      const m = item.trim().match(/^(영상\s*[·/&]?\s*자막|(?:어쿠스틱|일렉)\s*기타|싱어\s*[·/]?\s*보컬|보컬\s*[·/]?\s*싱어|\S+)\s+(.+)$/);
+      const m = item.trim().match(/^(영상\s*[·/&]?\s*자막|드럼\s*[·/&]?\s*음향|(?:어쿠스틱|일렉)\s*기타|싱어\s*[·/]?\s*보컬|보컬\s*[·/]?\s*싱어|\S+)\s+(.+)$/);
       if (!m) return;
       const role = roleOf(m[1]);
       m[2].split(/[\s/]+/).map(x => x.trim()).filter(Boolean).forEach(n => out.push([role, n]));
