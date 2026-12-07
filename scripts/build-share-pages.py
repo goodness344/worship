@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, "c")
 SITE = "https://worship.bisang.co"
 KO = os.environ.get("FONT_KO", "GowunDodum-Regular.ttf")
 EN = os.environ.get("FONT_EN", "Montserrat.ttf")
-VER = "v2"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
+VER = "v3"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
 
 GREEN, CREAM, GOLD, SOFT = (46, 90, 69), (243, 241, 230), (232, 196, 107), (200, 214, 204)
 
@@ -71,9 +71,13 @@ def image(c, path):
         d.text((P, y), line, font=f_title, fill=CREAM, stroke_width=1, stroke_fill=CREAM); y += 104
     y += 14
     songs = [f["title"] for f in c["flow"] if f["type"] == "song"]
-    if songs:   # 곡 목록은 크게, 제목이 한 줄이면 3줄·두 줄이면 2줄까지
-        for line in wrap_items(d, songs[:8], f_song, W - 2 * P, 3 if len(tl) == 1 else 2):
-            d.text((P, y), line, font=f_song, fill=SOFT); y += 64
+    if songs:   # 곡은 한 줄에 하나씩. 남은 높이에 맞춰 글자 크기를 정함 (최대 46px)
+        if len(songs) > 6: songs = songs[:5] + [f"외 {len(songs) - 5}곡"]
+        step = min(62, (H - 92 - y) / len(songs))
+        fs = ImageFont.truetype(KO, max(28, int(step * 0.74)))
+        for t in songs:
+            line = t if d.textlength("·  " + t, font=fs) <= W - 2 * P - 260 else wrap(d, t, fs, W - 2 * P - 300, 1)[0]
+            d.text((P, y), "·  " + line, font=fs, fill=SOFT); y += step
     # 오른쪽 아래 이름표
     bw = d.textlength("doFlow", font=f_brand)
     d.text((W - P - bw, H - 78), "doFlow", font=f_brand, fill=CREAM)
