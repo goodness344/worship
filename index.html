@@ -965,7 +965,7 @@ function heroHTML(c){
 // 이번 주 카드 밑 '섬김이' 탭: 누르면 카드 아래로 섬김이 표가 열림. 내가 섬기는 주엔 연노랑 탭에 역할까지 (2026-12-08)
 function teamGridHTML(c){
   const me = getMe(), mark = n => n === me ? `<span class="me">${esc(n)}</span>` : esc(n);
-  return `<dl class="teamgrid">${teamOf(c).map(([r, ns]) => `<dt>${esc(r)}</dt><dd>${ns.map(mark).join(", ")}</dd>`).join("")}</dl>`;
+  return `<dl class="teamgrid"><dt>인도</dt><dd>${mark(c.leader)}</dd>${teamOf(c).map(([r, ns]) => `<dt>${esc(r)}</dt><dd>${ns.map(mark).join(", ")}</dd>`).join("")}</dl>`;
 }
 function heroTab(c){
   if(!teamOf(c).length) return "";
