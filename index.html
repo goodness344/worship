@@ -712,6 +712,7 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
 }
 @media (max-width:380px){ .djump .fsz button[aria-pressed="true"]{display:none} .djump .fsz button{color:var(--accent)} }   /* 좁은 화면: 바꿀 쪽 버튼 하나만 */
 .djump + .mebadge{margin:-6px 0 2px}
+.hero-card .mebadge.inhero{display:flex;justify-content:center;margin-top:12px;border-radius:12px;padding:8px 12px}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -925,6 +926,7 @@ function heroHTML(c){
     ${heroBtns(c)}
     <div class="hsub">${Talk.button(c)}<button type="button" class="shr shr-t" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기">${ICON_SHARE}공유</button><a class="hmore" href="#${c.id}">자세히 보기<span aria-hidden="true">›</span></a></div>
     ${Talk.panel(c)}
+    ${meBadge(c).replace('class="mebadge', 'class="mebadge inhero')}
   </div>`;
 }
 // 다가오는 예배 카드: 가장 많이 쓰는 '듣기'·'악보'를 글자 있는 큰 버튼으로 (2026-12-07)
