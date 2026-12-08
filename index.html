@@ -715,6 +715,24 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
 .det-head > .mebadge:first-child{margin:12px 0 2px}
 .hero-card .mebadge.inhero{display:flex;justify-content:center;margin-top:12px;border-radius:12px;padding:8px 12px}
 .mebadge .ri{flex:none;vertical-align:-3px}
+.svlink{all:unset;cursor:pointer;color:var(--accent);font-size:13.5px;margin-left:6px;white-space:nowrap}
+button.mebadge{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:#fff8e1;color:#7d6726;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:12px}
+button.mebadge.off{background:#eceee8;color:var(--muted)}
+.mebadge .ar{opacity:.7}
+.melink{all:unset;cursor:pointer;display:inline-block;margin-top:12px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed #b9c1b5}
+.det-head > .melink:first-child{margin:12px 0 2px}
+.dstick .chiprow{flex-wrap:nowrap}
+.dstick .meta6{flex:1;min-width:0}
+.dstick .meta6 span{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
+.dstick .meta6 .talk-btn{margin-left:6px;padding:3px 8px}
+.dstick .meta6 .shr{margin-left:4px}
+.dstick .svlink{margin-left:5px;font-size:13px}
+.dstick .chiprow{gap:6px}
+.dstick .linkbtns,.dstick .chiprow > :last-child{flex:none}
+@media (max-width:374px){ .dstick .meta6 span{font-size:13px} .dstick .svlink{font-size:12.5px;margin-left:3px} .dstick .meta6 .talk-btn{margin-left:4px;padding:3px 6px;font-size:12.5px} .dstick .meta6 .shr{margin-left:2px} }
+.dbtns{display:flex;align-items:center;gap:8px;flex:none}
+.dbtns .shr{margin:0}
+@media (max-width:374px){ .dstick .meta6 b{font-size:14.5px !important;white-space:nowrap} .dbtns{gap:5px} .dbtns .shr{width:28px;height:28px} }
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -928,7 +946,7 @@ function heroHTML(c){
     ${heroBtns(c)}
     <div class="hsub">${Talk.button(c)}<button type="button" class="shr shr-t" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기">${ICON_SHARE}공유</button><a class="hmore" href="#${c.id}">자세히 보기<span aria-hidden="true">›</span></a></div>
     ${Talk.panel(c)}
-    ${meBadge(c).replace('class="mebadge', 'class="mebadge inhero')}
+    ${meBadge(c, false).replace('class="mebadge', 'class="mebadge inhero')}
   </div>`;
 }
 // 다가오는 예배 카드: 가장 많이 쓰는 '듣기'·'악보'를 글자 있는 큰 버튼으로 (2026-12-07)
@@ -1017,10 +1035,15 @@ const roParticle = w => { const ch = w.charCodeAt(w.length-1) - 0xAC00; const j 
 const ICON_GUITAR = '<svg viewBox="0 0 64 64" class="ri" width="18" height="18" aria-hidden="true"><g transform="rotate(40 32 32)"><rect x="29.2" y="3" width="5.6" height="9" rx="1.6" fill="#5b3a1e"/><rect x="30.3" y="10" width="3.4" height="24" fill="#7a4e26"/><path d="M32 26c-6.2 0-9.6 3.8-9.6 8.2 0 2.4 1 4 2.2 5.2-3.4 1.8-5.2 4.6-5.2 8.4C19.4 54.6 25 59 32 59s12.6-4.4 12.6-11.2c0-3.8-1.8-6.6-5.2-8.4 1.2-1.2 2.2-2.8 2.2-5.2 0-4.4-3.4-8.2-9.6-8.2z" fill="#e0a458" stroke="#8a5a2b" stroke-width="1.6"/><circle cx="32" cy="41" r="3.6" fill="#4a2e16"/><rect x="27.5" y="50" width="9" height="2.4" rx="1" fill="#5b3a1e"/><line x1="31" y1="12" x2="31" y2="51" stroke="#f3e6cf" stroke-width=".5"/><line x1="33" y1="12" x2="33" y2="51" stroke="#f3e6cf" stroke-width=".5"/></g></svg>';   // 통기타 (이모지 🎸는 일렉이라 직접 그림)
 const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":ICON_GUITAR, "보컬":"🎤" };
 const roleIcon = r => ROLE_ICON[r] || ROLE_ICON[String(r).split("·")[0]] || "🙌";
-function meBadge(c){
-  const me = getMe(); if(!me || !teamOf(c).length) return "";
-  const r = myRole(c);
-  return r ? `<div class="mebadge">${roleIcon(r)} 이번 주 ${esc(r)}${roParticle(r)} 섬겨요</div>` : `<div class="mebadge off">이번 주는 쉬어요</div>`;
+// 상세(tap=true): 띠를 누르면 섬김이 표. 이름을 안 골랐으면 회색 글씨 링크. 이번 주 카드(tap=false): 확인용 띠만
+function meBadge(c, tap){
+  if(!teamOf(c).length) return "";
+  const me = getMe(), r = me ? myRole(c) : "";
+  const tag = tap ? `button type="button" data-team="${esc(c.id)}"` : "div";
+  const end = tap ? "button" : "div", ar = tap ? ` <span class="ar" aria-hidden="true">›</span>` : "";
+  if(!me) return tap ? `<button type="button" class="melink" data-team="${esc(c.id)}">섬김이 보기 · 내 이름 고르기 ›</button>` : "";
+  return r ? `<${tag} class="mebadge">${roleIcon(r)} 이번 주 ${esc(r)}${roParticle(r)} 섬겨요${ar}</${end}>`
+           : `<${tag} class="mebadge off">이번 주는 쉬어요${tap ? " · 섬김이 보기" : ""}${ar}</${end}>`;
 }
 function openTeam(c){
   let sh = document.getElementById("teamSheet");
@@ -1048,7 +1071,7 @@ function drawTeamSheet(sh, c){
       <div class="ts-names">${[...names].filter(Boolean).sort((a,b) => a.localeCompare(b,"ko")).map(n => `<button type="button" data-me="${esc(n)}" class="${n===me?"on":""}">${esc(n)}</button>`).join("")}</div></div>
     <button type="button" class="ts-x">닫기</button></div>`;
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".svbtn[data-team]"); if(!b) return; const c = CONTIS.find(x => x.id === b.dataset.team); if(c) openTeam(c); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-team]"); if(!b) return; const c = CONTIS.find(x => x.id === b.dataset.team); if(c) openTeam(c); });
 // 수정하기: 이 기기에서 그 콘티를 '카톡 보내기'로 보낸 사람(인도자)과 관리자만. 옵시디언으로 옮기기: 관리자만 (2026-12-07)
 const SENT_KEY = "doflow-sent";
 const contiKey = (date, service, leader) => `${date}|${service}|${leader}`;
@@ -1073,16 +1096,16 @@ function renderDetail(id){
   let secNo=0; const sec = (t, extra="") => `<h2 class="sec"${SEC_ID[t] ? ` id="${SEC_ID[t]}"` : ""}><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}${extra}</h2>`;
   // 섹션 바로가기 + 글자 크기 (2026-12-07)
   const jumps = [["흐름","s-flow",1],["말씀","s-word",!!(c.verse||c.mainText)],["묵상","s-medi",!!c.meditation],["기도","s-pray",!!(c.prayer||"").trim()]].filter(x=>x[2]);
-  const jumpBar = `<div class="djump">${teamOf(c).length ? `<button type="button" class="svbtn${myRole(c) ? " mine" : ""}" data-team="${esc(c.id)}">${myRole(c) ? "섬김이 ✓" : "섬김이"}</button>` : ""}${jumps.length > 1 ? jumps.map(([t,id]) => `<a href="#${c.id}" data-to="${id}">${t}</a>`).join("") : ""}<span class="fsz" role="group" aria-label="글자 크기"><button type="button" data-fz="0" aria-pressed="${!bigFont()}">가</button><button type="button" data-fz="1" aria-pressed="${bigFont()}">가+</button></span></div>`;
+  const jumpBar = `<div class="djump">${jumps.length > 1 ? jumps.map(([t,id]) => `<a href="#${c.id}" data-to="${id}">${t}</a>`).join("") : ""}<span class="fsz" role="group" aria-label="글자 크기"><button type="button" data-fz="0" aria-pressed="${!bigFont()}">가</button><button type="button" data-fz="1" aria-pressed="${bigFont()}">가+</button></span></div>`;
   // 말씀 본문: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
         ${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}${c.verse ? `<p class="gl-verse" id="verseTxt">${esc(c.verse)}</p><button type="button" class="ghost more-btn" id="verseMore" hidden>본문 펼치기</button>` : ""}
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}<i class="metarule" aria-hidden="true"></i>${jumpBar}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${teamOf(c).length ? `<button type="button" class="svlink" data-team="${esc(c.id)}">· 섬김이 ${teamOf(c).reduce((a,[r,ns]) => a + ns.length, 0)} ›</button>` : ""}${Talk.button(c)}</span></div><div class="dbtns"><button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>${linkBtns(c)}</div></div>${Talk.panel(c)}<i class="metarule" aria-hidden="true"></i>${jumpBar}</div>
     <div class="det-head">
-      ${meBadge(c)}
+      ${meBadge(c, true)}
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
     </div>
