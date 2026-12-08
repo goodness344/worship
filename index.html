@@ -1803,7 +1803,11 @@ function bigFont(){ try{ return localStorage.getItem(FONT_KEY)==="1"; }catch(e){
 document.documentElement.classList.toggle("bigfont", bigFont());
 document.addEventListener("click", e => {
   const j = e.target.closest && e.target.closest(".djump a[data-to]");
-  if(j){ e.preventDefault(); const t = document.getElementById(j.dataset.to); if(t) t.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(j){ e.preventDefault(); const t = document.getElementById(j.dataset.to); if(!t) return;
+    // 위에 붙는 머리(헤더·메뉴·날짜/바로가기 줄) 높이만큼 내려서 섹션 제목이 보이게, 아래로 20px 여백
+    const cs = getComputedStyle(document.documentElement), ds = document.querySelector(".dstick");
+    const off = (parseFloat(cs.getPropertyValue("--hh"))||0) + (parseFloat(cs.getPropertyValue("--nh"))||0) + (ds ? ds.offsetHeight : 0) + 20;
+    scrollTo({ top: t.getBoundingClientRect().top + scrollY - off, behavior: "smooth" }); return; }
   const f = e.target.closest && e.target.closest(".fsz button");
   if(f){ const on = f.dataset.fz==="1"; try{ localStorage.setItem(FONT_KEY, on?"1":"0"); }catch(err){}
     document.documentElement.classList.toggle("bigfont", on);
