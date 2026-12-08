@@ -233,19 +233,19 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 /* 섬김이 */
 /* 섬김이 버튼·내 이름 띠·아래 표 (2026-12-08) */
 .djump .svbtn{all:unset;cursor:pointer;flex:none;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px;line-height:1.2;white-space:nowrap}
-.djump .svbtn.mine{background:#fff3c9;border-color:#e5c25a;color:#6b5414;font-weight:700}
-.mebadge{display:inline-flex;align-items:center;gap:5px;background:#fff3c9;color:#6b5414;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:12px}
+.djump .svbtn.mine{background:#fff8e1;border-color:#f0dc9c;color:#7d6726;font-weight:700}
+.mebadge{display:inline-flex;align-items:center;gap:5px;background:#fff8e1;color:#7d6726;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:12px}
 .mebadge.off{background:#eceee8;color:var(--muted)}
 .tsheet{position:fixed;inset:0;z-index:70;background:rgba(20,30,24,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .tsheet.on{opacity:1;pointer-events:auto}
 .ts-in{background:var(--paper);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(24px);transition:transform .22s;max-height:85vh;overflow:auto}
 .tsheet.on .ts-in{transform:none}
 .ts-in h3{margin:0 0 12px;font-size:18px;color:var(--accent)}
-.ts-in .teamgrid .me{background:#fff3c9;border-radius:4px;padding:0 3px}
+.ts-in .teamgrid .me{background:#fff8e1;border-radius:4px;padding:0 3px}
 .ts-who{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
 .ts-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ts-names button{all:unset;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;color:var(--ink)}
-.ts-names button.on{background:#fff3c9;border-color:#e5c25a}
+.ts-names button.on{background:#fff8e1;border-color:#f0dc9c}
 .ts-x{all:unset;cursor:pointer;display:block;text-align:center;margin:16px auto 0;color:var(--accent);font-size:15px;padding:6px 20px}
 .teamgrid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin:8px 0 2px;font-size:15.5px;line-height:1.5}
 .teamgrid dt{color:var(--muted);font-size:13.5px;padding-top:1px;white-space:nowrap}
@@ -664,7 +664,7 @@ nav.tabs .nic{display:none}
 .hsub .hmore span{font-size:18px;line-height:1}
 
 /* 상세: 바로가기·글자 크기·말씀 접기 (2026-12-07) */
-.djump{display:flex;align-items:center;gap:6px;margin:18px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.djump{display:flex;align-items:center;gap:6px;margin:14px 0 18px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .djump::-webkit-scrollbar{display:none}
 .djump a{flex:none;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;line-height:1.2}
 .djump a:active{background:var(--accent-soft)}
@@ -1074,11 +1074,11 @@ function renderDetail(id){
     <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
+      ${jumpBar}
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
       ${meBadge(c)}
     </div>
-    ${jumpBar}
 
     ${sec("흐름", hasMemo ? `<button type="button" class="flowtog" id="flowTog" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>메모 접기</span></button>` : "")}
     <div class="card pflow" id="pflow"><ol>${flow}</ol></div>
