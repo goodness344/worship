@@ -711,7 +711,8 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
   .djump .fsz button{padding:6px 8px}
 }
 @media (max-width:380px){ .djump .fsz button[aria-pressed="true"]{display:none} .djump .fsz button{color:var(--accent)} }   /* 좁은 화면: 바꿀 쪽 버튼 하나만 */
-.djump + .mebadge{margin:-6px 0 2px}
+.dstick .djump{margin:12px 0 2px}
+.det-head > .mebadge:first-child{margin:12px 0 2px}
 .hero-card .mebadge.inhero{display:flex;justify-content:center;margin-top:12px;border-radius:12px;padding:8px 12px}
 </style>
 <script>
@@ -1011,10 +1012,13 @@ const getMe = () => { try{ return localStorage.getItem(ME_KEY) || ""; }catch(e){
 function teamOf(c){ const g = new Map(); (c.team || []).filter(x => x[1]).forEach(([r, n]) => { if(!g.has(r)) g.set(r, []); g.get(r).push(n); }); return [...g]; }
 function myRole(c){ const me = getMe(); if(!me) return ""; const roles = teamOf(c).filter(([r, ns]) => ns.includes(me)).map(([r]) => r); if(!roles.length && c.leader === me) return "인도"; return roles.join("·"); }
 const roParticle = w => { const ch = w.charCodeAt(w.length-1) - 0xAC00; const j = ch >= 0 && ch < 11172 ? ch % 28 : 0; return (j === 0 || j === 8) ? "로" : "으로"; };
+// 역할 아이콘 (2026-12-08)
+const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":"🎸", "보컬":"🎤" };
+const roleIcon = r => ROLE_ICON[r] || ROLE_ICON[String(r).split("·")[0]] || "🙌";
 function meBadge(c){
   const me = getMe(); if(!me || !teamOf(c).length) return "";
   const r = myRole(c);
-  return r ? `<div class="mebadge">🙌 이번 주 ${esc(r)}${roParticle(r)} 섬겨요</div>` : `<div class="mebadge off">이번 주는 쉬어요</div>`;
+  return r ? `<div class="mebadge">${roleIcon(r)} 이번 주 ${esc(r)}${roParticle(r)} 섬겨요</div>` : `<div class="mebadge off">이번 주는 쉬어요</div>`;
 }
 function openTeam(c){
   let sh = document.getElementById("teamSheet");
@@ -1074,10 +1078,8 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}<i class="metarule" aria-hidden="true"></i>${jumpBar}</div>
     <div class="det-head">
-      <i class="metarule" aria-hidden="true"></i>
-      ${jumpBar}
       ${meBadge(c)}
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
