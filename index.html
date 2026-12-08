@@ -231,6 +231,22 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .meta6 span{font-size:14.5px;color:#4d5a52}
 .chiprow:has(.meta6){align-items:center}
 /* 섬김이 */
+/* 섬김이 버튼·내 이름 띠·아래 표 (2026-12-08) */
+.djump .svbtn{all:unset;cursor:pointer;flex:none;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px;line-height:1.2;white-space:nowrap}
+.djump .svbtn.mine{background:#fff3c9;border-color:#e5c25a;color:#6b5414;font-weight:700}
+.mebadge{display:inline-flex;align-items:center;gap:5px;background:#fff3c9;color:#6b5414;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:12px}
+.mebadge.off{background:#eceee8;color:var(--muted)}
+.tsheet{position:fixed;inset:0;z-index:70;background:rgba(20,30,24,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.tsheet.on{opacity:1;pointer-events:auto}
+.ts-in{background:var(--paper);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(24px);transition:transform .22s;max-height:85vh;overflow:auto}
+.tsheet.on .ts-in{transform:none}
+.ts-in h3{margin:0 0 12px;font-size:18px;color:var(--accent)}
+.ts-in .teamgrid .me{background:#fff3c9;border-radius:4px;padding:0 3px}
+.ts-who{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.ts-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ts-names button{all:unset;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;color:var(--ink)}
+.ts-names button.on{background:#fff3c9;border-color:#e5c25a}
+.ts-x{all:unset;cursor:pointer;display:block;text-align:center;margin:16px auto 0;color:var(--accent);font-size:15px;padding:6px 20px}
 .teamgrid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;margin:8px 0 2px;font-size:15.5px;line-height:1.5}
 .teamgrid dt{color:var(--muted);font-size:13.5px;padding-top:1px;white-space:nowrap}
 .teamgrid dd{margin:0;min-width:0;word-break:keep-all}
@@ -688,6 +704,13 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
 .intro-act{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
 .intro-skip{all:unset;cursor:pointer;color:var(--muted);font-size:14.5px;padding:8px 4px}
 .intro-next{all:unset;cursor:pointer;background:var(--accent);color:#fff;border-radius:12px;padding:12px 30px;font-size:16px;font-weight:700}
+
+@media (max-width:420px){
+  .djump{gap:5px}
+  .djump a,.djump .svbtn{padding:6px 10px;font-size:13.5px}
+  .djump .fsz button{padding:6px 8px}
+}
+@media (max-width:380px){ .djump .fsz button[aria-pressed="true"]{display:none} .djump .fsz button{color:var(--accent)} }   /* 좁은 화면: 바꿀 쪽 버튼 하나만 */
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -979,13 +1002,44 @@ function mergedNote(c){
   if(!lines.length) return "";
   return `<p class="mnote">${lines.join("<br>")}</p>`;
 }
-// 섬김이 칩 (콘티에 섬김이가 적혀 있을 때만)
-function teamChips(c){
-  const g = new Map();
-  (c.team || []).filter(x => x[1]).forEach(([r, n]) => { if(!g.has(r)) g.set(r, []); g.get(r).push(n); });
-  if(!g.size) return "";
-  return `<div class="teamlab">섬김이</div><dl class="teamgrid">${[...g].map(([r, ns]) => `<dt>${esc(r)}</dt><dd>${esc(ns.join(", "))}</dd>`).join("")}</dl>`;
+// 섬김이: 바로가기 줄의 '섬김이' 버튼 → 아래에서 표가 올라옴. 이 휴대폰에 '내 이름'을 골라 두면 노랗게 표시 (2026-12-08)
+const ME_KEY = "doflow-me";
+const getMe = () => { try{ return localStorage.getItem(ME_KEY) || ""; }catch(e){ return ""; } };
+function teamOf(c){ const g = new Map(); (c.team || []).filter(x => x[1]).forEach(([r, n]) => { if(!g.has(r)) g.set(r, []); g.get(r).push(n); }); return [...g]; }
+function myRole(c){ const me = getMe(); if(!me) return ""; const roles = teamOf(c).filter(([r, ns]) => ns.includes(me)).map(([r]) => r); if(!roles.length && c.leader === me) return "인도"; return roles.join("·"); }
+const roParticle = w => { const ch = w.charCodeAt(w.length-1) - 0xAC00; const j = ch >= 0 && ch < 11172 ? ch % 28 : 0; return (j === 0 || j === 8) ? "로" : "으로"; };
+function meBadge(c){
+  const me = getMe(); if(!me || !teamOf(c).length) return "";
+  const r = myRole(c);
+  return r ? `<div class="mebadge">🙌 이번 주 ${esc(r)}${roParticle(r)} 섬겨요</div>` : `<div class="mebadge off">이번 주는 쉬어요</div>`;
 }
+function openTeam(c){
+  let sh = document.getElementById("teamSheet");
+  if(!sh){ sh = document.createElement("div"); sh.id = "teamSheet"; sh.className = "tsheet"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true"); document.body.appendChild(sh);
+    sh.addEventListener("click", e => {
+      if(e.target === sh || e.target.closest(".ts-x")){ sh.classList.remove("on"); return; }
+      const b = e.target.closest("[data-me]"); if(!b) return;
+      const cur = getMe(), v = cur === b.dataset.me ? "" : b.dataset.me;
+      try{ v ? localStorage.setItem(ME_KEY, v) : localStorage.removeItem(ME_KEY); }catch(err){}
+      drawTeamSheet(sh, sh._c); route();
+    }); }
+  sh._c = c; drawTeamSheet(sh, c);
+  requestAnimationFrame(() => sh.classList.add("on"));
+}
+function drawTeamSheet(sh, c){
+  const me = getMe();
+  const names = new Set([c.leader]);
+  CONTIS.forEach(x => { (x.team || []).forEach(([r, n]) => names.add(n)); names.add(x.leader); });
+  Object.values(TEAM_ALWAYS).flat().forEach(n => names.add(n));
+  TEAM_FIXED.forEach(([r, n]) => names.add(n));
+  const mark = n => n === me ? `<span class="me">${esc(n)}</span>` : esc(n);
+  sh.innerHTML = `<div class="ts-in"><h3>섬김이</h3>
+    <dl class="teamgrid"><dt>인도</dt><dd>${mark(c.leader)}</dd>${teamOf(c).map(([r, ns]) => `<dt>${esc(r)}</dt><dd>${ns.map(mark).join(", ")}</dd>`).join("")}</dl>
+    <div class="ts-who"><div>${me ? "내 이름이 노랗게 표시돼요. 다시 누르면 지워져요." : "내 이름을 골라 두면 이번 주에 섬기는지 바로 보여요."}</div>
+      <div class="ts-names">${[...names].filter(Boolean).sort((a,b) => a.localeCompare(b,"ko")).map(n => `<button type="button" data-me="${esc(n)}" class="${n===me?"on":""}">${esc(n)}</button>`).join("")}</div></div>
+    <button type="button" class="ts-x">닫기</button></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".svbtn[data-team]"); if(!b) return; const c = CONTIS.find(x => x.id === b.dataset.team); if(c) openTeam(c); });
 // 수정하기: 이 기기에서 그 콘티를 '카톡 보내기'로 보낸 사람(인도자)과 관리자만. 옵시디언으로 옮기기: 관리자만 (2026-12-07)
 const SENT_KEY = "doflow-sent";
 const contiKey = (date, service, leader) => `${date}|${service}|${leader}`;
@@ -1010,7 +1064,7 @@ function renderDetail(id){
   let secNo=0; const sec = (t, extra="") => `<h2 class="sec"${SEC_ID[t] ? ` id="${SEC_ID[t]}"` : ""}><span class="n">${String(++secNo).padStart(2,"0")}</span>${t}${extra}</h2>`;
   // 섹션 바로가기 + 글자 크기 (2026-12-07)
   const jumps = [["흐름","s-flow",1],["말씀","s-word",!!(c.verse||c.mainText)],["묵상","s-medi",!!c.meditation],["기도","s-pray",!!(c.prayer||"").trim()]].filter(x=>x[2]);
-  const jumpBar = `<div class="djump">${jumps.length > 1 ? jumps.map(([t,id]) => `<a href="#${c.id}" data-to="${id}">${t}</a>`).join("") : ""}<span class="fsz" role="group" aria-label="글자 크기"><button type="button" data-fz="0" aria-pressed="${!bigFont()}">가</button><button type="button" data-fz="1" aria-pressed="${bigFont()}">가+</button></span></div>`;
+  const jumpBar = `<div class="djump">${teamOf(c).length ? `<button type="button" class="svbtn${myRole(c) ? " mine" : ""}" data-team="${esc(c.id)}">${myRole(c) ? "섬김이 ✓" : "섬김이"}</button>` : ""}${jumps.length > 1 ? jumps.map(([t,id]) => `<a href="#${c.id}" data-to="${id}">${t}</a>`).join("") : ""}<span class="fsz" role="group" aria-label="글자 크기"><button type="button" data-fz="0" aria-pressed="${!bigFont()}">가</button><button type="button" data-fz="1" aria-pressed="${bigFont()}">가+</button></span></div>`;
   // 말씀 본문: 구절도 본문도 없으면 칸을 숨김
   const verseBlock = (c.verse || c.mainText) ? `<div class="gl">
         ${c.mainText?`<div class="gl-src">${esc(c.mainText)}</div>`:""}${c.verse ? `<p class="gl-verse" id="verseTxt">${esc(c.verse)}</p><button type="button" class="ghost more-btn" id="verseMore" hidden>본문 펼치기</button>` : ""}
@@ -1022,7 +1076,7 @@ function renderDetail(id){
       <i class="metarule" aria-hidden="true"></i>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
-      ${teamChips(c)}
+      ${meBadge(c)}
     </div>
     ${jumpBar}
 
