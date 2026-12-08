@@ -1073,7 +1073,7 @@ function myRole(c){ const me = getMe(); if(!me) return ""; const roles = teamOf(
 const roParticle = w => { const ch = w.charCodeAt(w.length-1) - 0xAC00; const j = ch >= 0 && ch < 11172 ? ch % 28 : 0; return (j === 0 || j === 8) ? "로" : "으로"; };
 // 역할 아이콘 (2026-12-08)
 const ICON_GUITAR = '<svg viewBox="0 0 64 64" class="ri" width="18" height="18" aria-hidden="true"><g transform="rotate(40 32 32)"><rect x="29.2" y="3" width="5.6" height="9" rx="1.6" fill="#5b3a1e"/><rect x="30.3" y="10" width="3.4" height="24" fill="#7a4e26"/><path d="M32 26c-6.2 0-9.6 3.8-9.6 8.2 0 2.4 1 4 2.2 5.2-3.4 1.8-5.2 4.6-5.2 8.4C19.4 54.6 25 59 32 59s12.6-4.4 12.6-11.2c0-3.8-1.8-6.6-5.2-8.4 1.2-1.2 2.2-2.8 2.2-5.2 0-4.4-3.4-8.2-9.6-8.2z" fill="#e0a458" stroke="#8a5a2b" stroke-width="1.6"/><circle cx="32" cy="41" r="3.6" fill="#4a2e16"/><rect x="27.5" y="50" width="9" height="2.4" rx="1" fill="#5b3a1e"/><line x1="31" y1="12" x2="31" y2="51" stroke="#f3e6cf" stroke-width=".5"/><line x1="33" y1="12" x2="33" y2="51" stroke="#f3e6cf" stroke-width=".5"/></g></svg>';   // 통기타 (이모지 🎸는 일렉이라 직접 그림)
-const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":ICON_GUITAR, "보컬":"🎤" };
+const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":ICON_GUITAR, "싱어":"🎤" };
 const roleIcon = r => ROLE_ICON[r] || ROLE_ICON[String(r).split("·")[0]] || "🙌";
 // 상세(tap=true): 띠를 누르면 섬김이 표. 이름을 안 골랐으면 회색 글씨 링크. 이번 주 카드(tap=false): 확인용 띠만
 function meBadge(c, tap){
@@ -1467,10 +1467,10 @@ $("#addSong").onclick = () => { fflow.push(blankSong()); drawFlow(); saveDraft()
 $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDraft(); };
 
 // ───────── 섬김이 (1단계) ─────────
-// 고정 멤버는 미리 채움(바꾸기로 고침), 기타·보컬은 최근 이름 칩에서 고르기
+// 고정 멤버는 미리 채움(바꾸기로 고침), 기타·싱어는 최근 이름 칩에서 고르기
 const TEAM_FIXED = [["건반","나의영"],["신디","김지수"],["드럼·음향","윤지훈"],["영상·자막","최미옥"]];
-const TEAM_PICK = ["기타","보컬"];
-const teamDefault = () => ({ fixed: Object.fromEntries(TEAM_FIXED), pick: {기타:[], 보컬:[]}, extra: {기타:[], 보컬:[]} });
+const TEAM_PICK = ["기타","싱어"];
+const teamDefault = () => ({ fixed: Object.fromEntries(TEAM_FIXED), pick: {기타:[], 싱어:[]}, extra: {기타:[], 싱어:[]} });
 let fteam = teamDefault();
 function teamFromList(list){
   const t = teamDefault(); TEAM_FIXED.forEach(([r]) => t.fixed[r] = "");
@@ -1487,7 +1487,8 @@ function fixTeam(old){
   const t = teamDefault(), f = Object.assign({}, old.fixed || {});
   if("드럼" in f && !("드럼·음향" in f)){ f["드럼·음향"] = f["드럼"]; }
   TEAM_FIXED.forEach(([r]) => { if(r in f) t.fixed[r] = f[r]; });
-  TEAM_PICK.forEach(r => { t.pick[r] = (old.pick && old.pick[r]) || []; t.extra[r] = (old.extra && old.extra[r]) || []; });
+  const alias = r => r === "싱어" ? ["싱어","보컬"] : [r];   // 예전 임시 글의 '보컬' → '싱어'
+  TEAM_PICK.forEach(r => { t.pick[r] = [...new Set(alias(r).flatMap(a => (old.pick && old.pick[a]) || []))]; t.extra[r] = [...new Set(alias(r).flatMap(a => (old.extra && old.extra[a]) || []))]; });
   return t;
 }
 function teamToList(t){
@@ -1500,7 +1501,7 @@ function teamToList(t){
 }
 // 최근 이름: 지난 콘티들(최근 것부터) + 이 기기에서 직접 넣은 이름
 // 늘 보이는 이름 (앞에 고정), 그 뒤로 지난 콘티에 나온 이름 (2026-12-08)
-const TEAM_ALWAYS = { 기타: ["김진승","박효국"], 보컬: ["강서린","권효진","장은아","허철","문지선","김진승","박효국"] };
+const TEAM_ALWAYS = { 기타: ["김진승","박효국"], 싱어: ["강서린","권효진","장은아","허철","문지선","김진승","박효국"] };
 function recentNames(role){
   const seen = new Set(TEAM_ALWAYS[role] || []);
   [...CONTIS].sort((a,b) => b.date.localeCompare(a.date)).forEach(c => (c.team||[]).forEach(([r,n]) => { if(r===role) seen.add(n); }));
