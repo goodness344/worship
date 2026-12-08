@@ -714,6 +714,7 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
 .dstick .djump{margin:12px 0 2px}
 .det-head > .mebadge:first-child{margin:12px 0 2px}
 .hero-card .mebadge.inhero{display:flex;justify-content:center;margin-top:12px;border-radius:12px;padding:8px 12px}
+.mebadge .ri{flex:none;vertical-align:-3px}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -1013,7 +1014,8 @@ function teamOf(c){ const g = new Map(); (c.team || []).filter(x => x[1]).forEac
 function myRole(c){ const me = getMe(); if(!me) return ""; const roles = teamOf(c).filter(([r, ns]) => ns.includes(me)).map(([r]) => r); if(!roles.length && c.leader === me) return "인도"; return roles.join("·"); }
 const roParticle = w => { const ch = w.charCodeAt(w.length-1) - 0xAC00; const j = ch >= 0 && ch < 11172 ? ch % 28 : 0; return (j === 0 || j === 8) ? "로" : "으로"; };
 // 역할 아이콘 (2026-12-08)
-const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":"🎸", "보컬":"🎤" };
+const ICON_GUITAR = '<svg viewBox="0 0 64 64" class="ri" width="18" height="18" aria-hidden="true"><g transform="rotate(40 32 32)"><rect x="29.2" y="3" width="5.6" height="9" rx="1.6" fill="#5b3a1e"/><rect x="30.3" y="10" width="3.4" height="24" fill="#7a4e26"/><path d="M32 26c-6.2 0-9.6 3.8-9.6 8.2 0 2.4 1 4 2.2 5.2-3.4 1.8-5.2 4.6-5.2 8.4C19.4 54.6 25 59 32 59s12.6-4.4 12.6-11.2c0-3.8-1.8-6.6-5.2-8.4 1.2-1.2 2.2-2.8 2.2-5.2 0-4.4-3.4-8.2-9.6-8.2z" fill="#e0a458" stroke="#8a5a2b" stroke-width="1.6"/><circle cx="32" cy="41" r="3.6" fill="#4a2e16"/><rect x="27.5" y="50" width="9" height="2.4" rx="1" fill="#5b3a1e"/><line x1="31" y1="12" x2="31" y2="51" stroke="#f3e6cf" stroke-width=".5"/><line x1="33" y1="12" x2="33" y2="51" stroke="#f3e6cf" stroke-width=".5"/></g></svg>';   // 통기타 (이모지 🎸는 일렉이라 직접 그림)
+const ROLE_ICON = { "인도":"🙌", "건반":"🎹", "신디":"🎹", "드럼·음향":"🥁", "영상·자막":"🎬", "기타":ICON_GUITAR, "보컬":"🎤" };
 const roleIcon = r => ROLE_ICON[r] || ROLE_ICON[String(r).split("·")[0]] || "🙌";
 function meBadge(c){
   const me = getMe(); if(!me || !teamOf(c).length) return "";
