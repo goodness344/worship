@@ -757,6 +757,13 @@ nav.tabs .nic-f{display:none !important}
 .hsv{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--accent);padding:2px 0}
 .hsv svg{transition:transform .25s}
 .hsv.open svg{transform:rotate(180deg)}
+/* 상세 '이번 주 ○○로 섬겨요': 배경 없이 삐뚤한 옅은 형광펜 (이번 주 카드와 같게) (2026-12-08) */
+.mebadge,button.mebadge{background:none !important;padding:2px 0;color:var(--ink);gap:6px;isolation:isolate}
+.mebadge.off,button.mebadge.off{color:var(--muted)}
+.mebadge .ri{width:16px;height:16px}
+.mebadge .hl{position:relative;padding:0 3px}
+.mebadge .hl:before{content:"";position:absolute;left:-2px;right:-3px;top:45%;bottom:4%;background:#ffe58a;opacity:.32;border-radius:40% 60% 45% 55% / 60% 40% 60% 40%;transform:rotate(-1.2deg);z-index:-1}
+.mebadge .ar{color:var(--accent);opacity:1;margin-left:2px}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -1082,7 +1089,7 @@ function meBadge(c, tap){
   const tag = tap ? `button type="button" data-team="${esc(c.id)}"` : "div";
   const end = tap ? "button" : "div", ar = tap ? ` <span class="ar" aria-hidden="true">›</span>` : "";
   if(!me) return tap ? `<button type="button" class="melink" data-team="${esc(c.id)}">섬김이 보기 · 내 이름 고르기 ›</button>` : "";
-  return r ? `<${tag} class="mebadge">${roleIcon(r)} 이번 주 ${esc(r)}${roParticle(r)} 섬겨요${ar}</${end}>`
+  return r ? `<${tag} class="mebadge">${roleIcon(r)}<span class="hl">이번 주 ${esc(r)}${roParticle(r)} 섬겨요</span>${ar}</${end}>`
            : `<${tag} class="mebadge off">이번 주는 쉬어요${tap ? " · 섬김이 보기" : ""}${ar}</${end}>`;
 }
 function openTeam(c){
