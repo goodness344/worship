@@ -1103,7 +1103,7 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${teamOf(c).length ? `<button type="button" class="svlink" data-team="${esc(c.id)}">· 섬김이 ${teamOf(c).reduce((a,[r,ns]) => a + ns.length, 0)} ›</button>` : ""}${Talk.button(c)}</span></div><div class="dbtns"><button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>${linkBtns(c)}</div></div>${Talk.panel(c)}<i class="metarule" aria-hidden="true"></i>${jumpBar}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}<i class="metarule" aria-hidden="true"></i>${jumpBar}</div>
     <div class="det-head">
       ${meBadge(c, true)}
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
