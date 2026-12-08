@@ -711,6 +711,7 @@ html.bigfont #detail > :not(.dstick):not(.dstick-mark):not(.djump){zoom:1.15}
   .djump .fsz button{padding:6px 8px}
 }
 @media (max-width:380px){ .djump .fsz button[aria-pressed="true"]{display:none} .djump .fsz button{color:var(--accent)} }   /* 좁은 화면: 바꿀 쪽 버튼 하나만 */
+.djump + .mebadge{margin:-6px 0 2px}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -1075,9 +1076,9 @@ function renderDetail(id){
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
       ${jumpBar}
+      ${meBadge(c)}
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
-      ${meBadge(c)}
     </div>
 
     ${sec("흐름", hasMemo ? `<button type="button" class="flowtog" id="flowTog" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>메모 접기</span></button>` : "")}
