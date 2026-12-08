@@ -1500,7 +1500,7 @@ function teamToList(t){
 }
 // 최근 이름: 지난 콘티들(최근 것부터) + 이 기기에서 직접 넣은 이름
 // 늘 보이는 이름 (앞에 고정), 그 뒤로 지난 콘티에 나온 이름 (2026-12-08)
-const TEAM_ALWAYS = { 기타: ["김진승","박효국"], 보컬: ["강서린","권효진","장은아","허철","문지선"] };
+const TEAM_ALWAYS = { 기타: ["김진승","박효국"], 보컬: ["강서린","권효진","장은아","허철","문지선","김진승","박효국"] };
 function recentNames(role){
   const seen = new Set(TEAM_ALWAYS[role] || []);
   [...CONTIS].sort((a,b) => b.date.localeCompare(a.date)).forEach(c => (c.team||[]).forEach(([r,n]) => { if(r===role) seen.add(n); }));
