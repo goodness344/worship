@@ -39,7 +39,7 @@
   },
   "2026-12-13 주일예배 김진승": {
     "pdf": "2026-12-13 주일예배 김진승.pdf",
-    "sig": "v4:19btWwPB5G3qkes-S2DmGBpH1Jf_JFytk,1A7YL_a9c6rSevhI_dL3wrR6EpMdUNMsx,10FcVt1W1Rsa4EOcIT6BTHSHeakYpVImF,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
+    "sig": "v4:19btWwPB5G3qkes-S2DmGBpH1Jf_JFytk,1A7YL_a9c6rSevhI_dL3wrR6EpMdUNMsx,1THhQffcwkAzh8gzMlAKX4S99ojoNimVn,1sQ-pJUTrWNc8lVv8UH5qZA8ysB2FZE_G",
     "songs": [
       {
         "t": "주의 음성을 내가 들으니",
@@ -62,9 +62,9 @@
       {
         "t": "시선",
         "key": "E",
-        "ver": "",
+        "ver": "예수전도단",
         "used": "E",
-        "note": "",
+        "note": "예수전도단",
         "keyOk": true,
         "verOk": true
       },
