@@ -1,4 +1,4 @@
-name: 악보 자동 수집
+name: 악보 자동 수집 (+ 올린 이미지 PDF 변환)
 
 on:
   schedule:
@@ -12,6 +12,10 @@ on:
         description: "한 번에 올릴 최대 곡 수"
         required: false
         default: "40"
+      convert_only:
+        description: "직접 올린 이미지 → PDF 변환만 (1이면)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -37,6 +41,7 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           ONLY: ${{ inputs.only }}
           LIMIT: ${{ inputs.limit || '40' }}
+          CONVERT_ONLY: ${{ inputs.convert_only || '0' }}
         run: python3 scripts/collect-sheets.py
       - name: 처리한 목록 저장
         run: |

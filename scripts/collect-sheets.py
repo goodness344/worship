@@ -212,11 +212,57 @@ class Dropbox:
             if not j.get("has_more"): break
             j = self.api("files/list_folder/continue", {"cursor": j["cursor"]})
         return out
+    def entries(self):
+        out, j = [], self.api("files/list_folder", {"path": DBX_PATH, "limit": 2000})
+        while True:
+            out += [e for e in j.get("entries", []) if e.get(".tag") == "file"]
+            if not j.get("has_more"): break
+            j = self.api("files/list_folder/continue", {"cursor": j["cursor"]})
+        return out
+    def download(self, path):
+        req = urllib.request.Request("https://content.dropboxapi.com/2/files/download", data=b"",
+                                     headers={**self.h, "Dropbox-API-Arg": json.dumps({"path": path}, ensure_ascii=True), "Content-Type": "text/plain"})
+        return urllib.request.urlopen(req, timeout=120).read()
+    def move(self, src, dst):
+        self.api("files/move_v2", {"from_path": src, "to_path": dst, "autorename": True})
     def upload(self, name, data):
         arg = json.dumps({"path": f"{DBX_PATH}/{name}", "mode": "add", "autorename": False}, ensure_ascii=True)
         req = urllib.request.Request("https://content.dropboxapi.com/2/files/upload", data=data,
                                      headers={**self.h, "Dropbox-API-Arg": arg, "Content-Type": "application/octet-stream"})
         urllib.request.urlopen(req, timeout=120).read()
+
+# ───────── 직접 올린 악보 이미지 → PDF ─────────
+# 나스(→드롭박스) 악보 폴더에 '(D)곡제목_팀.jpg' 또는 '(D)곡제목_팀-1.jpg, -2.jpg'로 올린 이미지를
+# 같은 이름끼리 한 PDF로 묶어 '(D)곡제목_팀.pdf'로 만들고, 원본 이미지는 '악보/원본 이미지' 폴더로 옮긴다.
+# 예전부터 있던 이미지는 건드리지 않도록 CONVERT_SINCE(기본 2026-12-09 23:00 KST) 뒤에 올라온 것만.
+CONVERT_SINCE = os.environ.get("CONVERT_SINCE", "2026-12-09T14:00:00Z")
+def convert_images(dbx):
+    imgs = [e for e in dbx.entries() if re.search(r"\.(jpe?g|png)$", e["name"], re.I) and e.get("server_modified", "") >= CONVERT_SINCE]
+    if not imgs:
+        print("변환할 새 이미지 없음"); return 0
+    groups = {}
+    for e in imgs:
+        base = re.sub(r"\.(jpe?g|png)$", "", e["name"], flags=re.I).strip()
+        m = re.match(r"^(.*?)\s*-\s*(\d{1,2})$", base)
+        key, page = (m.group(1).strip(), int(m.group(2))) if m else (base, 0)
+        groups.setdefault(key, []).append((page, e))
+    names = {e["name"].lower() for e in dbx.entries()}
+    n = 0
+    for base, pages in groups.items():
+        pages.sort(key=lambda x: x[0])
+        pdf = base + ".pdf"
+        if pdf.lower() in names:
+            pdf = base + " (이미지 변환).pdf"
+        try:
+            data = images_to_pdf([dbx.download(e["path_lower"]) for _, e in pages])
+            dbx.upload(pdf, data)
+            for _, e in pages:
+                dbx.move(e["path_display"], f"{DBX_PATH}/원본 이미지/{e['name']}")
+            print(f"변환: {', '.join(e['name'] for _, e in pages)} → {pdf} ({len(data)//1024}KB)")
+            n += 1
+        except Exception as ex:
+            print(f"::warning::{base} 변환 실패: {ex}")
+    return n
 
 def main():
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
@@ -228,6 +274,10 @@ def main():
         print(f"드롭박스 남은 용량: {free/1024/1024:.0f}MB")
         if free < MIN_FREE:
             print("::warning::드롭박스 남은 용량이 500MB보다 적어서 올리지 않아요."); return 0
+        if os.environ.get("CONVERT", "1") == "1":
+            convert_images(dbx)
+        if os.environ.get("CONVERT_ONLY") == "1":
+            return 0
         dbx_names = {n.lower() for n in dbx.names()}
     else:
         miss = [x for x in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN") if not os.environ.get(x)]
