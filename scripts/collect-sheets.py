@@ -213,7 +213,7 @@ class Dropbox:
             j = self.api("files/list_folder/continue", {"cursor": j["cursor"]})
         return out
     def upload(self, name, data):
-        arg = json.dumps({"path": f"{DBX_PATH}/{name}", "mode": "add", "autorename": False, "mute": True}, ensure_ascii=True)
+        arg = json.dumps({"path": f"{DBX_PATH}/{name}", "mode": "add", "autorename": False}, ensure_ascii=True)
         req = urllib.request.Request("https://content.dropboxapi.com/2/files/upload", data=data,
                                      headers={**self.h, "Dropbox-API-Arg": arg, "Content-Type": "application/octet-stream"})
         urllib.request.urlopen(req, timeout=120).read()
