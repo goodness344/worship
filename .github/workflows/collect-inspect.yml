@@ -1,0 +1,8 @@
+name: 임시-악보수집-살펴보기
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/collect-inspect.py
