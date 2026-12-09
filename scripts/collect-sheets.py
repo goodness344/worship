@@ -230,7 +230,8 @@ def main():
             print("::warning::드롭박스 남은 용량이 500MB보다 적어서 올리지 않아요."); return 0
         dbx_names = {n.lower() for n in dbx.names()}
     else:
-        print("드롭박스 설정 없음 — 올리지 않고 무엇을 올릴지만 보여줘요 (미리 보기)")
+        miss = [x for x in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN") if not os.environ.get(x)]
+        print("드롭박스 설정 없음 — 올리지 않고 무엇을 올릴지만 보여줘요 (미리 보기). 비어 있는 비밀값: " + ", ".join(miss))
     done, planned = 0, []
     for name, fn in SOURCES.items():
         if ONLY and name not in ONLY: continue
