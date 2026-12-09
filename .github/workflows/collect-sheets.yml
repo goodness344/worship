@@ -1,0 +1,50 @@
+name: 악보 자동 수집
+
+on:
+  schedule:
+    - cron: "23 21 * * *"   # 매일 아침 6:23 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "특정 팀만 (feast, teamluke, agapao) — 비우면 전부"
+        required: false
+      limit:
+        description: "한 번에 올릴 최대 곡 수"
+        required: false
+        default: "40"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-sheets
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: 새 악보 모아서 드롭박스에 올리기
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit || '40' }}
+        run: python3 scripts/collect-sheets.py
+      - name: 처리한 목록 저장
+        run: |
+          if [ -n "$(git status --porcelain sheets-collected.json)" ]; then
+            git config user.name "doflow-bot"
+            git config user.email "doflow-bot@users.noreply.github.com"
+            git add sheets-collected.json
+            git commit -m "악보 자동 수집 기록"
+            git pull --rebase
+            git push
+          fi
