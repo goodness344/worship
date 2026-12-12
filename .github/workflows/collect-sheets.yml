@@ -45,10 +45,10 @@ jobs:
         run: python3 scripts/collect-sheets.py
       - name: 처리한 목록 저장
         run: |
-          if [ -n "$(git status --porcelain sheets-collected.json)" ]; then
+          if [ -n "$(git status --porcelain sheets-collected.json sheets-status.json)" ]; then
             git config user.name "doflow-bot"
             git config user.email "doflow-bot@users.noreply.github.com"
-            git add sheets-collected.json
+            git add sheets-collected.json sheets-status.json
             git commit -m "악보 자동 수집 기록"
             git pull --rebase
             git push

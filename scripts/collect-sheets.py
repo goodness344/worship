@@ -15,6 +15,8 @@ import io, json, os, re, sys, html, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "sheets-collected.json")
+STATUS = os.path.join(ROOT, "sheets-status.json")     # 대시보드용: 드롭박스 남은 용량, 최근 들어온 악보
+RECENT = []
 UA = {"User-Agent": "Mozilla/5.0 (doflow worship sheets; +https://worship.bisang.co)"}
 DRIVE_KEY = os.environ.get("DRIVE_API_KEY", "")
 SHEETS_FOLDER = os.environ.get("SHEETS_FOLDER", "1SCPxz0E5OevYxKf4kQif1GTuvaVE_3Sc")
@@ -259,6 +261,7 @@ def convert_images(dbx):
             for _, e in pages:
                 dbx.move(e["path_display"], f"{DBX_PATH}/원본 이미지/{e['name']}")
             print(f"변환: {', '.join(e['name'] for _, e in pages)} → {pdf} ({len(data)//1024}KB)")
+            RECENT.append(pdf)
             n += 1
         except Exception as ex:
             print(f"::warning::{base} 변환 실패: {ex}")
@@ -269,6 +272,7 @@ def main():
     have = existing()
     dbx = Dropbox()
     dbx_names = set()
+    free = None
     if dbx.ok:
         free = dbx.free()
         print(f"드롭박스 남은 용량: {free/1024/1024:.0f}MB")
@@ -277,7 +281,7 @@ def main():
         if os.environ.get("CONVERT", "1") == "1":
             convert_images(dbx)
         if os.environ.get("CONVERT_ONLY") == "1":
-            return 0
+            write_status(free); return 0
         dbx_names = {n.lower() for n in dbx.names()}
     else:
         miss = [x for x in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN") if not os.environ.get(x)]
@@ -301,6 +305,7 @@ def main():
                     dbx.upload(fname, data)
                     have.add((norm_title(title), it["key"])); dbx_names.add(fname.lower())
                     print(f"올림: {fname} ({len(data)//1024}KB)")
+                    RECENT.append(fname)
                     done += 1
                     time.sleep(1)
                 except Exception as e:
@@ -313,7 +318,14 @@ def main():
     for f in planned: print("  ·", f)
     if dbx.ok:
         json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        write_status(free)
     return 0
+
+def write_status(free):
+    old = json.load(open(STATUS, encoding="utf-8")) if os.path.exists(STATUS) else {}
+    recent = (list(reversed(RECENT)) + old.get("recent", []))[:30]
+    new = {"checked": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "free_mb": round(free / 1024 / 1024) if free is not None else old.get("free_mb"), "recent": recent}
+    json.dump(new, open(STATUS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
     sys.exit(main())
