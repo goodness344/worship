@@ -78,5 +78,43 @@
         "verOk": true
       }
     ]
+  },
+  "2026-12-20 주일예배 장은아": {
+    "pdf": "2026-12-20 주일예배 장은아.pdf",
+    "sig": "v4:1hzE1mPHmKf8GUIwm0dzF0ePA9fP70I3y,1x26RDRW4tVPvly7998eGOOoXjL_AtS7h,-,16hNLUkgq6vBxOqF03op-cLVTdgQW6VDs",
+    "songs": [
+      {
+        "t": "그 크신 하나님의 사랑",
+        "key": "D",
+        "ver": "TR워십",
+        "used": "D",
+        "note": "",
+        "keyOk": true,
+        "verOk": false
+      },
+      {
+        "t": "사랑이 오셨네",
+        "key": "A",
+        "ver": "스톤게이트",
+        "used": "C",
+        "note": "",
+        "keyOk": false,
+        "verOk": false
+      },
+      {
+        "t": "오 베들레헴 작은골",
+        "key": "G",
+        "missing": true
+      },
+      {
+        "t": "당신은 영광의 왕",
+        "key": "G",
+        "ver": "아이자약 식스티원",
+        "used": "E",
+        "note": "아이자야씩스티원",
+        "keyOk": false,
+        "verOk": false
+      }
+    ]
   }
 }
