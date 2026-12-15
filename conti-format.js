@@ -102,6 +102,7 @@
         const key = f.key && f.key !== "확인 필요" ? ` - ${normKey(f.key)}` : "";
         out.push(`${n}. ${f.title}${isHymn(f) ? " (찬)" : ""}${key}${f.ver ? ` @${f.ver}` : ""}`);
         (f.files || []).forEach(u => out.push(`악보: ${u}`));
+        if (f.sheetKey) out.push(`악보 key: ${normKey(f.sheetKey)}`);   // 맞는 key 악보가 없을 때 인도자가 고른 다른 key 악보
       } else {
         out.push(f.label || "나눔");
         if (f.title) out.push(f.title);
@@ -189,6 +190,8 @@
       if (!last) return;
       const up = line.match(/^\s*악보\s*[:：]\s*(https?:\/\/\S+)\s*$/);
       if (up && last.type === "song") { (last.files = last.files || []).push(up[1]); return; }
+      const sk = line.match(/^\s*악보\s*key\s*[:：]\s*([A-Ga-g][#b♯♭]?m?)\s*$/i);
+      if (sk && last.type === "song") { last.sheetKey = normKey(sk[1]); return; }
       const t = line.trim().replace(/^[-*]\s*/, "");
       if (last.type === "moment" && !last.title) last.title = t; else addNote(last, t);
     });

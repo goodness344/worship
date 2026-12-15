@@ -840,6 +840,14 @@ html.admin .admin-only{display:block !important}
 /* 목록 줄: 넓은 화면도 휴대폰과 같은 모양 (날짜·예배 위 한 줄 → 제목 → 인도자·본문 → 소통, 버튼은 오른쪽) (2026-12-15) */
 .row{grid-template-columns:1fr auto}
 .row .d{grid-column:1/-1}
+/* 원하는 key 악보가 없을 때 (2026-12-15) */
+.srow .kwarn{display:block;margin-top:5px;background:#fbefe2;border-radius:10px;padding:7px 10px;color:#7a4513;line-height:1.55;font-size:13.5px}
+.srow .kwarn b{color:#b5651d}
+.srow .kpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+.srow .kpick small{color:var(--muted);font-size:12.5px}
+.srow .kp{all:unset;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-family:Montserrat,sans-serif}
+.srow .kp.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.kdiff{flex:none;font-size:12px;color:#b5651d;background:#fbefe2;border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
@@ -1164,6 +1172,13 @@ function mergedDL(c){
   const m = !c.sheet && MERGED[c.file]; if(!m) return "";
   return `<a class="pdl share-pdf" href="sheets-conti/${encodeURIComponent(m.pdf)}" download="${esc(pdfName(c))}"><span class="ic"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>악보 PDF 열기·저장</a>`;
 }
+// 합친 악보에 다른 key 악보가 들어간 곡: key 옆에 "악보 D · +2" (2026-12-15)
+function sheetDiffTag(c, i, f){
+  const m = !c.sheet && MERGED[c.file]; const s = m && m.songs && m.songs[i];
+  if(!s || s.missing || s.keyOk !== false || s.own || !s.used) return "";
+  const d = semiDiff(f.key, s.used);
+  return `<span class="kdiff" title="${esc(f.key)}로 연주 · 악보는 ${esc(s.used)}">악보 ${esc(s.used)}${d ? ` · ${dsign(d)}` : ""}</span>`;
+}
 function mergedNote(c){
   const m = !c.sheet && MERGED[c.file]; if(!m) return "";
   const miss = m.songs.filter(x=>x.missing).map(x=>esc(x.t));
@@ -1171,7 +1186,6 @@ function mergedNote(c){
   const nover = m.songs.filter(x=>!x.missing && x.ver && x.verOk===false).map(x=>`${esc(x.t)} @${esc(x.ver)}`);
   const lines = [
     miss.length && `합친 악보에 없는 곡: ${miss.join(", ")}`,
-    diff.length && `key가 다른 악보로 들어간 곡: ${diff.join(", ")}`,
     nover.length && `적은 버전 악보가 없어 기본 악보로 넣은 곡: ${nover.join(", ")}`
   ].filter(Boolean);
   if(!lines.length) return "";
@@ -1238,7 +1252,7 @@ function renderDetail(id){
   const hasMemo = c.flow.some(f=>f.note && f.note.trim());
   const flow = c.flow.map(f=>{
     const memo = f.note && f.note.trim() ? `<span class="memo">${esc(f.note.trim())}</span>` : "";
-    if(f.type==="song"){ n++; return `<li><span class="n">${n}</span><span class="t">${esc(f.title)}${/^찬송가/.test(f.kind||"")?'<span class="hy">(찬)</span>':""}</span>${keyTag(f.key)}${memo}</li>`; }
+    if(f.type==="song"){ n++; return `<li><span class="n">${n}</span><span class="t">${esc(f.title)}${/^찬송가/.test(f.kind||"")?'<span class="hy">(찬)</span>':""}</span>${keyTag(f.key)}${sheetDiffTag(c, n-1, f)}${memo}</li>`; }
     return `<li class="mo"><span class="n">${esc(f.label||"나눔")}</span><span class="t">${esc(f.title)}</span>${memo}</li>`;
   }).join("");
 
@@ -1680,7 +1694,7 @@ function loadIntoForm(c){
   $("#f-prayer").value = c.prayer || "";
   fteam = teamFromList(c.team); drawTeam();
   fflow = c.flow.map(f => f.type==="song"
-    ? {type:"song", title:f.title||"", kind:/^찬송가/.test(f.kind||"")?"찬송가":(f.kind||"워십"), key:(f.key==="확인 필요"?"":(f.key||"")), tempo:f.tempo||"", note:f.note||"", ver:f.ver||"", files:(f.files||[]).slice()}
+    ? {type:"song", title:f.title||"", kind:/^찬송가/.test(f.kind||"")?"찬송가":(f.kind||"워십"), key:(f.key==="확인 필요"?"":(f.key||"")), tempo:f.tempo||"", note:f.note||"", ver:f.ver||"", files:(f.files||[]).slice(), ...(f.sheetKey ? {sheetKey:f.sheetKey} : {})}
     : {type:"moment", label:f.label||"나눔", title:f.title||"", note:f.note||""});
   drawFlow(); saveDraft();
   $("#ftoast").textContent = "";
@@ -1713,7 +1727,8 @@ function buildData(){
   if(!v.date || !leader) return null;
   const flow = v.flow.filter(f=>f.title.trim()).map(f => f.type==="song"
     ? {type:"song", title:f.title.trim(), kind:f.kind, key:f.key.trim()||"확인 필요", note:f.note.trim(),
-       ...((f.ver||"").trim() ? {ver:f.ver.trim()} : {}), ...((f.files||[]).length ? {files:f.files.slice()} : {})}
+       ...((f.ver||"").trim() ? {ver:f.ver.trim()} : {}), ...((f.files||[]).length ? {files:f.files.slice()} : {}),
+       ...(f.sheetKey && !(f.files||[]).length && autoSheet(f).state === "diff" ? {sheetKey:f.sheetKey} : {})}
     : {type:"moment", label:f.label, title:f.title.trim(), note:f.note.trim()});
   return {
     date:v.date, service:(v.service==="__new" ? v["service-new"].trim() : v.service) || "주일예배", leader,
@@ -1877,6 +1892,15 @@ function drawSummary(){
 // ───────── 3단계: 악보 확인 + 내 악보 올리기 (Supabase 저장소 conti-sheets) ─────────
 const KEYS12 = "C Db D Eb E F Gb G Ab A Bb B".split(" "), KALIAS = {"C#":"Db","D#":"Eb","F#":"Gb","G#":"Ab","A#":"Bb"};
 const kIdx = k => { k = String(k||"").trim().replace(/♭/g,"b").replace(/♯/g,"#").split(/\s*(?:->|=>|→|-|~)\s*/)[0]; return KEYS12.indexOf(KALIAS[k] || k); };
+// 연주 key와 악보 key 차이 (반음, -6~+6) + 안내 문구 (2026-12-15)
+function semiDiff(want, have){ const a = kIdx(want), b = kIdx(have); if(a < 0 || b < 0) return null; let d = (a - b + 12) % 12; if(d > 6) d -= 12; return d; }
+const STEP_WORD = ["", "반음", "한 음", "한 음 반", "두 음", "두 음 반", "세 음"];
+function diffHint(d){
+  if(!d) return "";
+  const n = Math.abs(d), up = d > 0;
+  return `연주할 때 ${STEP_WORD[n]}(${n}키) ${up ? "올려" : "내려"} 주세요${up && n <= 7 ? ` · 기타는 카포 ${n}` : ""}`;
+}
+const dsign = d => (d > 0 ? "+" : "") + d;
 function autoSheet(f){
   const g = ALL_BY_N.get(normTitle(f.title)); if(!g || !g.f.length) return {state:"none"};
   const want = kIdx(f.key), ver = (f.ver||"").replace(/\s+/g,"").toLowerCase();
@@ -1884,7 +1908,13 @@ function autoSheet(f){
   const hitVer = x => ver && (x[1]||"").replace(/\s+/g,"").toLowerCase().includes(ver);
   const pick = same.find(hitVer) || same.find(x => !x[1]) || same[0];
   if(pick) return {state:"ok", key:pick[0], note:pick[1]||"", verMiss: !!ver && !hitVer(pick)};
-  return {state:"other", keys:[...new Set(g.f.map(x=>x[0]))].join(", ")};
+  // 원하는 key 악보가 없음: 인도자가 고른 key → 없으면 가장 가까운 key 악보를 넣고 차이를 알려 줌
+  const keys = [...new Set(g.f.map(x=>x[0]).filter(k => kIdx(k) >= 0))];
+  const near = k => { const d = semiDiff(f.key, k); return d == null ? 99 : Math.abs(d); };
+  const chosen = f.sheetKey && keys.find(k => kIdx(k) === kIdx(f.sheetKey));
+  const use = chosen || [...keys].sort((a,b) => near(a) - near(b) || (semiDiff(f.key,b)||0) - (semiDiff(f.key,a)||0))[0];
+  if(!use) return {state:"other", keys:[...new Set(g.f.map(x=>x[0]))].join(", ")};
+  return {state:"diff", key:use, keys, d:semiDiff(f.key, use)};
 }
 let sheetTarget = -1;
 function drawSheetCheck(){
@@ -1899,6 +1929,10 @@ function drawSheetCheck(){
     } else {
       const a = autoSheet(f);
       if(a.state === "ok"){ msg = `✓ 자동으로 찾았어요 (${esc(a.key)}${a.note ? " · " + esc(a.note) : ""})` + (a.verMiss ? ` — '${esc(f.ver)}' 악보는 없어요` : ""); cls = "ok"; btn = "바꾸기"; }
+      else if(a.state === "diff"){
+        msg = `<span class="kwarn"><b>${esc(f.key)} 악보가 없어서 ${esc(a.key)} 악보를 넣었어요.</b>${a.d ? `<br>${diffHint(a.d)}` : ""}</span>`
+            + (a.keys.length > 1 ? `<span class="kpick"><small>다른 key로:</small>${a.keys.map(k => `<button type="button" class="kp${k===a.key ? " on" : ""}" data-i="${i}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</span>` : "");
+        cls = "warn"; btn = `＋ ${esc(f.key)} 악보`; }
       else if(a.state === "other"){ msg = `다른 key 악보만 있어요 (${esc(a.keys)}) — 맞는 악보를 올려 주세요`; cls = "warn"; btn = "올리기"; }
       else { msg = "악보를 못 찾았어요 — 올려 주세요"; cls = "none"; btn = "올리기"; }
     }
@@ -1910,6 +1944,8 @@ $("#sheetCheck").addEventListener("click", e => {
   const up = e.target.closest(".sup"), x = e.target.closest(".sx");
   if(up){ sheetTarget = +up.dataset.i; $("#sheetFile").value = ""; $("#sheetFile").click(); }
   if(x){ const f = fflow[+x.dataset.i]; f.files.splice(+x.dataset.k, 1); saveDraft(); drawSheetCheck(); }
+  const kp = e.target.closest(".kp");
+  if(kp){ fflow[+kp.dataset.i].sheetKey = kp.dataset.k; saveDraft(); drawSheetCheck(); }
 });
 // 사진은 긴 쪽 2000px JPEG로 줄여서 올림 (용량 절약, 아이폰 HEIC도 JPEG로)
 function shrinkImage(file){

@@ -6,11 +6,14 @@
 //  1) 곡 이름(띄어쓰기·기호 무시)으로 sheets-all.json에서 찾는다
 //  2) 콘티에 적힌 key(D-E처럼 올리면 시작 key)와 같은 악보를 고른다
 //  3) 같은 key가 여러 개면: 곡 메모에 들어 있는 말(예: 후렴)과 같은 악보 → 설명 없는 기본 악보 → 첫 번째
-//  4) 그 key 악보가 없으면 가장 가까운 악보를 넣고 'key 다름'으로 표시
+//  4) 그 key 악보가 없으면 (인도자가 '악보 key: G'로 고른 key가 있으면 그것, 없으면) 가장 가까운 악보를 넣고
+//     'key 다름'으로 표시 + 그 곡 첫 쪽 오른쪽 위에 "E로 연주 · 악보는 D (+2)" 도장 (FONT_KO 있을 때)
 //  5) 곡을 못 찾으면 빼고 '못 찾은 곡'으로 표시
 const fs = require("fs");
 const path = require("path");
-const { PDFDocument } = require("pdf-lib");
+const { PDFDocument, rgb } = require("pdf-lib");
+let fontkit = null; try { fontkit = require("@pdf-lib/fontkit"); } catch (e) {}
+const FONT_KO = process.env.FONT_KO && fs.existsSync(process.env.FONT_KO) ? fs.readFileSync(process.env.FONT_KO) : null;
 const os = require("os");
 const { execFileSync } = require("child_process");
 
@@ -41,7 +44,9 @@ const vnorm = t => String(t || "").toLowerCase().replace(/\s+/g, "");
 // 파일 버전 설명("찬송가 · 예수전도단")에 원하는 버전 이름이 들어 있나 (앞 글자 일부만 써도 됨)
 const verHit = (f, ver) => !!ver && (f[1] || "").split(/\s*·\s*/).some(w => vnorm(w).startsWith(vnorm(ver)) || vnorm(w).includes(vnorm(ver)));
 
-function pick(files, wantKey, memo, ver) {
+// 연주 key - 악보 key (반음, -6~+6)
+function semi(want, have) { const a = idx(normKey(want)), b = idx(normKey(have)); if (a < 0 || b < 0) return null; let d = (a - b + 12) % 12; if (d > 6) d -= 12; return d; }
+function pick(files, wantKey, memo, ver, sheetKey) {
   const want = normKey(wantKey);
   const sameKey = f => normKey(f[0]) === want || (idx(normKey(f[0])) >= 0 && idx(normKey(f[0])) === idx(want));
   const same = files.filter(sameKey);
@@ -56,12 +61,25 @@ function pick(files, wantKey, memo, ver) {
   if (!same.length) {
     // 3) 그 key 악보가 없음: 원하는 버전이 있으면 그 버전(key 다름), 없으면 가장 가까운 key
     if (verAll.length) return { file: verAll[0], keyOk: false, verOk: true };
+    // 인도자가 고른 다른 key 악보
+    const sk = sheetKey ? files.filter(x => idx(normKey(x[0])) >= 0 && idx(normKey(x[0])) === idx(normKey(sheetKey))) : [];
+    if (sk.length) return { file: sk.find(x => !x[1]) || sk[0], keyOk: false, verOk: !ver };
     if (idx(want) >= 0) {
       const dist = x => { const d = Math.abs(idx(normKey(x[0])) - idx(want)); return Math.min(d, 12 - d); };
       f = [...files].sort((a, b) => dist(a) - dist(b))[0];
     }
   }
   return { file: f, keyOk: !!same.length, verOk: !ver };
+}
+
+// key가 다른 악보 쪽 오른쪽 위 주황 도장
+function stamp(page, font, text) {
+  const { width, height } = page.getSize();
+  const size = Math.max(10, Math.min(14, width / 45));
+  const tw = font.widthOfTextAtSize(text, size), pad = size * 0.55;
+  const w = tw + pad * 2, h = size + pad * 2, x = width - w - 14, y = height - h - 14;
+  page.drawRectangle({ x, y, width: w, height: h, color: rgb(1, 0.957, 0.902), borderColor: rgb(0.71, 0.4, 0.11), borderWidth: 1.2, opacity: 0.95 });
+  page.drawText(text, { x: x + pad, y: y + pad + size * 0.12, size, font, color: rgb(0.71, 0.4, 0.11) });
 }
 
 // 인도자가 올린 악보(Supabase 공개 저장소)만 받음
@@ -121,11 +139,11 @@ async function addFile(doc, buf) {
       const g = byN.get(norm(s.title));
       if (!g || !g.f.length) return { t: s.title, key: s.key || "", missing: true };
       const ver = s.ver || lastVer.get(norm(s.title)) || "";
-      const { file, keyOk, verOk } = pick(g.f, s.key, s.note || "", ver);
+      const { file, keyOk, verOk } = pick(g.f, s.key, s.note || "", ver, s.sheetKey);
       // 기억으로 고른 버전이 없으면 조용히 넘어감, 직접 적은 버전이 없으면 안내
       return { t: s.title, key: s.key || "", ver: s.ver || "", id: file[2], used: file[0], note: file[1] || "", keyOk, verOk: s.ver ? verOk : true };
     });
-    const sig = "v4:" + plan.map(p => p.own ? p.own.join("+") : (p.id || "-")).join(",");
+    const sig = (FONT_KO && fontkit ? "v5:" : "v4:") + plan.map(p => p.own ? p.own.join("+") : (p.id || "-")).join(",");
     const pdf = c.file + ".pdf";
     const prev = old[c.file];
     if (!plan.some(p => p.id || p.own)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
@@ -140,6 +158,8 @@ async function addFile(doc, buf) {
 
     const doc = await PDFDocument.create();
     doc.setTitle(`${c.date} ${c.theme || c.service} 악보`);
+    let ko = null;
+    if (FONT_KO && fontkit) { doc.registerFontkit(fontkit); ko = await doc.embedFont(FONT_KO); }   // 워크플로가 도장 글자만 남긴 작은 글꼴을 줌 (subset 옵션은 한글이 깨짐)
     for (const p of plan) {
       if (p.own) {
         for (const u of p.own) {
@@ -149,8 +169,11 @@ async function addFile(doc, buf) {
         continue;
       }
       if (!p.id) continue;
+      const first = doc.getPageCount();
       try { await addFile(doc, await download(p.id)); }
-      catch (e) { p.missing = true; p.err = e.message; delete p.id; }
+      catch (e) { p.missing = true; p.err = e.message; delete p.id; continue; }
+      const d = p.key ? semi(p.key, p.used) : null;
+      if (ko && !p.keyOk && d) stamp(doc.getPage(first), ko, `${normKey(p.key)}로 연주 · 악보는 ${normKey(p.used)} (${d > 0 ? "+" : ""}${d})`);
     }
     if (!doc.getPageCount()) { console.log(`· ${c.file}: 합칠 페이지 없음`); continue; }
     fs.writeFileSync(path.join(OUT_DIR, pdf), await doc.save());
