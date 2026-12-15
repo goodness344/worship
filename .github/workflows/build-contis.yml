@@ -57,13 +57,13 @@ jobs:
       - name: 바뀐 게 있으면 커밋
         if: github.event_name != 'schedule' || steps.sync.outputs.changed == '1'
         run: |
-          if [ -z "$(git status --porcelain contis contis.json sheets-conti.json sheets-conti c)" ]; then
+          if [ -z "$(git status --porcelain contis site-sync.json contis.json sheets-conti.json sheets-conti c)" ]; then
             echo "변경 없음"
             exit 0
           fi
           git config user.name "doflow-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in contis contis.json sheets-conti.json sheets-conti c; do if [ -e "$f" ]; then git add -A "$f"; fi; done
+          for f in contis site-sync.json contis.json sheets-conti.json sheets-conti c; do if [ -e "$f" ]; then git add -A "$f"; fi; done
           git commit -m "콘티 목록 갱신 (사이트 등록 콘티 포함)"
           git pull --rebase origin main
           git push origin HEAD:main

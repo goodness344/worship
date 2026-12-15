@@ -1,5 +1,6 @@
 // 사이트에서 등록한 콘티(Supabase conti_entry)를 contis/*.md 노트로 저장한다. (2026-12-14)
-//  · 사이트가 원본: 같은 이름의 노트가 있으면 Supabase 내용으로 덮어씀
+//  · 사이트에서 새로 저장된 것만 노트로 씀 — 마지막으로 받아 온 시각을 site-sync.json 에 기록 (2026-12-15)
+//    → 그 뒤 옵시디언에서 고쳐 올린 노트는 덮어쓰지 않음 (나중에 고친 쪽이 남음)
 //  · 관리자가 지운 콘티(deleted)는 노트도 지움
 //  · 바뀐 게 있으면 GITHUB_OUTPUT 에 changed=1
 // 실행: node scripts/sync-contis.js   (talk-config.js 의 공개 주소·키로 읽기만 함)
@@ -24,10 +25,15 @@ const safe = k => /^\d{4}-\d{2}-\d{2} [^/\\#?%*:|"<>]+$/.test(k) && !k.includes(
   }
   const rows = await r.json();
   fs.mkdirSync(dir, { recursive: true });
+  const stateFile = path.join(root, "site-sync.json");
+  let state = {}; try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch (e) {}
+  const oldState = JSON.stringify(state);
   let written = 0, removed = 0;
   for (const row of rows) {
     if (!safe(row.key)) { console.log(`이름이 이상해서 건너뜀: ${row.key}`); continue; }
     const file = path.join(dir, row.key + ".md");
+    if (state[row.key] === row.updated_at) continue;   // 이미 받아 온 저장 — 그 뒤 노트를 고쳤으면 그대로 둠
+    state[row.key] = row.updated_at;
     if (row.deleted) {
       if (fs.existsSync(file)) { fs.unlinkSync(file); removed++; console.log(`지움: ${row.key}`); }
       continue;
@@ -36,6 +42,8 @@ const safe = k => /^\d{4}-\d{2}-\d{2} [^/\\#?%*:|"<>]+$/.test(k) && !k.includes(
     const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
     if (old !== text) { fs.writeFileSync(file, text); written++; console.log(`${old === null ? "새로" : "고침"}: ${row.key}`); }
   }
+  const stateChanged = JSON.stringify(state) !== oldState;
+  if (stateChanged) fs.writeFileSync(stateFile, JSON.stringify(state, null, 1) + "\n");
   console.log(`사이트 콘티 ${rows.length}개 확인 — 저장 ${written}, 삭제 ${removed}`);
-  if ((written || removed) && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed=1\n");
+  if ((written || removed || stateChanged) && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed=1\n");
 })().catch(e => { console.log("Supabase에 연결하지 못해 이번엔 건너뜀:", e.message); });   // 다음 실행 때 다시 시도

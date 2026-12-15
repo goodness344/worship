@@ -1018,9 +1018,11 @@ async function loadEntries(){
   try{ const r = await fetch(cfg.url.replace(/\/$/,"") + "/rest/v1/conti_entry?select=key,note,deleted,updated_at", { headers:{ apikey:cfg.key }, cache:"no-store" });
        return r.ok ? await r.json() : []; }catch(e){ return []; }
 }
+let SYNCED = {};            // site-sync.json: 노트로 받아 온 사이트 저장 시각 — 같으면 노트(옵시디언에서 더 고쳤을 수 있음)가 최신
 function mergeEntries(list, rows){
   const by = new Map(list.map(c => [c.file, c]));
   rows.forEach(r => {
+    if(SYNCED[r.key] === r.updated_at) return;
     if(r.deleted){ by.delete(r.key); return; }
     const c = ContiFormat.parseNote(r.note);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return;
@@ -2262,9 +2264,10 @@ document.addEventListener("click", async e => {
 Promise.all([
   fetch("contis.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
   fetch("sheets-conti.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-  loadEntries()
+  loadEntries(),
+  fetch("site-sync.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
 ])
-  .then(([list, merged, rows]) => { BASE_LIST = list; BUILT = new Map(list.map(c => [c.file, c.id])); CONTIS = mergeEntries(list, rows); MERGED = merged || {}; if(initForm.done) drawTeam(); })
+  .then(([list, merged, rows, synced]) => { SYNCED = synced || {}; BASE_LIST = list; BUILT = new Map(list.map(c => [c.file, c.id])); CONTIS = mergeEntries(list, rows); MERGED = merged || {}; if(initForm.done) drawTeam(); })
   .catch(() => { window.LOAD_ERR = true; })
   .finally(() => { route(); Talk.loadCounts(); });
 </script>
