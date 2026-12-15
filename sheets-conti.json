@@ -109,11 +109,11 @@
       {
         "t": "당신은 영광의 왕",
         "key": "G",
-        "ver": "아이자약 식스티원",
+        "ver": "아이자야씩스티원",
         "used": "E",
         "note": "아이자야씩스티원",
         "keyOk": false,
-        "verOk": false
+        "verOk": true
       }
     ]
   }
