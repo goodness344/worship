@@ -1175,7 +1175,7 @@ function mergedDL(c){
 // 합친 악보에 다른 key 악보가 들어간 곡: key 옆에 "악보 D · +2" (2026-12-15)
 function sheetDiffTag(c, i, f){
   const m = !c.sheet && MERGED[c.file]; const s = m && m.songs && m.songs[i];
-  if(!s || s.missing || s.keyOk !== false || s.own || !s.used) return "";
+  if(!s || s.missing || s.keyOk !== false || s.own || !s.used || kIdx(f.key) < 0) return "";
   const d = semiDiff(f.key, s.used);
   return `<span class="kdiff" title="${esc(f.key)}로 연주 · 악보는 ${esc(s.used)}">악보 ${esc(s.used)}${d ? ` · ${dsign(d)}` : ""}</span>`;
 }
