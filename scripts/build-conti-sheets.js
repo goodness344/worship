@@ -129,7 +129,14 @@ async function addFile(doc, buf) {
     const pdf = c.file + ".pdf";
     const prev = old[c.file];
     if (!plan.some(p => p.id || p.own)) { console.log(`· ${c.file}: 찾은 악보 없음`); continue; }
-    if (prev && prev.sig === sig && fs.existsSync(path.join(OUT_DIR, pdf))) { man[c.file] = prev; continue; }
+    const songsOf = pl => pl.map(({ t, key, ver, used, note, keyOk, verOk, missing, own }) => ({ t, key, ver, used: own ? "내 악보" : used, note, keyOk, verOk, missing, own: own ? own.length : undefined }));
+    if (prev && prev.sig === sig && fs.existsSync(path.join(OUT_DIR, pdf))) {
+      // 같은 악보 파일이면 PDF는 그대로, 곡 안내(곡명·key·버전)는 지금 콘티 내용으로 새로 씀 — 오타를 고치면 안내도 고쳐지게 (2026-12-15)
+      const songs = songsOf(plan);
+      songs.forEach((x, i) => { const q = (prev.songs || [])[i]; if (q && q.missing && !x.missing && plan[i].id) x.missing = true; });
+      man[c.file] = { ...prev, songs };
+      continue;
+    }
 
     const doc = await PDFDocument.create();
     doc.setTitle(`${c.date} ${c.theme || c.service} 악보`);
@@ -147,7 +154,7 @@ async function addFile(doc, buf) {
     }
     if (!doc.getPageCount()) { console.log(`· ${c.file}: 합칠 페이지 없음`); continue; }
     fs.writeFileSync(path.join(OUT_DIR, pdf), await doc.save());
-    man[c.file] = { pdf, sig, songs: plan.map(({ t, key, ver, used, note, keyOk, verOk, missing, own }) => ({ t, key, ver, used: own ? "내 악보" : used, note, keyOk, verOk, missing, own: own ? own.length : undefined })) };
+    man[c.file] = { pdf, sig, songs: songsOf(plan) };
     const miss = plan.filter(p => p.missing).map(p => p.t);
     console.log(`✓ ${pdf} (${doc.getPageCount()}쪽)` + (miss.length ? ` — 못 찾은 곡: ${miss.join(", ")}` : ""));
   }
