@@ -837,6 +837,9 @@ html.admin .admin-only{display:block !important}
 .dsh .talks li small{display:block;color:var(--muted);font-size:12px}
 .dsh .mut{color:var(--muted);font-size:13px}
 .dsh .recent{font-size:13.5px;line-height:1.8;margin:0;padding-left:18px}
+/* 목록 줄: 넓은 화면도 휴대폰과 같은 모양 (날짜·예배 위 한 줄 → 제목 → 인도자·본문 → 소통, 버튼은 오른쪽) (2026-12-15) */
+.row{grid-template-columns:1fr auto}
+.row .d{grid-column:1/-1}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
