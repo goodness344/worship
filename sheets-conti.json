@@ -81,7 +81,7 @@
   },
   "2026-12-20 주일예배 장은아": {
     "pdf": "2026-12-20 주일예배 장은아.pdf",
-    "sig": "v5:1hzE1mPHmKf8GUIwm0dzF0ePA9fP70I3y,1x26RDRW4tVPvly7998eGOOoXjL_AtS7h,-,16hNLUkgq6vBxOqF03op-cLVTdgQW6VDs",
+    "sig": "v5:1hzE1mPHmKf8GUIwm0dzF0ePA9fP70I3y,1rb7zfUHQ7iuHoIts6wJqHXwkYVbCtRF2,1T8vaPqC6NJ_h1VfHrYTYvcke_drwvRSA,16hNLUkgq6vBxOqF03op-cLVTdgQW6VDs",
     "songs": [
       {
         "t": "그 크신 하나님의 사랑",
@@ -96,15 +96,19 @@
         "t": "사랑이 오셨네",
         "key": "A",
         "ver": "스톤게이트",
-        "used": "C",
-        "note": "",
-        "keyOk": false,
-        "verOk": false
+        "used": "A",
+        "note": "스톤게이트",
+        "keyOk": true,
+        "verOk": true
       },
       {
         "t": "오 베들레헴 작은골",
         "key": "G",
-        "missing": true
+        "ver": "",
+        "used": "G",
+        "note": "",
+        "keyOk": true,
+        "verOk": true
       },
       {
         "t": "당신은 영광의 왕",
