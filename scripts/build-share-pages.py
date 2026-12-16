@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, "c")
 SITE = "https://worship.bisang.co"
 KO = os.environ.get("FONT_KO", "GowunDodum-Regular.ttf")
 EN = os.environ.get("FONT_EN", "Montserrat.ttf")
-VER = "v4"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
+VER = "v5"   # 그림 모양을 바꾸면 올려서 전부 다시 만들기
 DATE_PX = int(os.environ.get("DATE_PX", "50"))   # 날짜 글씨 크기
 
 GREEN, CREAM, GOLD, SOFT = (46, 90, 69), (243, 241, 230), (232, 196, 107), (200, 214, 204)
@@ -67,9 +67,14 @@ def image(c, path):
     title = c.get("theme") or c["service"]
     top = f"{fmt(c['date'])}  {c['service']}" if c.get("theme") else fmt(c["date"])
     d.text((P, y), top, font=f_date, fill=GOLD); y += int(DATE_PX * 1.95)
-    tl = wrap(d, title, f_title, W - 2 * P, 2)
-    for line in tl:
-        d.text((P, y), line, font=f_title, fill=CREAM, stroke_width=1, stroke_fill=CREAM); y += 104
+    # 제목은 한 줄만: 길면 글씨를 조금 줄여 보고(84→68px), 그래도 넘치면 뒤를 잘라 '…' (곡 목록 글씨가 작아지지 않게, 2026-12-16)
+    for px in range(84, 67, -2):
+        f_title = ImageFont.truetype(KO, px)
+        if d.textlength(title, font=f_title) <= W - 2 * P: break
+    line = title
+    while d.textlength(line, font=f_title) > W - 2 * P:
+        line = line.rstrip("…")[:-1].rstrip() + "…"
+    d.text((P, y + (84 - px) // 2), line, font=f_title, fill=CREAM, stroke_width=1, stroke_fill=CREAM); y += 104
     y += 14
     songs = [f["title"] for f in c["flow"] if f["type"] == "song"]
     if songs:   # 곡은 한 줄에 하나씩. 남은 높이에 맞춰 글자 크기를 정함 (최대 46px)
