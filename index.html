@@ -697,11 +697,10 @@ nav.tabs .nic{display:none}
 #pdfv{position:fixed;inset:0;z-index:10000;background:#e9ebe3;display:flex;flex-direction:column}
 #pdfv[hidden]{display:none}
 #pdfv .vbar{display:flex;align-items:center;gap:8px;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-#pdfv .vx{display:flex;align-items:center;gap:4px;min-height:38px;padding:0 13px 0 9px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;flex:none}
+#pdfv .vx{display:flex;align-items:center;justify-content:center;gap:4px;min-height:38px;min-width:80px;padding:0 13px 0 9px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;flex:none}
 #pdfv .vt{flex:1;min-width:0;text-align:center;line-height:1.3;color:var(--ink)}
-#pdfv .vt b{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pdfv .vt span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pdfv .vs{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 15px;border-radius:999px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;text-decoration:none;flex:none}
+#pdfv .vt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:17px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+#pdfv .vs{display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;min-width:80px;padding:0 15px;border-radius:999px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;text-decoration:none;flex:none}
 #pdfv .vbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0 calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
 #pdfv canvas{display:block;width:calc(100% - 16px);max-width:900px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(31,42,36,.15)}
 #pdfv .vmsg{padding:40px 20px;color:var(--muted);font-size:15px}
@@ -2470,8 +2469,9 @@ document.addEventListener("click", async e => {
     const url = a.href, name = a.dataset.name || "악보.pdf", my = ++token;
     open = true; ov.hidden = false; document.documentElement.style.overflow = "hidden";
     try { history.pushState({pdfv: 1}, ""); } catch(_){}
-    { const [d, sv, ld] = name.replace(/\.pdf$/, "").split("_"), m = /^\d{4}-(\d{2})-(\d{2})$/.exec(d || "");
-      title.innerHTML = m ? "<b>" + (+m[1]) + "월 " + (+m[2]) + "일 " + esc(sv || "") + "</b>" : "<b>" + esc(name.replace(/\.pdf$/, "")) + "</b>"; } save.href = url; save.setAttribute("download", name);
+    { const [d, sv] = name.replace(/\.pdf$/, "").split("_"), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+      const wd = m ? "일월화수목금토"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : "";
+      title.innerHTML = m ? "<b>" + (+m[2]) + "/" + (+m[3]) + "(" + wd + ") " + esc(sv || "") + "</b>" : "<b>" + esc(name.replace(/\.pdf$/, "")) + "</b>"; } save.href = url; save.setAttribute("download", name);
     body.innerHTML = '<div class="vmsg">악보를 불러오는 중이에요…</div>'; body.scrollTop = 0;
     try {
       const L = await loadLib(), pdf = await L.getDocument(url).promise;
