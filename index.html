@@ -897,7 +897,7 @@ html.admin .admin-only{display:block !important}
   <section class="view" id="v-archive">
     <div class="filters">
       <label class="sr" for="q" hidden>검색</label>
-      <input id="q" type="search" placeholder="제목, 본문, 예배명으로 찾기">
+      <input id="q" type="search" placeholder="곡명, 제목, 본문, 예배명으로 찾기">
       <label for="leader" hidden>인도자</label>
       <select id="leader"><option value="">모든 인도자</option></select>
     </div>
@@ -1318,7 +1318,7 @@ function renderDetail(id){
 
 // 아카이브 검색: 주제·본문·곡 제목·인도자·예배·날짜, 띄어쓰기 무시
 const searchText = c => [c.theme, c.subtitle||"", c.mainText, c.leader, c.service, c.date, c.date.replaceAll("-","."),
-  ...c.refs.map(r=>Array.isArray(r)?r[0]:r), ...songsOf(c).map(s=>s.title)].join("|").toLowerCase().replace(/\s+/g,"");
+  ...c.refs.map(r=>Array.isArray(r)?r[0]:r), ...songsOf(c).flatMap(s=>[s.title, s.ver||""])].join("|").toLowerCase().replace(/\s+/g,"");
 
 function renderArchive(){
   const leaders = [...new Set([...LEADERS, ...CONTIS.map(c=>c.leader)].filter(Boolean))];   // 인도자 목록 + 콘티에 있는 다른 이름
