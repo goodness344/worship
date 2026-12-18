@@ -691,6 +691,18 @@ nav.tabs .nic{display:none}
 /* 다가오는 예배 큰 버튼 (2026-12-07) */
 .hbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .hbtns.one{grid-template-columns:1fr}
+.hbtns.three{grid-template-columns:10fr 8fr 5fr}
+.hbtns.three .hb{padding-left:4px;padding-right:4px}
+/* 악보 바로 보기 화면 (2026-12-18) */
+#pdfv{position:fixed;inset:0;z-index:10000;background:#e9ebe3;display:flex;flex-direction:column}
+#pdfv[hidden]{display:none}
+#pdfv .vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#pdfv .vx{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#pdfv .vt{flex:1;min-width:0;text-align:center;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pdfv .vs{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;text-decoration:none;flex:none}
+#pdfv .vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 40px;text-align:center}
+#pdfv canvas{display:block;width:calc(100% - 16px);max-width:900px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(31,42,36,.15)}
+#pdfv .vmsg{padding:40px 20px;color:var(--muted);font-size:15px}
 .hb{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px 8px;font-size:15.5px;font-weight:700;text-decoration:none;line-height:1.2}
 .hb svg{flex:none;width:17px;height:17px}
 .hb.g{background:var(--accent);color:#fff}
@@ -1101,7 +1113,7 @@ function linkBtns(c){
   const b = [];
   const sheet = sheetURL(c);
   const mg = !c.sheet && MERGED[c.file];
-  if(mg) b.push(`<a class="ibtn pill share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 PDF 열기·저장" title="악보">악보</a>`);
+  if(mg) b.push(`<a class="ibtn pill view-pdf" href="${esc(sheet)}" data-name="${esc(pdfName(c))}" aria-label="악보 보기" title="악보">악보</a>`);
   else if(sheet) b.push(`<a class="ibtn pill" href="${esc(sheet)}" target="_blank" rel="noopener" aria-label="악보 보기" title="악보">악보</a>`);
   if(c.playlist) b.push(`<a class="ibtn fill" href="${esc(c.playlist)}" target="_blank" rel="noopener" aria-label="플레이리스트 듣기" title="플레이리스트">${ICON_PLAY}</a>`);
   return b.length ? `<span class="btns">${b.join("")}</span>` : "";
@@ -1138,14 +1150,15 @@ document.addEventListener("click", e => {
   const on = d.classList.toggle("open"); t.classList.toggle("open", on); t.setAttribute("aria-expanded", String(on));
 });
 // 다가오는 예배 카드: 가장 많이 쓰는 '듣기'·'악보'를 글자 있는 큰 버튼으로 (2026-12-07)
+const ICON_DL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
 const ICON_SHARE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 function heroBtns(c){
   const b = [];
   if(c.playlist) b.push(`<a class="hb g" href="${esc(c.playlist)}" target="_blank" rel="noopener">${ICON_PLAY}유튜브로 듣기</a>`);
   const sheet = sheetURL(c), mg = !c.sheet && MERGED[c.file];
-  if(mg) b.push(`<a class="hb o share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}">${ICON_SHEET}악보 보기</a>`);
+  if(mg) b.push(`<a class="hb o view-pdf" href="${esc(sheet)}" data-name="${esc(pdfName(c))}">${ICON_SHEET}악보 보기</a>`, `<a class="hb o share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 저장">${ICON_DL}저장</a>`);
   else if(sheet) b.push(`<a class="hb o" href="${esc(sheet)}" target="_blank" rel="noopener">${ICON_SHEET}악보 보기</a>`);
-  return b.length ? `<div class="hbtns${b.length===1?" one":""}">${b.join("")}</div>` : "";
+  return b.length ? `<div class="hbtns${b.length===1?" one":b.length===3?" three":""}">${b.join("")}</div>` : "";
 }
 
 function renderHome(){
@@ -2431,6 +2444,48 @@ document.addEventListener("click", async e => {
   // 다가오는 예배·상세 화면의 악보는 미리 받아 둠 (누르자마자 공유 창이 뜨게)
   window.prefetchSharePDF = () => setTimeout(() => document.querySelectorAll(".hero-card a.share-pdf, #detail a.share-pdf")
     .forEach(a => getFile(a.href, a.getAttribute("download")).catch(()=>{})), 300);
+})();
+
+// 합친 악보 '보기': 사이트 안에서 바로 열기 (아이폰·안드로이드 모두). 위쪽 '저장하기'로 저장·공유 (2026-12-18)
+(function(){
+  const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  const WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  let lib = null, token = 0, open = false;
+  const loadLib = () => lib || (lib = new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = PDFJS; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER; res(window.pdfjsLib); }; sc.onerror = () => { lib = null; rej(new Error("pdfjs")); };
+    document.head.appendChild(sc); }));
+  const ov = document.createElement("div"); ov.id = "pdfv"; ov.hidden = true;
+  ov.innerHTML = `<div class="vbar"><button type="button" class="vx" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>닫기</button><div class="vt"></div><a class="vs share-pdf" href="#" download="악보.pdf">${typeof ICON_DL==="string"?ICON_DL:""}저장하기</a></div><div class="vbody"></div>`;
+  document.body.appendChild(ov);
+  const body = ov.querySelector(".vbody"), title = ov.querySelector(".vt"), save = ov.querySelector(".vs");
+  const close = (fromPop) => { if(!open) return; open = false; token++; ov.hidden = true; body.innerHTML = ""; document.documentElement.style.overflow = ""; if(!fromPop && history.state && history.state.pdfv) history.back(); };
+  ov.querySelector(".vx").addEventListener("click", () => close(false));
+  addEventListener("popstate", () => close(true));
+  document.addEventListener("keydown", e => { if(e.key === "Escape") close(false); });
+  document.addEventListener("click", async e => {
+    const a = e.target.closest && e.target.closest("a.view-pdf"); if(!a) return;
+    e.preventDefault();
+    const url = a.href, name = a.dataset.name || "악보.pdf", my = ++token;
+    open = true; ov.hidden = false; document.documentElement.style.overflow = "hidden";
+    try { history.pushState({pdfv: 1}, ""); } catch(_){}
+    title.textContent = name.replace(/\.pdf$/, ""); save.href = url; save.setAttribute("download", name);
+    body.innerHTML = '<div class="vmsg">악보를 불러오는 중이에요…</div>'; body.scrollTop = 0;
+    try {
+      const L = await loadLib(), pdf = await L.getDocument(url).promise;
+      if(my !== token) return;
+      body.innerHTML = "";
+      const cw = Math.min(body.clientWidth - 16, 900), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      for(let i = 1; i <= pdf.numPages; i++){
+        const pg = await pdf.getPage(i); if(my !== token) return;
+        const v0 = pg.getViewport({scale: 1}), sc = cw / v0.width * dpr, v = pg.getViewport({scale: sc});
+        const cv = document.createElement("canvas"); cv.width = Math.floor(v.width); cv.height = Math.floor(v.height); body.appendChild(cv);
+        await pg.render({canvasContext: cv.getContext("2d"), viewport: v}).promise;
+      }
+    } catch(err){
+      if(my !== token) return;
+      body.innerHTML = '<div class="vmsg">악보를 이 화면에서 열지 못했어요.<br>위의 <b>저장하기</b>를 누르거나, 아래를 눌러 주세요.<br><br><a href="'+esc(url)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">새 창에서 악보 열기</a></div>';
+    }
+  });
 })();
 
 // 휴대폰: 메뉴를 #page 밖(body 끝)으로 옮겨야 아래에 고정됨 (#page는 당겨서 새로고침 때문에 transform을 씀) (2026-12-07)
