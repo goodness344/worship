@@ -693,6 +693,14 @@ nav.tabs .nic{display:none}
 .hbtns.one{grid-template-columns:1fr}
 .hbtns.three{grid-template-columns:10fr 8fr 5fr}
 .hbtns.three .hb{padding-left:4px;padding-right:4px}
+.hbtns.split{display:flex;gap:8px}
+.hbtns.split>.hb.g{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}
+.hgrp{flex:0 0 calc((100% - 8px)/2 + 32px);display:flex;border:1.5px solid var(--accent);border-radius:12px;background:#fff;overflow:hidden;min-width:0}
+.hbtns.split.solo .hgrp{flex:1 1 100%}
+.hgrp .hb{border-radius:0;color:var(--accent);padding:12px 2px;gap:5px;min-width:0}
+.hgrp .hb:first-child{flex:1 1 0}
+.hgrp .hb+.hb{flex:0 0 64px;border-left:1.5px solid var(--accent);background:var(--accent-soft)}
+@media (max-width:372px){.hbtns.split .hb{font-size:14.5px}}
 /* 악보 바로 보기 화면 (2026-12-18) */
 #pdfv{position:fixed;inset:0;z-index:10000;background:#e9ebe3;display:flex;flex-direction:column}
 #pdfv[hidden]{display:none}
@@ -1155,11 +1163,15 @@ const ICON_DL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" str
 const ICON_SHARE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 function heroBtns(c){
   const b = [];
-  if(c.playlist) b.push(`<a class="hb g" href="${esc(c.playlist)}" target="_blank" rel="noopener">${ICON_PLAY}유튜브로 듣기</a>`);
+  if(c.playlist) b.push(`<a class="hb g" href="${esc(c.playlist)}" target="_blank" rel="noopener">${ICON_PLAY}유튜브 듣기</a>`);
   const sheet = sheetURL(c), mg = !c.sheet && MERGED[c.file];
-  if(mg) b.push(`<a class="hb o view-pdf" href="${esc(sheet)}" data-name="${esc(pdfName(c))}">${ICON_SHEET}악보 보기</a>`, `<a class="hb o share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 저장">${ICON_DL}저장</a>`);
-  else if(sheet) b.push(`<a class="hb o" href="${esc(sheet)}" target="_blank" rel="noopener">${ICON_SHEET}악보 보기</a>`);
-  return b.length ? `<div class="hbtns${b.length===1?" one":b.length===3?" three":""}">${b.join("")}</div>` : "";
+  // 합친 악보: '악보 보기'와 '저장'을 한 덩어리로 (보기는 유튜브 듣기와 같은 크기, 저장은 붙은 작은 칸) (2026-12-18)
+  if(mg){
+    const grp = `<div class="hgrp"><a class="hb view-pdf" href="${esc(sheet)}" data-name="${esc(pdfName(c))}">${ICON_SHEET}악보 보기</a><a class="hb share-pdf" href="${esc(sheet)}" download="${esc(pdfName(c))}" aria-label="악보 저장">${ICON_DL}저장</a></div>`;
+    return `<div class="hbtns split${c.playlist ? "" : " solo"}">${b.join("")}${grp}</div>`;
+  }
+  if(sheet) b.push(`<a class="hb o" href="${esc(sheet)}" target="_blank" rel="noopener">${ICON_SHEET}악보 보기</a>`);
+  return b.length ? `<div class="hbtns${b.length===1?" one":""}">${b.join("")}</div>` : "";
 }
 
 function renderHome(){
