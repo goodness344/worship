@@ -700,7 +700,7 @@ nav.tabs .nic{display:none}
 #pdfv .vx{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;background:#fff;border:2px solid var(--ink);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;flex:none}
 #pdfv .vt{flex:1;min-width:0;text-align:center;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pdfv .vs{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;text-decoration:none;flex:none}
-#pdfv .vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
+#pdfv .vbody{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0 calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
 #pdfv canvas{display:block;width:calc(100% - 16px);max-width:900px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(31,42,36,.15)}
 #pdfv .vmsg{padding:40px 20px;color:var(--muted);font-size:15px}
 .hb{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px 8px;font-size:15.5px;font-weight:700;text-decoration:none;line-height:1.2}
@@ -2532,7 +2532,8 @@ Promise.all([
     spokes.forEach((s, i) => s.style.opacity = i < n ? (0.25 + 0.75 * ((i + 1) / 12)) : 0);
   };
   addEventListener("touchstart", e => {
-    if(busy || window.scrollY > 0 || e.touches.length !== 1) { y0 = null; return; }
+    const pv = document.getElementById("pdfv");   // 악보 보기 화면이 열려 있으면 당겨서 새로고침 안 함 (악보가 사라지는 문제, 2026-12-18)
+    if(busy || window.scrollY > 0 || e.touches.length !== 1 || (pv && !pv.hidden)) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, {passive:true});
   addEventListener("touchmove", e => {
