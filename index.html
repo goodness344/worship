@@ -1023,12 +1023,12 @@ html.admin .admin-only{display:block !important}
         </div>
         <span class="ftoast" id="ftoast" role="status"></span>
         <div class="actions" style="justify-content:center">
-          <button type="button" class="ghost" id="resetF">새로 쓰기</button>
+          <button type="button" class="ghost" id="resetF">새 콘티 쓰기</button>
         </div>
       </div>
 
       <div class="wnav">
-        <button type="button" class="ghost" id="wReset">새로 쓰기</button>
+        <button type="button" class="ghost" id="wReset">새 콘티 쓰기</button>
         <button type="button" class="ghost" id="wPrev">이전</button>
         <button type="button" id="wNext">다음 →</button>
       </div>
@@ -1851,7 +1851,7 @@ function loadIntoForm(c){
 function initForm(){
   if(initForm.done) return; initForm.done=true;
   leaderOptions(); loadDraft(); setEditKey(EDIT_KEY);
-  if(EDIT_KEY){ const n = $("#loadNote"); n.innerHTML = `<b>${esc(EDIT_KEY)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요. 새 콘티를 쓰려면 ‘새로 쓰기’를 눌러 주세요.`; n.hidden = false; }
+  if(EDIT_KEY){ const n = $("#loadNote"); n.innerHTML = `<b>${esc(EDIT_KEY)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요. 새 콘티를 쓰려면 ‘새 콘티 쓰기’를 눌러 주세요.`; n.hidden = false; }
   let st = 1; try{ st = +sessionStorage.getItem("doflow-wstep") || 1; }catch(e){}
   wGo(st);
 }
