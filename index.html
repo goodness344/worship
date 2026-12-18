@@ -696,12 +696,12 @@ nav.tabs .nic{display:none}
 /* 악보 바로 보기 화면 (2026-12-18) */
 #pdfv{position:fixed;inset:0;z-index:10000;background:#e9ebe3;display:flex;flex-direction:column}
 #pdfv[hidden]{display:none}
-#pdfv .vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
-#pdfv .vx{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-#pdfv .vxi{width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center}
+#pdfv .vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+#pdfv .vx{display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#pdfv .vxi{width:40px;height:40px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center}
 #pdfv .vt{flex:1;min-width:0;text-align:center;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pdfv .vs{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;text-decoration:none;flex:none}
-#pdfv .vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 40px;text-align:center}
+#pdfv .vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
 #pdfv canvas{display:block;width:calc(100% - 16px);max-width:900px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(31,42,36,.15)}
 #pdfv .vmsg{padding:40px 20px;color:var(--muted);font-size:15px}
 .hb{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px 8px;font-size:15.5px;font-weight:700;text-decoration:none;line-height:1.2}
@@ -2456,7 +2456,7 @@ document.addEventListener("click", async e => {
     const sc = document.createElement("script"); sc.src = PDFJS; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER; res(window.pdfjsLib); }; sc.onerror = () => { lib = null; rej(new Error("pdfjs")); };
     document.head.appendChild(sc); }));
   const ov = document.createElement("div"); ov.id = "pdfv"; ov.hidden = true;
-  ov.innerHTML = `<div class="vbar"><button type="button" class="vx" aria-label="닫기"><span class="vxi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>닫기</button><div class="vt"></div><a class="vs share-pdf" href="#" download="악보.pdf">${typeof ICON_DL==="string"?ICON_DL:""}저장하기</a></div><div class="vbody"></div>`;
+  ov.innerHTML = `<div class="vbar"><a class="vs share-pdf" href="#" download="악보.pdf">${typeof ICON_DL==="string"?ICON_DL:""}저장하기</a><div class="vt"></div><button type="button" class="vx" aria-label="닫기"><span class="vxi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>닫기</button></div><div class="vbody"></div>`;
   document.body.appendChild(ov);
   const body = ov.querySelector(".vbody"), title = ov.querySelector(".vt"), save = ov.querySelector(".vs");
   const close = (fromPop) => { if(!open) return; open = false; token++; ov.hidden = true; body.innerHTML = ""; document.documentElement.style.overflow = ""; if(!fromPop && history.state && history.state.pdfv) history.back(); };
