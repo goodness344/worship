@@ -578,6 +578,33 @@ header.site{padding-top:calc(32px + env(safe-area-inset-top, 0px));padding-botto
 .dstick .talk{max-height:calc(100vh - var(--hh,0px) - var(--nh,0px) - 120px);max-height:calc(100dvh - var(--hh,0px) - var(--nh,0px) - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px}
 /* 콘티 입력: 곡마다 '악보 버전' 칸 (2026-12-03) */
 .frow .cells .ver{grid-column:1/-1}
+/* 콘티 입력 2단계: 곡 제목을 쓰면 악보가 나옴 (2026-12-18) */
+.frow .cells .t{grid-column:1/-1}
+.pick{grid-column:1/-1;min-width:0}
+.pick:empty{display:none}
+.pk-hint{font-size:13px;color:var(--muted);margin:2px 2px 6px;line-height:1.5}
+.pk-list{display:grid;gap:2px;margin-bottom:4px}
+.pk-item{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;width:100%}
+.pk-item:hover,.pk-item:focus-visible{background:var(--accent-soft)}
+.pk-item .pk-main{flex:1;min-width:0}
+.pk-main b{display:block;font-weight:400;font-size:16px;color:var(--ink);overflow-wrap:anywhere}
+.pk-main small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.pk-chip{flex:none;font-family:Montserrat,sans-serif;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
+.pk-recent{background:var(--gold-soft);color:var(--gold);border-radius:10px;padding:7px 10px;font-size:13px;margin:0 0 8px;line-height:1.5}
+.pk-card{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin-bottom:6px;overflow:hidden}
+.pk-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.pk-sel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:9px 10px}
+.pk-key{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:14px}
+.pk-card.on .pk-key{background:var(--accent);color:#fff}
+.pk-ok{flex:none;color:var(--accent);font-weight:700}
+.pk-prev{flex:none;display:grid;place-items:center;padding:0 12px;border-left:1px solid var(--line);font-size:13px;color:var(--accent);text-decoration:none}
+.pk-more,.pk-add{all:unset;cursor:pointer;display:inline-block;font-size:13.5px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;margin:0 8px 2px 0}
+.pk-none{background:var(--gold-soft);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pk-none p{margin:0;flex:1 1 200px;font-size:14px;line-height:1.5;color:var(--ink)}
+.pk-upbtn{all:unset;cursor:pointer;flex:none;border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.pk-none small{flex:1 0 100%;font-size:12.5px;color:var(--muted);line-height:1.5}
+.pk-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px;flex:1 0 100%}
+.pk-prog{font-size:12.5px;color:var(--gold)}
 .flowhint{font-size:14px;color:var(--muted);margin:-4px 0 10px;line-height:1.6}
 /* 크리스마스 헤더 (12월에만, html.xmas): 눈 내림 + Merry Christmas + 눈 쌓인 아래쪽 (2026-12-04) */
 .mc,.xm-snow,.xm-drift{display:none}
@@ -954,7 +981,7 @@ html.admin .admin-only{display:block !important}
 
       <div class="wstep" data-step="2">
         <h3 class="wq">어떤 곡을 부르나요?</h3>
-        <p class="whint">곡 제목과 key만 적어도 돼요. 찬송가면 체크해 주세요. 중간에 나눔·기도가 있으면 '＋ 나눔·기도'로 넣고 ↑ 버튼으로 순서를 옮겨요.</p>
+        <p class="whint">곡 제목을 쓰면 악보가 아래에 나와요. 부를 악보를 고르면 key와 악보 버전이 채워져요. 찬송가면 체크해 주세요. 중간에 나눔·기도가 있으면 '＋ 나눔·기도'로 넣고 ↑ 버튼으로 순서를 옮겨요.</p>
         <div id="f-flow" class="flowedit"></div>
         <div class="actions" style="margin-top:10px">
           <button type="button" class="ghost" id="addSong">＋ 곡 추가</button>
@@ -1380,7 +1407,7 @@ const normTitle = t => String(t||"").replace(/\(찬\)/g,"").toLowerCase().replac
 const ALL_BY_N = new Map();
 fetch("sheets-all.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{
   if(j && j.songs){ ALL = j; j.songs.forEach(g=>ALL_BY_N.set(g.n,g)); }
-}).catch(()=>{}).finally(()=>{ if($("#v-songs").classList.contains("on")) renderSongsView(); });
+}).catch(()=>{}).finally(()=>{ if($("#v-songs").classList.contains("on")) renderSongsView(); try{ refreshPicks(); }catch(e){} });
 fetch("sheets.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ SHEETS=(j&&j.songs)||{}; if($("#v-songs").classList.contains("on")) renderSongs(); }).catch(()=>{});
 
 // 곡 이름(띄어쓰기 무시)으로 파일 찾기 → [{key,note,id}]
@@ -1538,6 +1565,98 @@ $("#f-leader").addEventListener("change", e => {
 const blankSong = () => ({type:"song", title:"", kind:"워십", key:"", tempo:"", note:""});
 const blankMoment = () => ({type:"moment", label:"나눔", title:"", note:""});
 
+// ───────── 2단계: 곡 제목을 쓰면 그 곡의 악보가 아래에 나옴 (2026-12-18) ─────────
+let pickOpen = -1, PK_CARDS = {}, PK_SUG = {};
+const PK_FIRST = 5;   // 악보가 이보다 많으면 처음 5개만 보여 주고 '더 보기'
+const fmtMD = d => String(d||"").slice(5).replace("-","/");
+const firstKey = k => { k = String(k||"").split("→")[0].trim(); return k === "확인 필요" ? "" : k; };
+const verEq = (note, ver) => { const a = String(note||"").replace(/\s+/g,"").toLowerCase(), b = String(ver||"").replace(/\s+/g,"").toLowerCase(); return !!b && a.includes(b); };
+// 최근 콘티에서 그 곡을 부른 기록 (가장 최근 1건)
+function lastUse(n){
+  for(const c of sorted()) for(const s of songsOf(c)) if(normTitle(s.title)===n && firstKey(s.key)) return {date:c.date, leader:c.leader||"", key:firstKey(s.key)};
+  return null;
+}
+// 인도자가 올려 둔 악보 (콘티에 저장된 것). 곡 이름으로 모아 둠
+function ownCards(n){
+  const out = [], seen = new Set();
+  sorted().forEach(c => songsOf(c).forEach(s => {
+    if(normTitle(s.title)!==n || !(s.files||[]).length) return;
+    const id = s.files.join("|"); if(seen.has(id)) return; seen.add(id);
+    out.push({own:true, key:firstKey(s.key), label:`${c.leader||"인도자"} 인도자가 올린 악보`, sub:`${fmtMD(c.date)} 콘티`, urls:s.files.slice()});
+  }));
+  return out;
+}
+// 곡 목록 + (목록엔 없지만 인도자가 악보를 올린 곡)
+function songIndex(){
+  const list = ALL ? ALL.songs.slice() : [], have = new Set(list.map(g=>g.n));
+  CONTIS.forEach(c => songsOf(c).forEach(s => { const n = normTitle(s.title); if(n && (s.files||[]).length && !have.has(n)){ have.add(n); list.push({t:s.title, n, f:[], hymn:/^찬송가/.test(s.kind||"")}); } }));
+  return list;
+}
+function songByN(n){ return ALL_BY_N.get(n) || songIndex().find(g => g.n === n) || null; }
+function matchSongs(q){
+  const n = normTitle(q); if(!n) return [];
+  return songIndex().filter(g => g.n.includes(n)).sort((a,b) => (b.n.startsWith(n) - a.n.startsWith(n)) || a.n.length - b.n.length);
+}
+function pickHTML(i){
+  const f = fflow[i]; const q = (f.title||"").trim(); if(!q) return "";
+  if(!ALL) return `<p class="pk-hint">악보 목록을 불러오는 중이에요…</p>`;
+  const n = normTitle(q), g = songByN(n), others = matchSongs(q).filter(x => x.n !== n);
+  if(g && !(f._sug && others.length) && (g.f.length || ownCards(n).length || (f.files||[]).length || (f.stash||[]).length)) return cardsHTML(i, g, others.length);
+  const m = matchSongs(q);
+  if(m.length) return suggestHTML(i, m, q);
+  return noneHTML(i);
+}
+function suggestHTML(i, m, q){
+  PK_SUG[i] = m.slice(0,4);
+  const row = g => {
+    const keys = [...new Set((g.f||[]).map(x => x[0]).filter(Boolean))].slice(0,3), lu = lastUse(g.n);
+    const sub = (g.hymn ? "찬송가 · " : "") + ((g.f||[]).length ? `악보 ${g.f.length}개` : "악보 없음") + (lu ? ` · 최근 ${fmtMD(lu.date)} ${esc(lu.key)}키로 불렀어요` : "");
+    return `<button type="button" class="pk-item" data-pk="sug" data-i="${i}" data-n="${esc(g.n)}"><span class="pk-main"><b>${esc(g.t)}</b><small>${sub}</small></span>${keys.length ? `<span class="pk-chip">${keys.map(esc).join(" · ")}</span>` : ""}</button>`;
+  };
+  return `<p class="pk-hint">‘${esc(q)}’로 찾은 곡 ${m.length}개 — 눌러서 고르세요</p><div class="pk-list">${PK_SUG[i].map(row).join("")}</div>`
+    + (m.length > 4 ? `<p class="pk-hint">그 밖에 ${m.length-4}곡 더 있어요 — 제목을 더 쓰면 좁혀져요</p>` : "")
+    + `<p class="pk-hint">찾는 곡이 없으면 그대로 적어도 돼요.</p>`;
+}
+function cardsHTML(i, g, otherN){
+  const f = fflow[i], n = g.n, lu = lastUse(n), luK = lu ? kIdx(lu.key) : -9;
+  let cards = (g.f||[]).map(([key,note,id]) => ({key, note, id})).concat(ownCards(n));
+  const mine = (f.files||[]).length ? f.files : (f.stash||[]);
+  if(mine.length) cards.unshift({own:true, draft:true, key:firstKey(f.key), label:"내가 올린 악보", sub:`${mine.length}장`, urls:mine.slice()});
+  const rank = c => c.draft ? 0 : (luK >= 0 && kIdx(c.key) === luK ? 1 : 2);
+  cards = cards.map((c,k) => ({c,k})).sort((a,b) => rank(a.c) - rank(b.c) || a.k - b.k).map(o => o.c);
+  PK_CARDS[i] = cards;
+  const isSel = c => c.draft ? !!(f.files||[]).length
+    : c.own ? (f.files||[]).join("|") === c.urls.join("|")
+    : (!(f.files||[]).length && kIdx(c.key) >= 0 && kIdx(c.key) === kIdx(f.key) && ((f.ver||"").trim() ? verEq(c.note, f.ver) : !c.note));
+  const shown = f._more ? cards : cards.slice(0, PK_FIRST);
+  const card = (c, k) => {
+    const on = isSel(c), kk = firstKey(c.key);
+    const label = c.own ? c.label : (!c.note ? "기본 악보" : /^\d+$/.test(c.note) ? `악보 ${c.note}` : c.note);
+    let sub = c.own ? c.sub : (kk ? `${kk}키 악보` : "key 표시 없음");
+    if(!c.own && lu && kIdx(c.key) === luK && luK >= 0) sub += ` · 최근 ${fmtMD(lu.date)} ${lu.leader ? esc(lu.leader) + " 인도자가 " : ""}이 key로 불렀어요`;
+    const href = c.own ? c.urls[0] : `https://drive.google.com/file/d/${encodeURIComponent(c.id)}/view`;
+    return `<div class="pk-card${on ? " on" : ""}"><button type="button" class="pk-sel" data-pk="card" data-i="${i}" data-c="${k}" aria-pressed="${on}"><span class="pk-key">${esc(kk || "?")}</span><span class="pk-main"><b>${esc(label)}</b><small>${esc(sub)}</small></span>${on ? '<span class="pk-ok" aria-hidden="true">✓</span>' : ""}</button><a class="pk-prev" href="${esc(href)}" target="_blank" rel="noopener">미리 보기</a></div>`;
+  };
+  const idx = c => cards.indexOf(c);
+  return `<p class="pk-hint">악보 ${cards.length}개 — 부를 악보를 골라 주세요. 고르면 key와 악보 버전이 채워져요.</p>`
+    + (lu ? `<div class="pk-recent">최근 ${fmtMD(lu.date)} ${lu.leader ? esc(lu.leader) + " 인도자가 " : ""}${esc(lu.key)}키로 불렀어요</div>` : "")
+    + shown.map(c => card(c, idx(c))).join("")
+    + (cards.length > PK_FIRST && !f._more ? `<button type="button" class="pk-more" data-pk="more" data-i="${i}">더 보기 (${cards.length - PK_FIRST}개)</button>` : "")
+    + `<button type="button" class="pk-add" data-pk="upload" data-i="${i}">＋ 찾는 악보가 없으면 올리기</button>`
+    + (otherN ? `<button type="button" class="pk-more" data-pk="alt" data-i="${i}">비슷한 곡 ${otherN}개 보기</button>` : "")
+    + `<span class="pk-prog" id="pkprog-${i}"></span>` + thumbsHTML(i);
+}
+function noneHTML(i){
+  return `<div class="pk-none"><p>악보 목록에 없는 곡이에요. 그대로 적고 key를 써 두세요.</p><button type="button" class="pk-upbtn" data-pk="upload" data-i="${i}">＋ 악보 올리기</button><small>안 올려도 괜찮아요. 올리면 이 곡의 악보로 저장돼서, 다음 인도자도 고를 수 있어요.</small><span class="pk-prog" id="pkprog-${i}"></span>${thumbsHTML(i)}</div>`;
+}
+function thumbsHTML(i){
+  const files = fflow[i].files || []; if(!files.length) return "";
+  return `<div class="pk-thumbs sthumbs">${files.map((u,k) => `<span class="sthumb">${/\.pdf(\?|$)/i.test(u) ? `<span class="pdf">PDF</span>` : `<img src="${esc(u)}" alt="">`}<b>${k+1}</b><button type="button" class="sx" data-pk="x" data-i="${i}" data-k="${k}" aria-label="${k+1}번째 악보 지우기">×</button></span>`).join("")}</div>`;
+}
+function refreshPick(i){ const el = document.querySelector(`.pick[data-p="${i}"]`); if(el) el.innerHTML = i === pickOpen ? pickHTML(i) : ""; }
+function refreshPicks(){ document.querySelectorAll(".pick[data-p]").forEach(el => { const i = +el.dataset.p; el.innerHTML = i === pickOpen ? pickHTML(i) : ""; }); }
+function openPick(i){ if(pickOpen === i) return; const old = pickOpen; pickOpen = i; if(old >= 0) refreshPick(old); refreshPick(i); }
+
 function drawFlow(){
   let n=0;
   $("#f-flow").innerHTML = fflow.map((f,i)=>{
@@ -1545,7 +1664,8 @@ function drawFlow(){
       <button type="button" class="ghost" data-up="${i}" aria-label="위로" ${i===0?"disabled":""}>↑</button>
       <button type="button" class="ghost" data-del="${i}" aria-label="삭제">✕</button></div>`;
     if(f.type==="song"){ n++; return `<div class="frow"><div class="no">${n}</div><div class="cells">
-      <input class="t" data-i="${i}" data-k="title" value="${esc(f.title)}" placeholder="곡 제목" aria-label="곡 제목">
+      <input class="t" data-i="${i}" data-k="title" value="${esc(f.title)}" placeholder="곡 제목" aria-label="곡 제목" autocomplete="off">
+      <div class="pick" data-p="${i}">${i===pickOpen ? pickHTML(i) : ""}</div>
       <input data-i="${i}" data-k="key" value="${esc(f.key)}" placeholder="key (예: D 또는 D→E)" aria-label="key">
       <label class="hymn"><input type="checkbox" data-i="${i}" data-k="hymn" ${/^찬송가/.test(f.kind||"")?"checked":""}> 찬송가</label>
       <input class="ver" data-i="${i}" data-k="ver" value="${esc(f.ver||"")}" placeholder="악보 버전 (선택, 예: 예수전도단)" aria-label="악보 버전">
@@ -1564,14 +1684,36 @@ $("#f-flow").addEventListener("input", e => {
   else if(k==="ver") fflow[i].ver = e.target.value.replace(/^\s*@+\s*/,"").trim();   // '@'를 붙여 써도 됨
   else fflow[i][k]=e.target.value;
   if(k==="label") drawFlow();
+  if(k==="title"){ delete fflow[i]._sug; pickOpen = +i; refreshPicks(); }
+  else if(k==="key" || k==="ver" || k==="hymn") refreshPick(+i);
   saveDraft();
 });
+$("#f-flow").addEventListener("focusin", e => { if(e.target.matches && e.target.matches("input.t") && e.target.value.trim()) openPick(+e.target.dataset.i); });
 $("#f-flow").addEventListener("click", e => {
+  if(e.target.closest("a")) return;   // '미리 보기' 링크는 그대로 열기
+  const pk = e.target.closest("[data-pk]");
+  if(pk){
+    const i = +pk.dataset.i, f = fflow[i], act = pk.dataset.pk; if(!f) return;
+    if(act === "sug"){
+      const g = songByN(pk.dataset.n); if(!g) return;
+      f.title = g.t; f.kind = g.hymn ? "찬송가" : "워십"; delete f._sug; pickOpen = i; drawFlow(); saveDraft();
+    } else if(act === "card"){
+      const c = (PK_CARDS[i]||[])[+pk.dataset.c]; if(!c) return;
+      if(firstKey(c.key)) f.key = firstKey(c.key);
+      if(c.own){ if(!c.draft) f.files = c.urls.slice(); else if(!(f.files||[]).length) f.files = c.urls.slice(); f.ver = ""; delete f.stash; }
+      else { if((f.files||[]).length) f.stash = f.files; f.files = []; f.ver = c.note || ""; }
+      delete f.sheetKey; pickOpen = i; drawFlow(); saveDraft();
+    } else if(act === "more"){ f._more = true; refreshPick(i); }
+    else if(act === "alt"){ f._sug = true; refreshPick(i); }
+    else if(act === "upload"){ sheetTarget = i; $("#sheetFile").value = ""; $("#sheetFile").click(); }
+    else if(act === "x"){ (f.files||[]).splice(+pk.dataset.k, 1); saveDraft(); refreshPick(i); }
+    return;
+  }
   const up=e.target.dataset.up, del=e.target.dataset.del;
   if(up!==undefined){ const i=+up; [fflow[i-1],fflow[i]]=[fflow[i],fflow[i-1]]; }
   else if(del!==undefined){ fflow.splice(+del,1); }
   else return;
-  drawFlow(); saveDraft();
+  pickOpen = -1; drawFlow(); saveDraft();
 });
 $("#addSong").onclick = () => { fflow.push(blankSong()); drawFlow(); saveDraft(); };
 $("#addMoment").onclick = () => { fflow.push(blankMoment()); drawFlow(); saveDraft(); };
@@ -1861,6 +2003,7 @@ function wGo(n){
   $("#wNum").textContent = `${wStep} / 5`;
   $("#wPrev").hidden = wStep === 1; $("#wReset").hidden = wStep !== 1;   // 1단계: 이전 대신 새로 쓰기
   $("#wNext").hidden = wStep === 5;
+  if(wStep !== 2) pickOpen = -1;
   if(wStep === 3) drawSheetCheck();
   if(wStep === 5){ drawSummary(); drawRegState(); }
   try{ sessionStorage.setItem("doflow-wstep", wStep); }catch(e){}
@@ -1978,11 +2121,14 @@ $("#sheetFile").addEventListener("change", async e => {
   const date = $("#f-date").value || "no-date";
   const prog = () => document.getElementById("sprog-" + i);
   for(let k = 0; k < files.length; k++){
-    if(prog()) prog().textContent = `올리는 중… (${k+1}/${files.length})`;
+    const msg = `올리는 중… (${k+1}/${files.length})`;
+    if(prog()) prog().textContent = msg;
+    const pp = document.getElementById("pkprog-" + i); if(pp) pp.textContent = msg;
     try{ f.files.push(await uploadSheet(files[k], date)); saveDraft(); }
     catch(err){ toast(err.message || "올리기에 실패했어요"); }
   }
   drawSheetCheck();
+  if(document.querySelector(".pick[data-p]")){ pickOpen = i; refreshPicks(); }
 });
 
 // 여러 줄 입력칸: 쓰는 만큼 자동으로 늘어남 (최소 높이는 rows, 최대 화면 70%)
