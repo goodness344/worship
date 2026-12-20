@@ -165,8 +165,8 @@ header.site{background:var(--accent);color:#f3f1e6;padding:30px 0 28px;text-alig
 header.site .brandrow{display:flex;align-items:center;justify-content:center;gap:14px}
 header.site .logo{width:46px;height:auto;display:block}
 header.site h1{margin:0;text-align:left;line-height:1.1;font-weight:400}
-header.site h1 .ko{display:block;font-family:"Gowun Dodum", sans-serif;font-size:28px;letter-spacing:.1em;margin-top:5px}
-header.site h1 .en{display:block;font-family:"Montserrat", sans-serif;font-weight:700;font-size:20px;letter-spacing:.01em}
+header.site h1 .ko{display:block;font-family:"Gowun Dodum", sans-serif;font-size:15px;letter-spacing:.14em;opacity:.9}
+header.site h1 .en{display:block;font-family:"Montserrat", sans-serif;font-weight:700;font-size:32px;margin-top:4px;letter-spacing:.01em}
 /* 제목: 고운돋움 굵게 */
 h2.sec,.hero-card .title,.det-head h2,.song h3{font-family:var(--font-display);font-weight:700}
 /* 날짜·예배·인도자 줄 강조 */
@@ -456,7 +456,7 @@ html.standalone body{min-height:100vh;min-height:100dvh}
 
 /* ── 글자 크기 통일 (A안, 2026-12-02) ──
    제목 24(상세 26) · 섹션 20 · 날짜 줄 17 · 읽는 본문 17 · 일반 16 · 보조 14 · 작은 13 · 입력칸 16 */
-header.site h1 .ko{font-size:28px}
+header.site h1 .ko{font-size:15px}
 nav.tabs a{font-size:16px}
 h2.sec{font-size:20px}
 .hero-card .title{font-size:24px}
@@ -620,12 +620,11 @@ header.site{padding-top:calc(32px + env(safe-area-inset-top, 0px));padding-botto
 .mc,.xm-snow,.xm-drift{display:none}
 html.xmas header.site{overflow:hidden;padding-bottom:36px}
 html.xmas header.site .wrap{position:relative;z-index:2}
-/* 크리스마스 기간: 헤더·상단 띠를 진한 붉은색 (위쪽 더 어둡게) + 금색 가는 선 (2026-12-21) */
-html.xmas header.site{background:linear-gradient(180deg,#6f161c 0%,#931f26 100%)}
-html.xmas #topfill{background:#6f161c}
-html.xmas.standalone, html.xmas.standalone body{background:#6f161c}
-@media (display-mode: standalone){html.xmas{background:#6f161c}}
-html.xmas header.site .wrap::after{content:"";display:block;width:150px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#e8c46b,transparent)}
+/* 크리스마스 기간: 헤더·상단 띠를 크리스마스 붉은색으로 (2026-12-21) */
+html.xmas header.site{background:#a6302b}
+html.xmas #topfill{background:#a6302b}
+html.xmas.standalone, html.xmas.standalone body{background:#a6302b}
+@media (display-mode: standalone){html.xmas{background:#a6302b}}
 html.xmas .mc{display:block;font-family:"Great Vibes",cursive;font-size:22px;line-height:1.1;color:#e8c46b;margin-top:2px}
 html.xmas .xm-snow{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
 html.xmas .xm-snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;animation:xmfall linear infinite}
@@ -636,7 +635,7 @@ html.xmas .xm-drift svg{display:block;width:100%;height:100%;fill:var(--bg)}
 /* 크리스마스 음악 스피커 (12월에만, 헤더 오른쪽 위) (2026-12-04) */
 .xm-spk{display:none}
 html.xmas .xm-spk{display:grid;place-items:center;position:absolute;z-index:5;right:12px;top:calc(10px + env(safe-area-inset-top, 0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#f3f1e6;cursor:pointer;padding:0}
-html.xmas .xm-spk.on{background:#e8c46b;color:#8f1f26}
+html.xmas .xm-spk.on{background:#e8c46b;color:#a6302b}
 html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 @keyframes xmpulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion: reduce){html.xmas .xm-spk.on svg{animation:none}}
@@ -923,7 +922,7 @@ html.admin .admin-only{display:block !important}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
-  if((m===11 && q.indexOf("noxmas")<0) || q.indexOf("xmas")>-1 && q.indexOf("noxmas")<0) { document.documentElement.classList.add("xmas"); var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content","#6f161c"); } })();
+  if((m===11 && q.indexOf("noxmas")<0) || q.indexOf("xmas")>-1 && q.indexOf("noxmas")<0) { document.documentElement.classList.add("xmas"); var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content","#a6302b"); } })();
 </script>
 </head>
 <body>
@@ -933,7 +932,7 @@ html.admin .admin-only{display:block !important}
   <div class="wrap">
     <div class="brandrow">
       <img class="logo" src="logo-symbol.png" alt="온교회 로고" width="46" height="47">
-      <h1><span class="en">doFlow</span><span class="ko">온교회 찬양팀</span><span class="mc" aria-hidden="true">Merry Christmas</span></h1>
+      <h1><span class="ko">온교회 찬양팀</span><span class="en">doFlow</span><span class="mc" aria-hidden="true">Merry Christmas</span></h1>
     </div>
   </div>
   <button type="button" class="xm-spk" id="xmSpk" aria-label="크리스마스 음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button>
