@@ -103,20 +103,20 @@
       },
       {
         "t": "오 베들레헴 작은골",
-        "key": "G",
+        "key": "E",
         "ver": "",
         "used": "G",
         "note": "",
-        "keyOk": true,
+        "keyOk": false,
         "verOk": true
       },
       {
         "t": "당신은 영광의 왕",
-        "key": "G",
+        "key": "E",
         "ver": "아이자야씩스티원",
         "used": "E",
         "note": "아이자야씩스티원",
-        "keyOk": false,
+        "keyOk": true,
         "verOk": true
       }
     ]
