@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2e5a45">
+<meta name="theme-color" content="#1f4033">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="doFlow">
@@ -440,15 +440,15 @@ html.standalone,html.standalone body{overscroll-behavior-y:none}
 #page{will-change:transform}
 /* 아이폰 맨 위(시계·배터리 줄) 뿌옇게 보이지 않게: 그 높이만큼 초록 띠를 고정 (2026-12-02)
    사파리는 화면 맨 위에 붙은 고정 띠의 색으로 상단을 칠함 */
-#topfill{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);background:#2e5a45;z-index:60;pointer-events:none}
+#topfill{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);background:#1f4033;z-index:60;pointer-events:none}
 /* 홈 화면 앱: 아이폰은 상단 시계 줄을 "페이지 바탕색"으로 흐리게 칠함.
    바탕(html)을 헤더 초록으로, 내용(body)은 지금 밝은 색 그대로 → 상단이 초록으로 칠해짐 (2026-12-02) */
 @media (display-mode: standalone){
-  html{background:#2e5a45;color-scheme:dark}     /* 맨 바깥 층을 "어두운 화면"으로 알려 줌 → 상단 흐린 막·시계 글자가 어두운 쪽(흰 글자)으로 */
+  html{background:#1f4033;color-scheme:dark}     /* 맨 바깥 층을 "어두운 화면"으로 알려 줌 → 상단 흐린 막·시계 글자가 어두운 쪽(흰 글자)으로 */
   body{color-scheme:light}                      /* 실제 내용·입력칸은 지금처럼 밝게 */
   body{min-height:100vh;min-height:100dvh}
 }
-html.standalone{background:#2e5a45;color-scheme:dark}
+html.standalone{background:#1f4033;color-scheme:dark}
 html.standalone body{color-scheme:light}
 html.standalone body{min-height:100vh;min-height:100dvh}
 /* 상세 페이지 읽는 본문 크기 통일: 말씀·묵상·기도 17px, 줄 간격 1.8 (2026-12-02) */
@@ -569,7 +569,7 @@ input, select, textarea{font-size:16px}
 header.site{position:sticky;top:0;z-index:6}
 nav.tabs{top:var(--hh, 0px)}
 /* 앱에서 위로 당길 때 드러나는 뒤쪽을 초록으로 (흰 틈 없애기), 새로고침 표시는 흰색 (2026-12-03) */
-html.standalone body{background:#2e5a45}
+html.standalone body{background:#1f4033}
 html.standalone #page{background:var(--bg);min-height:100vh;min-height:100dvh}
 html.standalone #ptr i{background:#f3f1e6}
 /* 고정 헤더 위아래 여백 줄임 (본문 보이는 칸 넓히기) (2026-12-03) */
@@ -914,6 +914,8 @@ html.admin .admin-only{display:block !important}
 .srow .kp{all:unset;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-family:Montserrat,sans-serif}
 .srow .kp.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .kdiff{flex:none;font-size:12px;color:#b5651d;background:#fbefe2;border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+/* 헤더: 위쪽이 더 어두운 녹색 그라데이션 (2026-12-21) */
+header.site{background:linear-gradient(180deg,#1f4033 0%,#2e5a45 100%)}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
