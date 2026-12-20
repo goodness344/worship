@@ -218,6 +218,14 @@ h2.sec{margin:52px 0 18px;padding-bottom:10px}
 .empty-hero{color:var(--muted);text-align:center;padding:28px 18px}
 .chiprow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .row .d{white-space:nowrap}
+/* 콘티 모음 줄: 큰 날짜 + 예배 알약, 특별 예배(성탄절 등)는 붉은색 (시안 E, 2026-12-21) */
+.row .d.dE{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+.row .d.dE .yr{font-size:12.5px;color:var(--muted)}
+.row .d.dE b{font-size:25px;line-height:1.2;color:var(--accent);font-weight:700;letter-spacing:.2px}
+.row .d.dE i{font-style:normal;font-size:15px;color:var(--muted)}
+.row .d.dE .sv{align-self:center;font-size:13.5px;font-weight:700;border-radius:99px;padding:2px 11px;background:var(--accent-soft);color:var(--accent)}
+.row:has(.sv.sp) .d.dE b{color:#a8452f}
+.row .d.dE .sv.sp{background:#f5e4de;color:#a8452f}
 /* iOS 사파리 날짜 칸이 박스를 벗어나는 문제 */
 .form input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;line-height:1.4}
 .form input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -1117,7 +1125,7 @@ const statusPill = c => `<span class="pill ${c.status==="확정"?"done":""}">${e
 function rowHTML(c){
   const sub = [c.leader, c.mainText, songsOf(c).length+"곡"].filter(Boolean).map(esc).join(" · ");
   return `<div class="row" data-go="${c.id}" role="link" tabindex="0">
-    <span class="d">${c.date.replaceAll("-",".")} (${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]}) · ${esc(c.service)}</span>
+    <span class="d dE"><span class="yr">${c.date.slice(0,4)}</span><b>${+c.date.slice(5,7)}.${+c.date.slice(8,10)}</b><i>(${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]})</i><span class="sv${/성탄|송구영신|부활|추수|감사|절기/.test(c.service) ? " sp" : ""}">${esc(c.service)}</span></span>
     <span class="t"><a href="#${c.id}">${esc(c.theme || c.service)}</a><small>${sub}</small>${Talk.button(c)}</span>
     ${linkBtns(c)}
     ${Talk.panel(c)}
