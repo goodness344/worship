@@ -530,6 +530,9 @@ input, select, textarea{font-size:16px}
 /* 첫 화면 날짜 줄 다시 검정 계열 · 소통 더 옅게 · 악보 key 진하게 · 장절 진하게 (2026-12-02) */
 .hero-card .date .band,.hero-card .date .band .dd{color:var(--ink)}
 .talk-btn{background:#eef4ef}
+.like-btn.on{color:#d2455a}
+.like-btn b{font-weight:700}
+.no-like .like-btn{display:none !important}
 .talk-btn:hover,.talk-btn[aria-expanded="true"]{background:#e2ece4}
 .alltbl .kk span{color:var(--ink);font-weight:700;background:#eceee9}
 .gl-src{color:#3c4a42}
@@ -791,6 +794,8 @@ button.mebadge.off{background:#eceee8;color:var(--muted)}
 .dstick .meta6 span{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
 .dstick .meta6 .talk-btn{margin-left:6px;padding:3px 8px}
 .dstick .meta6 .shr{margin-left:4px}
+.dstick .meta6 .dact{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}
+.dstick .meta6 .dact>:first-child{margin-left:0}
 .dstick .svlink{margin-left:5px;font-size:13px}
 .dstick .chiprow{gap:6px}
 .dstick .linkbtns,.dstick .chiprow > :last-child{flex:none}
@@ -1328,7 +1333,7 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}${Talk.button(c)}<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${Talk.button(c)}<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></span></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
       <div class="dtop">${meBadge(c, true)}${fszHTML}</div>

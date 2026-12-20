@@ -25,6 +25,9 @@
   const mine = new Set(JSON.parse(store.get(MINE_KEY, "[]")));
   const saveMine = () => store.set(MINE_KEY, JSON.stringify([...mine].slice(-500)));
   let adminPass = store.get(ADMIN_KEY, "");
+  const LIKE_API = BASE + "/conti_like", LIKE_KEY = "talk-likes";
+  const lcounts = {};     // conti_key → 좋아요 수
+  const myLikes = new Set(JSON.parse(store.get(LIKE_KEY, "[]")));   // 이 기기에서 누른 콘티
   const counts = {};      // conti_key → 글 수
   const cache = {};       // conti_key → 글 목록
   let loaded = false;
@@ -44,11 +47,39 @@
     return `${d.getMonth() + 1}/${d.getDate()}`;
   }
 
+  /* 좋아요 버튼: 소통 버튼 왼쪽 (하트 + 숫자) (2026-12-20) */
+  const HEART = on => `<svg viewBox="0 0 24 24" width="15" height="15" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+  const likeInner = k => { const n = lcounts[k] || 0; return `${HEART(myLikes.has(k))}${n ? ` <b>${n}</b>` : ""}`; };
+  function likeButton(c) {
+    const k = keyOf(c), on = myLikes.has(k);
+    return `<button type="button" class="talk-btn like-btn${on ? " on" : ""}" data-like="${esc(k)}" aria-pressed="${on}" aria-label="좋아요">${likeInner(k)}</button>`;
+  }
+  function refreshLikes(k) {
+    document.querySelectorAll(".like-btn[data-like]").forEach(b => {
+      if (k && b.dataset.like !== k) return;
+      const on = myLikes.has(b.dataset.like);
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.innerHTML = likeInner(b.dataset.like);
+    });
+  }
+  async function toggleLike(b) {
+    const k = b.dataset.like, on = !myLikes.has(k);
+    on ? myLikes.add(k) : myLikes.delete(k); lcounts[k] = Math.max(0, (lcounts[k] || 0) + (on ? 1 : -1));
+    store.set(LIKE_KEY, JSON.stringify([...myLikes].slice(-500))); refreshLikes(k);
+    try {
+      const r = await fetch(BASE + "/rpc/set_like", { method: "POST", headers: H, body: JSON.stringify({ p_key: k, p_token: token, p_on: on }) });
+      if (!r.ok) throw 0;
+    } catch (e) {
+      on ? myLikes.delete(k) : myLikes.add(k); lcounts[k] = Math.max(0, (lcounts[k] || 0) + (on ? -1 : 1));
+      store.set(LIKE_KEY, JSON.stringify([...myLikes].slice(-500))); refreshLikes(k);
+      if (window.toast) window.toast("지금은 눌러지지 않아요. 잠시 뒤 다시 눌러 주세요");
+    }
+  }
+
   /* 버튼 (목록 줄·다가오는 예배·상세 위쪽에 붙음) */
   function button(c) {
     if (!ON) return "";
     const k = keyOf(c), n = counts[k] || 0;
-    return `<button type="button" class="talk-btn" data-talk="${esc(k)}" aria-expanded="false">${ICON}소통${n ? ` <b>${n}</b>` : ""}</button>`;
+    return likeButton(c) + `<button type="button" class="talk-btn" data-talk="${esc(k)}" aria-expanded="false">${ICON}소통${n ? ` <b>${n}</b>` : ""}</button>`;
   }
   function panel(c) {
     if (!ON) return "";
@@ -70,6 +101,13 @@
       (await r.json()).forEach(x => { counts[x.conti_key] = (counts[x.conti_key] || 0) + 1; });
       loaded = true; refreshButtons();
     } catch (e) { /* 숫자만 못 보여줄 뿐, 화면은 그대로 */ }
+    try {   // 좋아요: 표를 아직 안 만들었으면 좋아요 버튼을 숨김
+      const r = await fetch(LIKE_API + "?select=conti_key", { headers: H });
+      if (!r.ok) throw 0;
+      Object.keys(lcounts).forEach(k => delete lcounts[k]);
+      (await r.json()).forEach(x => { lcounts[x.conti_key] = (lcounts[x.conti_key] || 0) + 1; });
+      document.documentElement.classList.remove("no-like"); refreshLikes();
+    } catch (e) { document.documentElement.classList.add("no-like"); }
   }
 
   function listHTML(items) {
@@ -124,6 +162,8 @@
   }
 
   document.addEventListener("click", e => {
+    const lb = e.target.closest(".like-btn[data-like]");
+    if (lb) { e.preventDefault(); e.stopPropagation(); toggleLike(lb); return; }
     const b = e.target.closest(".talk-btn[data-talk]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
