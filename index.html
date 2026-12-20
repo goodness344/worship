@@ -2407,8 +2407,10 @@ document.addEventListener("click", async e => {
   const c = CONTIS.find(x => x.id === b.dataset.share); if(!c) return;
   const url = shareUrl(c);
   const title = `${fmtDate(c.date)} ${c.service}` + (c.theme ? ` · ${c.theme}` : "");
-  if(navigator.share){ try{ await navigator.share({title, url}); return; }catch(err){ if(err && err.name==="AbortError") return; } }
-  try{ await navigator.clipboard.writeText(url); toast("링크를 복사했어요"); }
+  // 링크 미리보기 그림이 아직 없거나(방금 입력한 콘티) 카톡이 그림을 못 가져와도 날짜·제목·곡명이 메시지 글로 같이 가도록 (2026-12-20)
+  const text = title + (c.leader ? `\n인도 ${c.leader}` : "") + "\n" + songsOf(c).map((x,i) => `${i+1}. ${x.title}${x.key && x.key !== "확인 필요" ? ` (${x.key})` : ""}`).join("\n");
+  if(navigator.share){ try{ await navigator.share({title, text, url}); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(text + "\n" + url); toast("글과 링크를 복사했어요"); }
   catch(err){ prompt("이 링크를 복사해 주세요", url); }
 });
 
