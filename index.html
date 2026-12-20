@@ -620,6 +620,11 @@ header.site{padding-top:calc(32px + env(safe-area-inset-top, 0px));padding-botto
 .mc,.xm-snow,.xm-drift{display:none}
 html.xmas header.site{overflow:hidden;padding-bottom:36px}
 html.xmas header.site .wrap{position:relative;z-index:2}
+/* 크리스마스 기간: 헤더·상단 띠를 크리스마스 붉은색으로 (2026-12-21) */
+html.xmas header.site{background:#a6302b}
+html.xmas #topfill{background:#a6302b}
+html.xmas.standalone, html.xmas.standalone body{background:#a6302b}
+@media (display-mode: standalone){html.xmas{background:#a6302b}}
 html.xmas .mc{display:block;font-family:"Great Vibes",cursive;font-size:22px;line-height:1.1;color:#e8c46b;margin-top:2px}
 html.xmas .xm-snow{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
 html.xmas .xm-snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;animation:xmfall linear infinite}
@@ -630,7 +635,7 @@ html.xmas .xm-drift svg{display:block;width:100%;height:100%;fill:var(--bg)}
 /* 크리스마스 음악 스피커 (12월에만, 헤더 오른쪽 위) (2026-12-04) */
 .xm-spk{display:none}
 html.xmas .xm-spk{display:grid;place-items:center;position:absolute;z-index:5;right:12px;top:calc(10px + env(safe-area-inset-top, 0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#f3f1e6;cursor:pointer;padding:0}
-html.xmas .xm-spk.on{background:#e8c46b;color:#2e5a45}
+html.xmas .xm-spk.on{background:#e8c46b;color:#a6302b}
 html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 @keyframes xmpulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion: reduce){html.xmas .xm-spk.on svg{animation:none}}
@@ -917,7 +922,7 @@ html.admin .admin-only{display:block !important}
 </style>
 <script>
 (function(){ var m=new Date(Date.now()+9*3600e3).getUTCMonth(), q=location.search;
-  if((m===11 && q.indexOf("noxmas")<0) || q.indexOf("xmas")>-1 && q.indexOf("noxmas")<0) document.documentElement.classList.add("xmas"); })();
+  if((m===11 && q.indexOf("noxmas")<0) || q.indexOf("xmas")>-1 && q.indexOf("noxmas")<0) { document.documentElement.classList.add("xmas"); var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content","#a6302b"); } })();
 </script>
 </head>
 <body>
