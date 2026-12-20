@@ -238,5 +238,88 @@
     "prayer": "",
     "file": "2026-12-20 주일예배 장은아",
     "id": "c-20261220"
+  },
+  {
+    "flow": [
+      {
+        "type": "song",
+        "title": "고요한 밤 거룩한 밤",
+        "kind": "찬송가",
+        "key": "G",
+        "note": "",
+        "ver": "마커스워십",
+        "files": [
+          "https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvlz4ye-hkpwkt.jpg"
+        ]
+      },
+      {
+        "type": "song",
+        "title": "기쁘다 구주 오셨네",
+        "kind": "찬송가",
+        "key": "D",
+        "note": "",
+        "ver": "찬송가",
+        "files": [
+          "https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmxmzj-bkb875.jpg"
+        ]
+      },
+      {
+        "type": "song",
+        "title": "천사들의 노래가",
+        "kind": "워십",
+        "key": "G",
+        "note": "",
+        "ver": "피아워십",
+        "files": [
+          "https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmzc98-vjrp78.jpg",
+          "https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmzchs-ycmg32.jpg"
+        ]
+      }
+    ],
+    "refs": [],
+    "date": "2026-12-25",
+    "service": "성탄절예배",
+    "leader": "문지선",
+    "theme": "기쁘다 구주 오셨네!",
+    "subtitle": "우리의구주이신 예수님의 오심을 기뻐합시다!",
+    "mainText": "누가복음 2장 11,14절.",
+    "sheet": "",
+    "playlist": "https://youtube.com/playlist?list=PLPTbbD7gzvx0",
+    "team": [
+      [
+        "건반",
+        "나의영"
+      ],
+      [
+        "신디",
+        "김지수"
+      ],
+      [
+        "드럼·음향",
+        "윤지훈"
+      ],
+      [
+        "영상·자막",
+        "최미옥"
+      ],
+      [
+        "기타",
+        "박효국"
+      ],
+      [
+        "싱어",
+        "김진승"
+      ],
+      [
+        "싱어",
+        "허철"
+      ]
+    ],
+    "share": true,
+    "verse": "오늘 다윗의 동네에 너희를 위하여\n구주가 나셨으니 곧 그리스도 주시니라.\n\n지극히 높은 곳에서는 하나님께 영광이요\n땅에서는 기뻐하심을 입은 사람들 중에\n평화로다 하니라.\n\n아멘!",
+    "meditation": "우리를 위해 이 땅에 독생자를 보내신\n하나님아버지께 감사합니다.\n\n우리를 위해 가장 높은 곳에서\n가장 낮은 곳으로 오신 \n예수님께 감사드리며,\n그 분의 오심을 기뻐하며\n찬양합시다!",
+    "prayer": "",
+    "file": "2026-12-25 성탄절예배 문지선",
+    "id": "c-20261225"
   }
 ]

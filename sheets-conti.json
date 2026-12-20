@@ -120,5 +120,35 @@
         "verOk": true
       }
     ]
+  },
+  "2026-12-25 성탄절예배 문지선": {
+    "pdf": "2026-12-25 성탄절예배 문지선.pdf",
+    "sig": "v5:https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvlz4ye-hkpwkt.jpg,https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmxmzj-bkb875.jpg,https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmzc98-vjrp78.jpg+https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-25/mxvmzchs-ycmg32.jpg",
+    "songs": [
+      {
+        "t": "고요한 밤 거룩한 밤",
+        "key": "G",
+        "used": "내 악보",
+        "keyOk": true,
+        "verOk": true,
+        "own": 1
+      },
+      {
+        "t": "기쁘다 구주 오셨네",
+        "key": "D",
+        "used": "내 악보",
+        "keyOk": true,
+        "verOk": true,
+        "own": 1
+      },
+      {
+        "t": "천사들의 노래가",
+        "key": "G",
+        "used": "내 악보",
+        "keyOk": true,
+        "verOk": true,
+        "own": 2
+      }
+    ]
   }
 }
