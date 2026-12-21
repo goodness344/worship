@@ -649,6 +649,13 @@ html.xmas .xm-spk.on svg{animation:xmpulse 1.2s ease-in-out infinite}
 .wnav{display:flex;gap:10px;margin-top:22px}
 .wnav button{flex:1;padding:14px;font-size:17px;border-radius:14px}
 .wnav button[hidden]{display:none}
+/* 임시 저장(초안) 버튼: 모든 단계 아래쪽 (2026-12-22) */
+.wnav .wsave{background:#fbefe2;border-color:#ecd2b0;color:#b5651d;font-weight:700}
+.wsave-hint{text-align:center;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.wsave-hint b{color:#b5651d}
+.wsave-hint[hidden]{display:none}
+@media (max-width:380px){.wnav{gap:7px}.wnav button{font-size:15px;padding:13px 4px}}
+.editbox .todraft{background:#fbefe2;border:1px solid #ecd2b0;color:#b5651d}
 #wNext{flex:2}
 .scheck{display:flex;flex-direction:column;gap:10px}
 .srow{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;border:1.5px solid transparent}
@@ -1064,10 +1071,6 @@ header.site{background:linear-gradient(180deg,#1f4033 0%,#2e5a45 100%)}
       <div class="wstep" data-step="5">
         <h3 class="wq" id="wDoneQ">다 됐어요! 등록해 주세요</h3>
         <div id="wSummary" class="wsum"></div>
-        <div class="draftbox" id="draftBox">
-          <label for="f-draft"><input type="checkbox" id="f-draft"><span>아직 작성 중이에요 (초안으로 저장)</span></label>
-          <p><b>등록</b>하면 모두에게 바로 보여요.<br><b>체크</b>하고 저장하면 <b>나와 관리자에게만</b> 보여요. 팀에는 알려지지 않아요.<br>완성되면 콘티 모음에서 초안을 열어 <b>‘이 콘티 수정하기’ → 체크 풀기 → ‘수정 저장하기’</b>를 누르면 모두에게 공개돼요.<br><span id="draftWarn" hidden style="color:#b5651d;font-weight:700">※ 이미 공개된 콘티예요. 체크하고 저장하면 팀원들에게는 사라지고 초안이 돼요.</span></p>
-        </div>
         <button type="submit" class="regbtn" id="regBtn">등록하기</button>
         <p class="whint" id="regHint" style="text-align:center;margin-top:8px">누르면 바로 사이트에 올라가요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요.</p>
         <div id="regDone" class="regdone" hidden>
@@ -1085,8 +1088,10 @@ header.site{background:linear-gradient(180deg,#1f4033 0%,#2e5a45 100%)}
       <div class="wnav">
         <button type="button" class="ghost" id="wReset">새 콘티 입력</button>
         <button type="button" class="ghost" id="wPrev">이전</button>
+        <button type="button" class="ghost wsave" id="wSave">임시 저장</button>
         <button type="button" id="wNext">다음 →</button>
       </div>
+      <p class="whint wsave-hint" id="wSaveHint"><b>임시 저장</b>은 나와 관리자에게만 보여요. 다 쓰면 마지막 단계에서 <b>‘등록하기’</b>를 눌러 주세요.</p>
     </form>
   </section>
 </main>
@@ -1383,7 +1388,7 @@ function renderDetail(id){
     <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${c.draft ? "" : Talk.button(c)}${c.draft ? "" : `<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>`}</span></span></div>${linkBtns(c)}</div>${c.draft ? "" : Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
-      ${c.draft ? `<div class="draftbar"><b>초안이에요</b> 나와 관리자에게만 보여요. 완성되면 맨 아래 ‘이 콘티 수정하기’에서 <b>‘아직 작성 중’ 체크를 풀고</b> 저장해 주세요. 그때부터 모두에게 보여요.</div>` : ""}
+      ${c.draft ? `<div class="draftbar"><b>초안이에요</b> 나와 관리자에게만 보여요. 다 됐으면 맨 아래 <b>‘공개하기’</b>를 눌러 주세요.</div>` : ""}
       <div class="dtop">${meBadge(c, true)}${fszHTML}</div>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
@@ -1402,7 +1407,7 @@ function renderDetail(id){
     ${(c.prayer||"").trim() ? `${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer.trim()).replace(/\n/g,"<br>")}</p>` : ""}
 
-    ${canEdit(c) ? `<div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button>${isAdmin() ? `<button type="button" class="del" id="delConti">지우기</button>` : ""}</div>`
+    ${canEdit(c) ? `<div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button>${c.draft ? `<button type="button" id="pubDraft">공개하기</button>` : `<button type="button" class="todraft" id="toDraft">초안으로 돌리기</button>`}${isAdmin() ? `<button type="button" class="del" id="delConti">지우기</button>` : ""}</div>`
       : (c.leader ? `<button type="button" class="editlink" id="editConti">${esc(c.leader)} 인도자이신가요? 번호로 이 콘티 수정하기</button>` : "")}`;
 
   // 말씀 본문: 길면 처음 몇 줄만, '본문 펼치기' (2026-12-07)
@@ -1424,6 +1429,8 @@ function renderDetail(id){
   if(ft) ft.onclick = () => { const open = ft.getAttribute("aria-expanded")==="true";
     ft.setAttribute("aria-expanded", String(!open)); $("#pflow").classList.toggle("fold", open);
     ft.querySelector("span").textContent = open ? "메모 펼치기" : "메모 접기"; };
+  if($("#toDraft")) $("#toDraft").onclick = () => setDraftState(c, true);
+  if($("#pubDraft")) $("#pubDraft").onclick = () => setDraftState(c, false);
   if($("#editConti")) $("#editConti").onclick = async () => { if(canEdit(c) || await ensureLeader(c.leader)) loadIntoForm(c); };
   if($("#delConti")) $("#delConti").onclick = () => deleteConti(c);
 }
@@ -1931,9 +1938,8 @@ function loadIntoForm(c){
   drawFlow(); saveDraft();
   $("#ftoast").textContent = "";
   setEditKey(c.file || "");
-  setDraftFlag(!!c.draft);
   const n = $("#loadNote");
-  n.innerHTML = c.draft ? `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> <b>초안</b>을 고치는 중이에요. 마지막 단계에서 ‘아직 작성 중’ 체크를 <b>풀고</b> 저장하면 모두에게 공개돼요.`
+  n.innerHTML = c.draft ? `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> <b>초안</b>을 고치는 중이에요. 언제든 ‘임시 저장’, 다 되면 마지막 단계에서 <b>‘등록하기’</b>를 누르면 모두에게 공개돼요.`
     : `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요.`;
   wGo(1);
   n.hidden = false;
@@ -1943,7 +1949,6 @@ function loadIntoForm(c){
 function initForm(){
   if(initForm.done) return; initForm.done=true;
   leaderOptions(); loadDraft(); setEditKey(EDIT_KEY);
-  try{ $("#f-draft").checked = localStorage.getItem(DRAFT_FLAG) === "1"; }catch(e){}
   if(EDIT_KEY){ const n = $("#loadNote"); n.innerHTML = `<b>${esc(EDIT_KEY)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요. 새 콘티를 쓰려면 ‘새 콘티 입력’을 눌러 주세요.`; n.hidden = false; }
   let st = 1; try{ st = +sessionStorage.getItem("doflow-wstep") || 1; }catch(e){}
   wGo(st);
@@ -1952,7 +1957,7 @@ function initForm(){
 $("#resetF").onclick = () => {
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
   $("#loadNote").hidden = true; $("#f").reset(); fflow=[]; $("#f-leader-new").hidden=true; $("#f-service-new").hidden=true; $("#ftoast").textContent="";
-  setEditKey(""); REG_DONE = ""; setDraftFlag(null);
+  setEditKey(""); REG_DONE = "";
   loadDraft(); wGo(1);
 };
 
@@ -1983,11 +1988,11 @@ function setEditKey(k){
   EDIT_KEY = k || "";
   try{ EDIT_KEY ? localStorage.setItem(EDIT_STORE, EDIT_KEY) : localStorage.removeItem(EDIT_STORE); }catch(e){}
   const sel = $("#f-leader"); if(sel) sel.disabled = !!EDIT_KEY && !isAdmin();   // 인도자는 자기 콘티만 → 인도자 칸 고정
+  if(typeof drawSaveBtn === "function") drawSaveBtn();
 }
-const DRAFT_FLAG = "doflow-conti-draftflag";
-const isPubEdit = () => !!EDIT_KEY && CONTIS.some(c => c.file === EDIT_KEY);   // 이미 공개된 콘티를 고치는 중
-const wantDraft = () => $("#f-draft").checked;
-function setDraftFlag(v){ $("#f-draft").checked = !!v; try{ v == null ? localStorage.removeItem(DRAFT_FLAG) : localStorage.setItem(DRAFT_FLAG, v ? "1" : "0"); }catch(e){} }
+const isPubEdit = () => !!EDIT_KEY && CONTIS.some(c => c.file === EDIT_KEY);   // 이미 공개된 콘티를 고치는 중 → 임시 저장 버튼 숨김 (초안으로 돌리기는 콘티 화면에서)
+const isDraftEdit = () => !!EDIT_KEY && DRAFTS.some(c => c.file === EDIT_KEY);
+function drawSaveBtn(){ const h = isPubEdit(); const b = $("#wSave"), t = $("#wSaveHint"); if(b) b.hidden = h; if(t) t.hidden = h; }
 async function rpc(fn, body){
   const cfg = window.TALK_CONFIG || {}; if(!cfg.url || !cfg.key) throw new Error("저장소 설정이 없어요");
   const r = await fetch(cfg.url.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, { method:"POST",
@@ -2031,23 +2036,26 @@ function ensureLeader(name){
   });
 }
 
-$("#f").addEventListener("submit", async e => {
-  e.preventDefault();
-  const msg = t => { $("#ftoast").textContent = t; };
+// 등록하기(공개) = 마지막 단계 버튼, 임시 저장(초안) = 모든 단계 아래쪽 버튼 (2026-12-22)
+$("#f").addEventListener("submit", e => { e.preventDefault(); saveConti(false); });
+$("#wSave").onclick = () => saveConti(true);
+async function saveConti(draft){
+  const msg = t => { if(draft){ if(t) toast(t); } else $("#ftoast").textContent = t; };
+  if(draft && isPubEdit()) return;
   const data = buildData();
   if(!data) return msg("1단계에서 날짜와 인도자를 먼저 입력해 주세요.");
-  if(!playlistOk()) return msg("3단계에서 유튜브 플레이리스트 링크를 넣어 주세요.");
+  if(!draft && !playlistOk()) return msg("3단계에서 유튜브 플레이리스트 링크를 넣어 주세요.");
   const isNew = !EDIT_KEY, key = EDIT_KEY || `${data.date} ${data.service} ${data.leader}`;
   if(isNew && [...CONTIS, ...DRAFTS].some(c => c.file === key))
     return msg(`${fmtDate(data.date)} ${data.service}에 ${data.leader} 콘티가 이미 있어요. 그 콘티 화면 맨 아래 ‘수정하기’로 고쳐 주세요.`);
   const admin = isAdmin();
   if(!admin && !(await ensureLeader(data.leader))) return msg("");
   const me = myLeader();
-  if(isPubEdit() && wantDraft() && !confirm("이미 공개된 콘티를 초안으로 되돌릴까요?\n저장하면 팀원들에게는 사라지고, 나와 관리자에게만 보여요.\n(이미 본 사람이나 카톡으로 간 링크는 되돌릴 수 없어요)")) return;
-  const btn = $("#regBtn"); btn.disabled = true; btn.textContent = "올리는 중…"; msg("");
+  const btn = draft ? $("#wSave") : $("#regBtn"), label = btn.textContent, wasDraft = isDraftEdit();
+  btn.disabled = true; btn.textContent = draft ? "저장 중…" : "올리는 중…"; if(!draft) msg("");
   try{
     const body = { p_key:key, p_leader:data.leader, p_note:ContiFormat.toNote(data), p_new:isNew,
-      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: wantDraft() };
+      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: draft };
     // 초안 SQL을 아직 안 돌린 저장소(옛 함수)에서도 일반 등록은 되게: 404면 p_draft 없이 한 번 더 (초안은 이때 막음)
     let res;
     try{ res = await rpc("conti_save", body); }
@@ -2055,26 +2063,34 @@ $("#f").addEventListener("submit", async e => {
     if(!res.ok){
       if(["wrong","locked","none"].includes(res.error)){ setMyLeader(null); msg(pinErr(res)); }
       else if(res.error==="owner") msg("다른 인도자의 콘티는 고칠 수 없어요. 인도자 이름을 확인해 주세요.");
-      else if(res.error==="published") msg("옵시디언에서 올린 콘티는 먼저 ‘수정 저장하기’로 한 번 저장한 뒤에 초안으로 되돌릴 수 있어요.");
       else if(res.error==="exists") msg("같은 날 같은 예배 콘티가 이미 있어요. 그 콘티 화면에서 ‘수정하기’로 고쳐 주세요.");
-      else msg("올리지 못했어요. 날짜·예배 이름을 확인해 주세요.");
+      else msg("저장하지 못했어요. 날짜·예배 이름을 확인해 주세요.");
       return;
     }
     await reloadContis();
-    REG_DONE = key; setEditKey(key);   // 바로 다시 고쳐도 같은 콘티가 바뀌게
-    $("#loadNote").hidden = true;
-    drawRegState(res.draft ? "초안으로 저장했어요!" : isNew ? "등록했어요!" : "고친 내용을 저장했어요!");
-  }catch(err){ msg("올리지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요."); }
-  finally{ btn.disabled = false; drawRegState(); }
-});
+    setEditKey(key);   // 바로 다시 저장해도 같은 콘티가 바뀌게
+    if(draft){
+      REG_DONE = "";
+      const n = $("#loadNote");
+      n.innerHTML = `<b>초안</b>으로 저장했어요. 나와 관리자에게만 보여요. 더 쓰다가 언제든 ‘임시 저장’, 다 되면 마지막 단계에서 <b>‘등록하기’</b>를 누르면 모두에게 공개돼요.`;
+      n.hidden = false;
+      toast("초안으로 저장했어요 · 나와 관리자에게만 보여요");
+    } else {
+      REG_DONE = key;
+      $("#loadNote").hidden = true;
+      drawRegState(isNew || wasDraft ? "등록했어요!" : "고친 내용을 저장했어요!");
+    }
+  }catch(err){ msg("저장하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요."); }
+  finally{ btn.disabled = false; btn.textContent = label; drawRegState(); }
+}
 function drawRegState(doneTitle){
   const f = [...CONTIS, ...DRAFTS].find(x => x.file === REG_DONE);
-  const done = !!REG_DONE && !!f, dr = wantDraft();
-  $("#draftBox").hidden = false; $("#draftWarn").hidden = !isPubEdit();
-  $("#wDoneQ").textContent = done ? "올라갔어요" : EDIT_KEY ? "고친 내용을 저장해 주세요" : dr ? "초안으로 저장해요" : "다 됐어요! 등록해 주세요";
-  $("#regBtn").textContent = dr ? "초안 저장하기" : EDIT_KEY ? "수정 저장하기" : "등록하기";
-  $("#regBtn").hidden = done; $("#regHint").hidden = done || !!EDIT_KEY;
-  $("#regHint").innerHTML = dr ? "나와 관리자에게만 보여요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요."
+  const done = !!REG_DONE && !!f, ed = isDraftEdit();
+  drawSaveBtn();
+  $("#wDoneQ").textContent = done ? "올라갔어요" : ed ? "다 됐으면 등록해 주세요" : EDIT_KEY ? "고친 내용을 저장해 주세요" : "다 됐어요! 등록해 주세요";
+  $("#regBtn").textContent = !EDIT_KEY || ed ? "등록하기" : "수정 저장하기";
+  $("#regBtn").hidden = done; $("#regHint").hidden = done || (!!EDIT_KEY && !ed);
+  $("#regHint").innerHTML = ed ? "누르면 초안이 <b>모두에게 공개</b>돼요."
     : "누르면 바로 사이트에 올라가요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요.";
   $("#regDone").hidden = !done;
   if(doneTitle) $("#regDoneT").textContent = doneTitle;
@@ -2082,7 +2098,6 @@ function drawRegState(doneTitle){
   $("#regDoneS").textContent = f && f.draft ? "나와 관리자에게만 보여요. 완성되면 ‘수정’에서 체크를 풀고 저장해 주세요." : "팀에게 알려 주세요.";
   if(f) $("#regView").href = "#" + f.id;
 }
-$("#f-draft").addEventListener("change", () => { setDraftFlag($("#f-draft").checked); drawRegState(); });
 // 등록한 뒤 고치기 시작하면 다시 '수정 저장하기'
 $("#f").addEventListener("input", () => { if(REG_DONE){ REG_DONE = ""; drawRegState(); } });
 $("#notifyBtn").onclick = async () => {
@@ -2092,6 +2107,29 @@ $("#notifyBtn").onclick = async () => {
   try{ await navigator.clipboard.writeText(text + "\n" + url); toast("알림 글을 복사했어요. 카톡에 붙여 넣어 주세요"); }
   catch(err){ prompt("이 글을 복사해 카톡에 붙여 넣어 주세요", text + " " + url); }
 };
+// 콘티 화면에서 바로: 초안으로 돌리기 / 공개하기 (2026-12-22)
+async function setDraftState(c, draft){
+  if(draft && !confirm("이 콘티를 초안으로 돌릴까요?\n팀원들에게는 사라지고, 나와 관리자에게만 보여요.\n(이미 본 사람이나 카톡으로 보낸 링크는 되돌릴 수 없어요)")) return;
+  if(!draft && !/^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i.test(c.playlist || "")) return alert("유튜브 플레이리스트 링크가 없어요. ‘이 콘티 수정하기’에서 넣은 뒤 마지막 단계에서 ‘등록하기’를 눌러 주세요.");
+  if(!draft && !confirm("이 콘티를 모두에게 공개할까요?")) return;
+  const admin = isAdmin();
+  if(!admin && !(await ensureLeader(c.leader))) return;
+  const me = myLeader();
+  try{
+    const res = await rpc("conti_save", { p_key:c.file, p_leader:c.leader, p_note:ContiFormat.toNote(c), p_new:false,
+      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: draft });
+    if(!res.ok){
+      if(["wrong","locked","none"].includes(res.error)){ setMyLeader(null); return alert(pinErr(res)); }
+      if(res.error==="published") return alert("옵시디언에서 올린 콘티는 먼저 ‘이 콘티 수정하기’로 한 번 저장한 뒤에 초안으로 돌릴 수 있어요.");
+      if(res.error==="owner") return alert("다른 인도자의 콘티는 바꿀 수 없어요.");
+      return alert("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+    }
+    await reloadContis();
+    const n = [...CONTIS, ...DRAFTS].find(x => x.file === c.file);
+    toast(draft ? "초안으로 돌렸어요 · 나와 관리자에게만 보여요" : "공개했어요 · 이제 모두에게 보여요");
+    if(n) location.hash = "#" + n.id;
+  }catch(err){ alert("저장하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요."); }
+}
 async function deleteConti(c){
   if(!confirm(`${fmtDate(c.date)} ${c.service} (${c.leader}) 콘티를 지울까요?\n지우면 사이트에서 사라지고 되돌릴 수 없어요.`)) return;
   try{
@@ -2109,7 +2147,7 @@ function wGo(n){
   wStep = Math.max(1, Math.min(5, n));
   document.querySelectorAll("#v-new .wstep").forEach(el => el.hidden = +el.dataset.step !== wStep);
   document.querySelectorAll("#v-new .wbar span").forEach((el,i) => el.classList.toggle("on", i < wStep));
-  $("#wNum").textContent = `${wStep} / 5`;
+  $("#wNum").textContent = `${wStep} / 5`; drawSaveBtn();
   $("#wPrev").hidden = wStep === 1; $("#wReset").hidden = wStep !== 1;   // 1단계: 이전 대신 새로 쓰기
   $("#wNext").hidden = wStep === 5;
   if(wStep !== 2) pickOpen = -1;
