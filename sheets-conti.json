@@ -150,5 +150,29 @@
         "own": 2
       }
     ]
+  },
+  "2026-12-31 송구영신예배 김진승": {
+    "pdf": "2026-12-31 송구영신예배 김진승.pdf",
+    "sig": "v5:114nGJrfCQgETaY2qfod0L0nEg0tlzT7Y,1J23FN4R-684m0MBXVDIaN0pt_Rpt_oeB",
+    "songs": [
+      {
+        "t": "나의안에거하라",
+        "key": "G",
+        "ver": "",
+        "used": "G",
+        "note": "",
+        "keyOk": true,
+        "verOk": true
+      },
+      {
+        "t": "주예수보다더귀한것은없네",
+        "key": "Bb",
+        "ver": "아이자야씩스티원",
+        "used": "Bb",
+        "note": "아이자야씩스티원",
+        "keyOk": true,
+        "verOk": true
+      }
+    ]
   }
 }
