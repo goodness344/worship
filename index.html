@@ -2043,8 +2043,12 @@ $("#f").addEventListener("submit", async e => {
   const me = myLeader();
   const btn = $("#regBtn"); btn.disabled = true; btn.textContent = "올리는 중…"; msg("");
   try{
-    const res = await rpc("conti_save", { p_key:key, p_leader:data.leader, p_note:ContiFormat.toNote(data), p_new:isNew,
-      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: wantDraft() });
+    const body = { p_key:key, p_leader:data.leader, p_note:ContiFormat.toNote(data), p_new:isNew,
+      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: wantDraft() };
+    // 초안 SQL을 아직 안 돌린 저장소(옛 함수)에서도 일반 등록은 되게: 404면 p_draft 없이 한 번 더 (초안은 이때 막음)
+    let res;
+    try{ res = await rpc("conti_save", body); }
+    catch(e1){ if(!/rpc 404/.test(e1.message) || body.p_draft) throw e1; delete body.p_draft; res = await rpc("conti_save", body); }
     if(!res.ok){
       if(["wrong","locked","none"].includes(res.error)){ setMyLeader(null); msg(pinErr(res)); }
       else if(res.error==="owner") msg("다른 인도자의 콘티는 고칠 수 없어요. 인도자 이름을 확인해 주세요.");
