@@ -1154,7 +1154,24 @@ function buildDrafts(rows){
     c.file = r.key; c.id = base + seen[base]; c.draft = true; c.fromSite = true; return c;
   }).filter(Boolean);
 }
-const draftOf = id => DRAFTS.find(x => x.id === id);
+const VIEWS = [];   // 공유 링크(#draft-열쇠)로 연 초안 (2026-12-22)
+const draftOf = id => DRAFTS.find(x => x.id === id) || VIEWS.find(x => x.id === id);
+async function openDraftLink(id){
+  const tok = id.slice(6);
+  try{
+    const res = await rpc("draft_view", { p_token: tok });
+    if(res && res.ok && res.published){
+      const c = CONTIS.find(x => x.file === res.key);
+      if(c){ toast("이미 공개된 콘티예요"); location.replace("#" + c.id); return; }
+    }
+    if(res && res.ok && res.note){
+      const c = ContiFormat.parseNote(res.note);
+      c.file = res.key; c.id = id; c.draft = true; c.viewOnly = true; c.fromSite = true;
+      VIEWS.push(c); route(); return;
+    }
+  }catch(e){}
+  $("#detail").innerHTML = `<p>이 초안 링크는 열 수 없어요. 지워졌거나 링크가 잘못됐을 수 있어요.<br><a href="#archive">콘티 모음</a>으로 가기</p>`;
+}
 async function reloadContis(){ const [rows, dr] = await Promise.all([loadEntries(), loadDrafts()]); CONTIS = mergeEntries(BASE_LIST, rows); DRAFTS = buildDrafts(dr); route(); }
 
 // ───────── 렌더링 ─────────
@@ -1361,6 +1378,7 @@ const setMyLeader = v => { try{ v ? localStorage.setItem(LEADER_KEY, JSON.string
 const canEdit = c => isAdmin() || (myLeader() && myLeader().name === c.leader);
 function renderDetail(id){
   const c = CONTIS.find(x=>x.id===id) || draftOf(id);
+  if(!c && id.startsWith("draft-")){ $("#detail").innerHTML = `<p class="muted">초안을 불러오는 중…</p>`; openDraftLink(id); return; }
   if(!c){ $("#detail").innerHTML = `<p>찾는 콘티가 없어요. <a href="#archive">콘티 모음</a>에서 다시 골라 주세요.</p>`; return; }
   // 흐름 (요약 + 찬양 흐름을 하나로): 번호 동그라미 + 굵은 곡 이름 + key, 곡 아래 ✎ 메모, 나눔·기도는 황토 동그라미
   let n=0;
@@ -1384,10 +1402,11 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${c.draft ? "" : Talk.button(c)}${c.draft ? "" : `<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>`}</span></span></div>${linkBtns(c)}</div>${c.draft ? "" : Talk.panel(c)}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${c.draft && canEdit(c) ? `<button type="button" class="shr shr-p" data-dshare="${esc(c.id)}" aria-label="이 초안 확인 링크 보내기">${ICON_SHARE}초안 공유</button>` : ""}${c.draft ? "" : Talk.button(c)}${c.draft ? "" : `<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>`}</span></span></div>${linkBtns(c)}</div>${c.draft ? "" : Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
-      ${c.draft ? `<div class="draftbar"><b>초안이에요</b> 나와 관리자에게만 보여요. 다 됐으면 맨 아래 <b>‘공개하기’</b>를 눌러 주세요.</div>` : ""}
+      ${c.draft ? (c.viewOnly && !canEdit(c) ? `<div class="draftbar"><b>확인용 초안이에요</b> 아직 팀에 공개되지 않았어요. 링크를 받은 사람만 볼 수 있어요.</div>`
+      : `<div class="draftbar"><b>초안이에요</b> 나와 관리자에게만 보여요. 확인받고 싶으면 위쪽 <b>‘초안 공유’</b>로 링크를 보내고, 다 됐으면 맨 아래 <b>‘공개하기’</b>를 눌러 주세요.</div>`) : ""}
       <div class="dtop">${meBadge(c, true)}${fszHTML}</div>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
@@ -1406,7 +1425,7 @@ function renderDetail(id){
     ${(c.prayer||"").trim() ? `${sec("함께 드리는 기도")}
     <p class="prayer">${esc(c.prayer.trim()).replace(/\n/g,"<br>")}</p>` : ""}
 
-    ${canEdit(c) ? `<div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button>${c.draft ? `<button type="button" id="pubDraft">공개하기</button>` : `<button type="button" class="todraft" id="toDraft">초안으로 돌리기</button>`}${isAdmin() ? `<button type="button" class="del" id="delConti">지우기</button>` : ""}</div>`
+    ${c.viewOnly && !canEdit(c) ? "" : canEdit(c) ? `<div class="editbox"><span>이 콘티에서 바꿀 부분이 있나요?</span><button type="button" id="editConti">이 콘티 수정하기</button>${c.draft ? `<button type="button" id="pubDraft">공개하기</button>` : `<button type="button" class="todraft" id="toDraft">초안으로 돌리기</button>`}${isAdmin() ? `<button type="button" class="del" id="delConti">지우기</button>` : ""}</div>`
       : (c.leader ? `<button type="button" class="editlink" id="editConti">${esc(c.leader)} 인도자이신가요? 번호로 이 콘티 수정하기</button>` : "")}`;
 
   // 말씀 본문: 길면 처음 몇 줄만, '본문 펼치기' (2026-12-07)
@@ -2129,6 +2148,26 @@ async function setDraftState(c, draft){
     if(n) location.hash = "#" + n.id;
   }catch(err){ alert("저장하지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요."); }
 }
+// 초안 확인 링크 보내기: 받은 사람은 이 초안 하나만 볼 수 있음 (2026-12-22)
+async function shareDraft(c){
+  if(!c) return;
+  const admin = isAdmin();
+  if(!admin && !(await ensureLeader(c.leader))) return;
+  const me = myLeader();
+  let res;
+  try{ res = await rpc("draft_share", { p_key:c.file, p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin }); }
+  catch(err){ return alert("링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
+  if(!res || !res.ok){
+    if(res && ["wrong","locked","none"].includes(res.error)){ setMyLeader(null); return alert(pinErr(res)); }
+    return alert("링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+  }
+  const url = location.origin + "/#draft-" + res.token;
+  const title = `[초안] ${fmtDate(c.date)} ${c.service}` + (c.theme ? ` · ${c.theme}` : "");
+  const text = `${title}\n아직 공개 전 초안이에요. 확인해 주세요.`;
+  if(navigator.share){ try{ await navigator.share({ title, text, url }); return; }catch(err){ if(err && err.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(text + "\n" + url); toast("초안 확인 링크를 복사했어요"); }
+  catch(err){ prompt("이 링크를 복사해 주세요", url); }
+}
 async function deleteConti(c){
   if(!confirm(`${fmtDate(c.date)} ${c.service} (${c.leader}) 콘티를 지울까요?\n지우면 사이트에서 사라지고 되돌릴 수 없어요.`)) return;
   try{
@@ -2299,7 +2338,7 @@ function watchDStick(){
 }
 function route(){
   const h = location.hash.slice(1) || "home";
-  let tab = h.startsWith("c-") ? "detail" : (["home","archive","songs","new","dash"].includes(h) ? h : "home");
+  let tab = h.startsWith("c-") || h.startsWith("draft-") ? "detail" : (["home","archive","songs","new","dash"].includes(h) ? h : "home");
   document.documentElement.classList.toggle("admin", isAdmin());
   if(tab==="dash" && !isAdmin()) tab = "home";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="v-"+tab));
@@ -2513,6 +2552,7 @@ function toast(msg){ let t=document.querySelector(".gtoast"); if(!t){ t=document
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest(".shr"); if(!b) return;
   e.stopPropagation();
+  if(b.dataset.dshare){ shareDraft(draftOf(b.dataset.dshare)); return; }
   const c = CONTIS.find(x => x.id === b.dataset.share); if(!c) return;
   const url = shareUrl(c);
   const title = `${fmtDate(c.date)} ${c.service}` + (c.theme ? ` · ${c.theme}` : "");
