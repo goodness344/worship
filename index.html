@@ -905,6 +905,17 @@ html.admin .admin-only{display:block !important}
 /* 목록 줄: 넓은 화면도 휴대폰과 같은 모양 (날짜·예배 위 한 줄 → 제목 → 인도자·본문 → 소통, 버튼은 오른쪽) (2026-12-15) */
 .row{grid-template-columns:1fr auto}
 .row .d{grid-column:1/-1}
+/* 콘티 초안: 나와 관리자에게만 보임 (2026-12-22) */
+.draftpill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#fbefe2;color:#b5651d;margin-right:7px;vertical-align:1px}
+.row.is-draft{background:#fffaf2}
+.draftbar{background:#fbefe2;color:#7a4513;border-radius:12px;padding:10px 13px;font-size:14.5px;line-height:1.6;margin:0 0 12px}
+.draftbar b{color:#b5651d}
+.draftbox{margin:14px 0 4px;background:#fff8ee;border:1px solid #f0dcbf;border-radius:14px;padding:12px 14px}
+.draftbox[hidden]{display:none}
+.draftbox label{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;font-weight:700;color:#7a4513;line-height:1.45;cursor:pointer}
+.draftbox input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#b5651d}
+.draftbox p{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:#6b5a44;font-weight:400}
+.draftbox p b{color:#7a4513}
 /* 원하는 key 악보가 없을 때 (2026-12-15) */
 .srow .kwarn{display:block;margin-top:5px;background:#fbefe2;border-radius:10px;padding:7px 10px;color:#7a4513;line-height:1.55;font-size:13.5px}
 .srow .kwarn b{color:#b5651d}
@@ -1053,11 +1064,15 @@ header.site{background:linear-gradient(180deg,#1f4033 0%,#2e5a45 100%)}
       <div class="wstep" data-step="5">
         <h3 class="wq" id="wDoneQ">다 됐어요! 등록해 주세요</h3>
         <div id="wSummary" class="wsum"></div>
+        <div class="draftbox" id="draftBox">
+          <label for="f-draft"><input type="checkbox" id="f-draft"><span>아직 작성 중이에요 (초안으로 저장)</span></label>
+          <p><b>등록</b>하면 모두에게 바로 보여요.<br><b>체크</b>하고 저장하면 <b>나와 관리자에게만</b> 보여요. 팀에는 알려지지 않아요.<br>완성되면 콘티 모음에서 초안을 열어 <b>‘이 콘티 수정하기’ → 체크 풀기 → ‘수정 저장하기’</b>를 누르면 모두에게 공개돼요.<br><span style="color:#8a7a62">※ 이미 공개된 콘티는 초안으로 되돌릴 수 없어요.</span></p>
+        </div>
         <button type="submit" class="regbtn" id="regBtn">등록하기</button>
         <p class="whint" id="regHint" style="text-align:center;margin-top:8px">누르면 바로 사이트에 올라가요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요.</p>
         <div id="regDone" class="regdone" hidden>
           <b id="regDoneT">등록했어요!</b>
-          <span>팀에게 알려 주세요.</span>
+          <span id="regDoneS">팀에게 알려 주세요.</span>
           <button type="button" class="kakaobtn" id="notifyBtn"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#191919" d="M12 3.5c-5.25 0-9.5 3.33-9.5 7.44 0 2.62 1.73 4.92 4.35 6.25l-.9 3.36c-.08.3.26.54.52.37l4.03-2.66c.5.06 1 .1 1.5.1 5.25 0 9.5-3.33 9.5-7.42S17.25 3.5 12 3.5z"/></svg>카톡으로 알리기</button>
           <a class="regview" id="regView" href="#">등록한 콘티 보기 ›</a>
         </div>
@@ -1112,7 +1127,29 @@ function mergeEntries(list, rows){
   out.forEach(c => { const base = "c-" + c.date.replace(/-/g,""); seen[base] = (seen[base] || 0) + 1; c.id = seen[base] === 1 ? base : `${base}-${seen[base]}`; });
   return out;
 }
-async function reloadContis(){ CONTIS = mergeEntries(BASE_LIST, await loadEntries()); route(); }
+// 초안: 인도자 번호(본인) 또는 관리자 비밀번호로 확인될 때만 서버가 돌려줌. 일반 콘티(CONTIS)와 따로 둠 → 통계·이번 주·공유에 섞이지 않음 (2026-12-22)
+let DRAFTS = [];
+async function loadDrafts(){
+  const admin = isAdmin(), me = myLeader();
+  if(!admin && !me) return [];
+  try{
+    const res = await rpc("list_drafts", { p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin });
+    if(Array.isArray(res)) return res;
+    if(res && ["wrong","none"].includes(res.error)) setMyLeader(null);   // 바뀐 번호로 계속 틀려 잠기지 않게 기억을 지움
+  }catch(e){}
+  return [];
+}
+function buildDrafts(rows){
+  const seen = {};
+  return (rows || []).map(r => {
+    const c = ContiFormat.parseNote(r.note);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return null;
+    const base = "c-" + c.date.replace(/-/g,"") + "-d"; seen[base] = (seen[base] || 0) + 1;
+    c.file = r.key; c.id = base + seen[base]; c.draft = true; c.fromSite = true; return c;
+  }).filter(Boolean);
+}
+const draftOf = id => DRAFTS.find(x => x.id === id);
+async function reloadContis(){ const [rows, dr] = await Promise.all([loadEntries(), loadDrafts()]); CONTIS = mergeEntries(BASE_LIST, rows); DRAFTS = buildDrafts(dr); route(); }
 
 // ───────── 렌더링 ─────────
 const $ = s => document.querySelector(s);
@@ -1124,11 +1161,11 @@ const statusPill = c => `<span class="pill ${c.status==="확정"?"done":""}">${e
 
 function rowHTML(c){
   const sub = [c.leader, c.mainText, songsOf(c).length+"곡"].filter(Boolean).map(esc).join(" · ");
-  return `<div class="row" data-go="${c.id}" role="link" tabindex="0">
+  return `<div class="row${c.draft ? " is-draft" : ""}" data-go="${c.id}" role="link" tabindex="0">
     <span class="d dE"><b>${c.date.replaceAll("-",".")}</b><i>(${"일월화수목금토"[new Date(c.date+"T00:00:00").getDay()]})</i><span class="sv${/성탄|송구영신|부활|추수|감사|절기/.test(c.service) ? " sp" : ""}">${esc(c.service)}</span></span>
-    <span class="t"><a href="#${c.id}">${esc(c.theme || c.service)}</a><small>${sub}</small>${Talk.button(c)}</span>
+    <span class="t"><a href="#${c.id}">${c.draft ? '<span class="draftpill">초안</span>' : ""}${esc(c.theme || c.service)}</a><small>${sub}</small>${c.draft ? "" : Talk.button(c)}</span>
     ${linkBtns(c)}
-    ${Talk.panel(c)}
+    ${c.draft ? "" : Talk.panel(c)}
   </div>`;
 }
 
@@ -1317,7 +1354,7 @@ const myLeader = () => { try{ const v = JSON.parse(localStorage.getItem(LEADER_K
 const setMyLeader = v => { try{ v ? localStorage.setItem(LEADER_KEY, JSON.stringify(v)) : localStorage.removeItem(LEADER_KEY); }catch(e){} };
 const canEdit = c => isAdmin() || (myLeader() && myLeader().name === c.leader);
 function renderDetail(id){
-  const c = CONTIS.find(x=>x.id===id);
+  const c = CONTIS.find(x=>x.id===id) || draftOf(id);
   if(!c){ $("#detail").innerHTML = `<p>찾는 콘티가 없어요. <a href="#archive">콘티 모음</a>에서 다시 골라 주세요.</p>`; return; }
   // 흐름 (요약 + 찬양 흐름을 하나로): 번호 동그라미 + 굵은 곡 이름 + key, 곡 아래 ✎ 메모, 나눔·기도는 황토 동그라미
   let n=0;
@@ -1341,9 +1378,10 @@ function renderDetail(id){
       </div>` : "";
   $("#detail").innerHTML = `
     <i class="dstick-mark" aria-hidden="true"></i>
-    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${Talk.button(c)}<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></span></span></div>${linkBtns(c)}</div>${Talk.panel(c)}</div>
+    <div class="dstick det-head"><div class="chiprow"><div class="meta6"><b>${fmtDate(c.date)} · ${esc(c.service)}</b><span>인도 ${esc(c.leader)}<span class="dact">${c.draft ? "" : Talk.button(c)}${c.draft ? "" : `<button type="button" class="shr shr-p" data-share="${esc(c.id)}" aria-label="이 콘티 링크 보내기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button>`}</span></span></div>${linkBtns(c)}</div>${c.draft ? "" : Talk.panel(c)}</div>
     <div class="det-head">
       <i class="metarule" aria-hidden="true"></i>
+      ${c.draft ? `<div class="draftbar"><b>초안이에요</b> 나와 관리자에게만 보여요. 완성되면 맨 아래 ‘이 콘티 수정하기’에서 <b>‘아직 작성 중’ 체크를 풀고</b> 저장해 주세요. 그때부터 모두에게 보여요.</div>` : ""}
       <div class="dtop">${meBadge(c, true)}${fszHTML}</div>
       ${c.theme ? `<h2>${esc(c.theme)}</h2>` : ""}
       <div class="muted">${esc(c.subtitle)}</div>
@@ -1397,7 +1435,7 @@ function renderArchive(){
   const sel = $("#leader");
   if(sel.options.length===1) leaders.forEach(l=>sel.insertAdjacentHTML("beforeend",`<option>${esc(l)}</option>`));
   const q = $("#q").value.trim().toLowerCase(), L = sel.value;
-  const hits = sorted().filter(c => (!L || c.leader===L) &&
+  const hits = [...CONTIS, ...DRAFTS].sort((a,b)=>b.date.localeCompare(a.date)).filter(c => (!L || c.leader===L) &&
     (!q || searchText(c).includes(q.replace(/\s+/g,""))));
   $("#archiveList").innerHTML = hits.length ? hits.map(rowHTML).join("") : `<div class="empty" style="border:0">찾는 콘티가 없어요. 다른 단어로 찾아보세요.</div>`;
 }
@@ -1891,8 +1929,10 @@ function loadIntoForm(c){
   drawFlow(); saveDraft();
   $("#ftoast").textContent = "";
   setEditKey(c.file || "");
+  setDraftFlag(!!c.draft);
   const n = $("#loadNote");
-  n.innerHTML = `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요.`;
+  n.innerHTML = c.draft ? `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> <b>초안</b>을 고치는 중이에요. 마지막 단계에서 ‘아직 작성 중’ 체크를 <b>풀고</b> 저장하면 모두에게 공개돼요.`
+    : `<b>${esc(fmtDate(c.date))} ${esc(c.service)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요.`;
   wGo(1);
   n.hidden = false;
   location.hash = "new";
@@ -1901,6 +1941,7 @@ function loadIntoForm(c){
 function initForm(){
   if(initForm.done) return; initForm.done=true;
   leaderOptions(); loadDraft(); setEditKey(EDIT_KEY);
+  try{ $("#f-draft").checked = localStorage.getItem(DRAFT_FLAG) === "1"; }catch(e){}
   if(EDIT_KEY){ const n = $("#loadNote"); n.innerHTML = `<b>${esc(EDIT_KEY)}</b> 콘티를 고치는 중이에요. 마지막 단계에서 ‘수정 저장하기’를 누르면 바로 바뀌어요. 새 콘티를 쓰려면 ‘새 콘티 입력’을 눌러 주세요.`; n.hidden = false; }
   let st = 1; try{ st = +sessionStorage.getItem("doflow-wstep") || 1; }catch(e){}
   wGo(st);
@@ -1909,7 +1950,7 @@ function initForm(){
 $("#resetF").onclick = () => {
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
   $("#loadNote").hidden = true; $("#f").reset(); fflow=[]; $("#f-leader-new").hidden=true; $("#f-service-new").hidden=true; $("#ftoast").textContent="";
-  setEditKey(""); REG_DONE = "";
+  setEditKey(""); REG_DONE = ""; setDraftFlag(null);
   loadDraft(); wGo(1);
 };
 
@@ -1941,6 +1982,10 @@ function setEditKey(k){
   try{ EDIT_KEY ? localStorage.setItem(EDIT_STORE, EDIT_KEY) : localStorage.removeItem(EDIT_STORE); }catch(e){}
   const sel = $("#f-leader"); if(sel) sel.disabled = !!EDIT_KEY && !isAdmin();   // 인도자는 자기 콘티만 → 인도자 칸 고정
 }
+const DRAFT_FLAG = "doflow-conti-draftflag";
+const isPubEdit = () => !!EDIT_KEY && CONTIS.some(c => c.file === EDIT_KEY);   // 이미 공개된 콘티를 고치는 중 → 초안으로 되돌리기 불가
+const wantDraft = () => !isPubEdit() && $("#f-draft").checked;
+function setDraftFlag(v){ $("#f-draft").checked = !!v; try{ v == null ? localStorage.removeItem(DRAFT_FLAG) : localStorage.setItem(DRAFT_FLAG, v ? "1" : "0"); }catch(e){} }
 async function rpc(fn, body){
   const cfg = window.TALK_CONFIG || {}; if(!cfg.url || !cfg.key) throw new Error("저장소 설정이 없어요");
   const r = await fetch(cfg.url.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, { method:"POST",
@@ -1991,7 +2036,7 @@ $("#f").addEventListener("submit", async e => {
   if(!data) return msg("1단계에서 날짜와 인도자를 먼저 입력해 주세요.");
   if(!playlistOk()) return msg("3단계에서 유튜브 플레이리스트 링크를 넣어 주세요.");
   const isNew = !EDIT_KEY, key = EDIT_KEY || `${data.date} ${data.service} ${data.leader}`;
-  if(isNew && CONTIS.some(c => c.file === key))
+  if(isNew && [...CONTIS, ...DRAFTS].some(c => c.file === key))
     return msg(`${fmtDate(data.date)} ${data.service}에 ${data.leader} 콘티가 이미 있어요. 그 콘티 화면 맨 아래 ‘수정하기’로 고쳐 주세요.`);
   const admin = isAdmin();
   if(!admin && !(await ensureLeader(data.leader))) return msg("");
@@ -1999,10 +2044,11 @@ $("#f").addEventListener("submit", async e => {
   const btn = $("#regBtn"); btn.disabled = true; btn.textContent = "올리는 중…"; msg("");
   try{
     const res = await rpc("conti_save", { p_key:key, p_leader:data.leader, p_note:ContiFormat.toNote(data), p_new:isNew,
-      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin });
+      p_name: admin ? "" : me.name, p_pass: admin ? Talk.adminPass() : me.pin, p_draft: wantDraft() });
     if(!res.ok){
       if(["wrong","locked","none"].includes(res.error)){ setMyLeader(null); msg(pinErr(res)); }
       else if(res.error==="owner") msg("다른 인도자의 콘티는 고칠 수 없어요. 인도자 이름을 확인해 주세요.");
+      else if(res.error==="published") msg("이미 공개된 콘티는 초안으로 되돌릴 수 없어요. 체크를 풀고 저장해 주세요.");
       else if(res.error==="exists") msg("같은 날 같은 예배 콘티가 이미 있어요. 그 콘티 화면에서 ‘수정하기’로 고쳐 주세요.");
       else msg("올리지 못했어요. 날짜·예배 이름을 확인해 주세요.");
       return;
@@ -2010,20 +2056,26 @@ $("#f").addEventListener("submit", async e => {
     await reloadContis();
     REG_DONE = key; setEditKey(key);   // 바로 다시 고쳐도 같은 콘티가 바뀌게
     $("#loadNote").hidden = true;
-    drawRegState(isNew ? "등록했어요!" : "고친 내용을 저장했어요!");
+    drawRegState(res.draft ? "초안으로 저장했어요!" : isNew ? "등록했어요!" : "고친 내용을 저장했어요!");
   }catch(err){ msg("올리지 못했어요. 인터넷 연결을 보고 다시 눌러 주세요."); }
   finally{ btn.disabled = false; drawRegState(); }
 });
 function drawRegState(doneTitle){
-  const done = !!REG_DONE && CONTIS.some(c => c.file === REG_DONE);
-  $("#wDoneQ").textContent = done ? "올라갔어요" : EDIT_KEY ? "고친 내용을 저장해 주세요" : "다 됐어요! 등록해 주세요";
-  $("#regBtn").textContent = EDIT_KEY ? "수정 저장하기" : "등록하기";
+  const f = [...CONTIS, ...DRAFTS].find(x => x.file === REG_DONE);
+  const done = !!REG_DONE && !!f, dr = wantDraft();
+  $("#draftBox").hidden = isPubEdit();
+  $("#wDoneQ").textContent = done ? "올라갔어요" : EDIT_KEY ? "고친 내용을 저장해 주세요" : dr ? "초안으로 저장해요" : "다 됐어요! 등록해 주세요";
+  $("#regBtn").textContent = dr ? "초안 저장하기" : EDIT_KEY ? "수정 저장하기" : "등록하기";
   $("#regBtn").hidden = done; $("#regHint").hidden = done || !!EDIT_KEY;
+  $("#regHint").innerHTML = dr ? "나와 관리자에게만 보여요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요."
+    : "누르면 바로 사이트에 올라가요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요.";
   $("#regDone").hidden = !done;
   if(doneTitle) $("#regDoneT").textContent = doneTitle;
-  const c = done && CONTIS.find(x => x.file === REG_DONE);
-  if(c) $("#regView").href = "#" + c.id;
+  $("#notifyBtn").hidden = !!(f && f.draft);
+  $("#regDoneS").textContent = f && f.draft ? "나와 관리자에게만 보여요. 완성되면 ‘수정’에서 체크를 풀고 저장해 주세요." : "팀에게 알려 주세요.";
+  if(f) $("#regView").href = "#" + f.id;
 }
+$("#f-draft").addEventListener("change", () => { setDraftFlag($("#f-draft").checked); drawRegState(); });
 // 등록한 뒤 고치기 시작하면 다시 '수정 저장하기'
 $("#f").addEventListener("input", () => { if(REG_DONE){ REG_DONE = ""; drawRegState(); } });
 $("#notifyBtn").onclick = async () => {
@@ -2218,7 +2270,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
-document.addEventListener("talk-admin", () => { if(CONTIS.length) route(); });
+document.addEventListener("talk-admin", () => { if(CONTIS.length) reloadContis(); });
 // 홈 화면 앱처럼 주소창이 없을 때: 로고를 빠르게 5번 누르면 관리자 모드 켜기/끄기
 { let n = 0, t = 0; const lg = document.querySelector("header.site .logo");
   if(lg) lg.addEventListener("click", () => { const now = Date.now(); n = now - t < 700 ? n + 1 : 1; t = now;
@@ -2554,9 +2606,10 @@ Promise.all([
   fetch("contis.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
   fetch("sheets-conti.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})),
   loadEntries(),
-  fetch("site-sync.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  fetch("site-sync.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  loadDrafts()
 ])
-  .then(([list, merged, rows, synced]) => { SYNCED = synced || {}; BASE_LIST = list; BUILT = new Map(list.map(c => [c.file, c.id])); CONTIS = mergeEntries(list, rows); MERGED = merged || {}; if(initForm.done) drawTeam(); })
+  .then(([list, merged, rows, synced, dr]) => { SYNCED = synced || {}; BASE_LIST = list; BUILT = new Map(list.map(c => [c.file, c.id])); CONTIS = mergeEntries(list, rows); DRAFTS = buildDrafts(dr); MERGED = merged || {}; if(initForm.done) drawTeam(); })
   .catch(() => { window.LOAD_ERR = true; })
   .finally(() => { route(); Talk.loadCounts(); });
 </script>
