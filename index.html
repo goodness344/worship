@@ -1066,7 +1066,7 @@ header.site{background:linear-gradient(180deg,#1f4033 0%,#2e5a45 100%)}
         <div id="wSummary" class="wsum"></div>
         <div class="draftbox" id="draftBox">
           <label for="f-draft"><input type="checkbox" id="f-draft"><span>아직 작성 중이에요 (초안으로 저장)</span></label>
-          <p><b>등록</b>하면 모두에게 바로 보여요.<br><b>체크</b>하고 저장하면 <b>나와 관리자에게만</b> 보여요. 팀에는 알려지지 않아요.<br>완성되면 콘티 모음에서 초안을 열어 <b>‘이 콘티 수정하기’ → 체크 풀기 → ‘수정 저장하기’</b>를 누르면 모두에게 공개돼요.<br><span style="color:#8a7a62">※ 이미 공개된 콘티는 초안으로 되돌릴 수 없어요.</span></p>
+          <p><b>등록</b>하면 모두에게 바로 보여요.<br><b>체크</b>하고 저장하면 <b>나와 관리자에게만</b> 보여요. 팀에는 알려지지 않아요.<br>완성되면 콘티 모음에서 초안을 열어 <b>‘이 콘티 수정하기’ → 체크 풀기 → ‘수정 저장하기’</b>를 누르면 모두에게 공개돼요.<br><span id="draftWarn" hidden style="color:#b5651d;font-weight:700">※ 이미 공개된 콘티예요. 체크하고 저장하면 팀원들에게는 사라지고 초안이 돼요.</span></p>
         </div>
         <button type="submit" class="regbtn" id="regBtn">등록하기</button>
         <p class="whint" id="regHint" style="text-align:center;margin-top:8px">누르면 바로 사이트에 올라가요. 처음 한 번은 <b>인도자 번호 4자리</b>를 물어봐요.</p>
@@ -1108,7 +1108,9 @@ let BUILT = new Map();      // 노트 이름 → id (미리보기 페이지가 �
 // 사이트에서 등록한 콘티 (Supabase conti_entry): 같은 이름의 노트보다 우선, 지운 콘티는 뺌 (2026-12-14)
 async function loadEntries(){
   const cfg = window.TALK_CONFIG || {}; if(!cfg.url || !cfg.key) return [];
-  try{ const r = await fetch(cfg.url.replace(/\/$/,"") + "/rest/v1/conti_entry?select=key,note,deleted,updated_at", { headers:{ apikey:cfg.key }, cache:"no-store" });
+  const get = t => fetch(cfg.url.replace(/\/$/,"") + "/rest/v1/" + t + "?select=key,note,deleted,updated_at", { headers:{ apikey:cfg.key }, cache:"no-store" });
+  try{ let r = await get("conti_entry_pub");   // 초안으로 되돌린 콘티는 여기서 "지워짐"으로 보임 (아직 SQL 전이면 예전 표)
+       if(!r.ok) r = await get("conti_entry");
        return r.ok ? await r.json() : []; }catch(e){ return []; }
 }
 let SYNCED = {};            // site-sync.json: 노트로 받아 온 사이트 저장 시각 — 같으면 노트(옵시디언에서 더 고쳤을 수 있음)가 최신
@@ -1983,8 +1985,8 @@ function setEditKey(k){
   const sel = $("#f-leader"); if(sel) sel.disabled = !!EDIT_KEY && !isAdmin();   // 인도자는 자기 콘티만 → 인도자 칸 고정
 }
 const DRAFT_FLAG = "doflow-conti-draftflag";
-const isPubEdit = () => !!EDIT_KEY && CONTIS.some(c => c.file === EDIT_KEY);   // 이미 공개된 콘티를 고치는 중 → 초안으로 되돌리기 불가
-const wantDraft = () => !isPubEdit() && $("#f-draft").checked;
+const isPubEdit = () => !!EDIT_KEY && CONTIS.some(c => c.file === EDIT_KEY);   // 이미 공개된 콘티를 고치는 중
+const wantDraft = () => $("#f-draft").checked;
 function setDraftFlag(v){ $("#f-draft").checked = !!v; try{ v == null ? localStorage.removeItem(DRAFT_FLAG) : localStorage.setItem(DRAFT_FLAG, v ? "1" : "0"); }catch(e){} }
 async function rpc(fn, body){
   const cfg = window.TALK_CONFIG || {}; if(!cfg.url || !cfg.key) throw new Error("저장소 설정이 없어요");
@@ -2041,6 +2043,7 @@ $("#f").addEventListener("submit", async e => {
   const admin = isAdmin();
   if(!admin && !(await ensureLeader(data.leader))) return msg("");
   const me = myLeader();
+  if(isPubEdit() && wantDraft() && !confirm("이미 공개된 콘티를 초안으로 되돌릴까요?\n저장하면 팀원들에게는 사라지고, 나와 관리자에게만 보여요.\n(이미 본 사람이나 카톡으로 간 링크는 되돌릴 수 없어요)")) return;
   const btn = $("#regBtn"); btn.disabled = true; btn.textContent = "올리는 중…"; msg("");
   try{
     const body = { p_key:key, p_leader:data.leader, p_note:ContiFormat.toNote(data), p_new:isNew,
@@ -2052,7 +2055,7 @@ $("#f").addEventListener("submit", async e => {
     if(!res.ok){
       if(["wrong","locked","none"].includes(res.error)){ setMyLeader(null); msg(pinErr(res)); }
       else if(res.error==="owner") msg("다른 인도자의 콘티는 고칠 수 없어요. 인도자 이름을 확인해 주세요.");
-      else if(res.error==="published") msg("이미 공개된 콘티는 초안으로 되돌릴 수 없어요. 체크를 풀고 저장해 주세요.");
+      else if(res.error==="published") msg("옵시디언에서 올린 콘티는 먼저 ‘수정 저장하기’로 한 번 저장한 뒤에 초안으로 되돌릴 수 있어요.");
       else if(res.error==="exists") msg("같은 날 같은 예배 콘티가 이미 있어요. 그 콘티 화면에서 ‘수정하기’로 고쳐 주세요.");
       else msg("올리지 못했어요. 날짜·예배 이름을 확인해 주세요.");
       return;
@@ -2067,7 +2070,7 @@ $("#f").addEventListener("submit", async e => {
 function drawRegState(doneTitle){
   const f = [...CONTIS, ...DRAFTS].find(x => x.file === REG_DONE);
   const done = !!REG_DONE && !!f, dr = wantDraft();
-  $("#draftBox").hidden = isPubEdit();
+  $("#draftBox").hidden = false; $("#draftWarn").hidden = !isPubEdit();
   $("#wDoneQ").textContent = done ? "올라갔어요" : EDIT_KEY ? "고친 내용을 저장해 주세요" : dr ? "초안으로 저장해요" : "다 됐어요! 등록해 주세요";
   $("#regBtn").textContent = dr ? "초안 저장하기" : EDIT_KEY ? "수정 저장하기" : "등록하기";
   $("#regBtn").hidden = done; $("#regHint").hidden = done || !!EDIT_KEY;

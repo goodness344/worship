@@ -17,7 +17,9 @@ const safe = k => /^\d{4}-\d{2}-\d{2} [^/\\#?%*:|"<>]+$/.test(k) && !k.includes(
 
 (async () => {
   if (!url || !key) { console.log("Supabase 설정 없음"); return; }
-  const r = await fetch(`${url}/rest/v1/conti_entry?select=key,note,deleted,updated_at&order=key`, { headers: { apikey: key } });
+  // 공개 목록(conti_entry_pub: 초안은 "지워짐"으로 보임)을 먼저, 아직 없으면 예전 표로 (2026-12-22)
+  let r = await fetch(`${url}/rest/v1/conti_entry_pub?select=key,note,deleted,updated_at&order=key`, { headers: { apikey: key } });
+  if (!r.ok) r = await fetch(`${url}/rest/v1/conti_entry?select=key,note,deleted,updated_at&order=key`, { headers: { apikey: key } });
   if (!r.ok) {
     // 아직 표를 만들기 전이면 조용히 넘어감
     console.log(`conti_entry 읽기 실패 (${r.status}) — 건너뜀`);
