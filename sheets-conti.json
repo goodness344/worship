@@ -151,45 +151,32 @@
       }
     ]
   },
-  "2026-12-31 송구영신예배 김진승": {
-    "pdf": "2026-12-31 송구영신예배 김진승.pdf",
-    "sig": "v5:114nGJrfCQgETaY2qfod0L0nEg0tlzT7Y,1J23FN4R-684m0MBXVDIaN0pt_Rpt_oeB,141MzK6OZRw4icvNE__frqbv-XaFhZvdH,1Xl3umiK-cTQr0h6SlFOPkLWqtim8EzUR",
+  "2026-12-27 주일예배 장은아": {
+    "pdf": "2026-12-27 주일예배 장은아.pdf",
+    "sig": "v5:-,1sJ4avkH2HEmtsoy867Q-CFLqNu0BBT45,1Xl3umiK-cTQr0h6SlFOPkLWqtim8EzUR",
     "songs": [
       {
-        "t": "나의안에거하라",
-        "key": "G",
-        "ver": "",
-        "used": "G",
+        "t": "그 맑고 환한 밤중에",
+        "key": "확인 필요",
+        "missing": true
+      },
+      {
+        "t": "하나님의 열심",
+        "key": "확인 필요",
+        "ver": "예람워십",
+        "used": "A",
         "note": "",
-        "keyOk": true,
-        "verOk": true
-      },
-      {
-        "t": "주예수보다더귀한것은없네",
-        "key": "Bb",
-        "ver": "아이자야씩스티원",
-        "used": "Bb",
-        "note": "아이자야씩스티원",
-        "keyOk": true,
-        "verOk": true
-      },
-      {
-        "t": "내 안에 가장 귀한 것",
-        "key": "C",
-        "ver": "후렴 · 아이자야씩스티원",
-        "used": "C",
-        "note": "후렴 · 아이자야씩스티원",
-        "keyOk": true,
+        "keyOk": false,
         "verOk": false
       },
       {
         "t": "선한 능력으로",
-        "key": "E",
-        "ver": "",
+        "key": "확인 필요",
+        "ver": "나무엔",
         "used": "E",
         "note": "",
-        "keyOk": true,
-        "verOk": true
+        "keyOk": false,
+        "verOk": false
       }
     ]
   }
