@@ -153,12 +153,15 @@
   },
   "2026-12-27 주일예배 장은아": {
     "pdf": "2026-12-27 주일예배 장은아.pdf",
-    "sig": "v5:-,1sJ4avkH2HEmtsoy867Q-CFLqNu0BBT45,1Xl3umiK-cTQr0h6SlFOPkLWqtim8EzUR",
+    "sig": "v5:https://wpjrugoaogsbxgjaeitt.supabase.co/storage/v1/object/public/conti-sheets/2026-12-27/my4ik4hb-o7y35n.pdf,1sJ4avkH2HEmtsoy867Q-CFLqNu0BBT45,1Xl3umiK-cTQr0h6SlFOPkLWqtim8EzUR",
     "songs": [
       {
-        "t": "그 맑고 환한 밤중에",
+        "t": "그 맑고 환한 밤 중에",
         "key": "확인 필요",
-        "missing": true
+        "used": "내 악보",
+        "keyOk": true,
+        "verOk": true,
+        "own": 1
       },
       {
         "t": "하나님의 열심",
