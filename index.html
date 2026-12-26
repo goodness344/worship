@@ -917,6 +917,17 @@ html.admin .admin-only{display:block !important}
 /* 목록 줄: 넓은 화면도 휴대폰과 같은 모양 (날짜·예배 위 한 줄 → 제목 → 인도자·본문 → 소통, 버튼은 오른쪽) (2026-12-15) */
 .row{grid-template-columns:1fr auto}
 .row .d{grid-column:1/-1}
+/* 공유: 이미지 / 링크 고르기 (2026-12-26) */
+.sh-ov{position:fixed;inset:0;z-index:80;background:rgba(20,30,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sh-ov[hidden]{display:none}
+.sh-box{width:100%;max-width:480px;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.sh-box>b{font-size:18px;color:var(--ink)}
+.sh-box .shr{all:unset;cursor:pointer;display:grid;grid-template-columns:34px 1fr;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;color:var(--ink)}
+.sh-box .shr span{grid-row:span 2;font-size:22px}
+.sh-box .shr small{font-size:13px;color:var(--muted)}
+.sh-box .sh-img{border-color:var(--accent)}
+.sh-box p{margin:2px 2px 0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.sh-box .sh-x{padding:12px;border-radius:12px;border:0;background:#e6e5de;font-size:16px;font-family:inherit;color:var(--ink)}
 /* 콘티 초안: 나와 관리자에게만 보임 (2026-12-22) */
 .draftpill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#fbefe2;color:#b5651d;margin-right:7px;vertical-align:1px}
 .row.is-draft{background:#fffaf2}
@@ -2173,6 +2184,106 @@ async function shareDraft(c){
   try{ await navigator.clipboard.writeText(text + "\n" + url); toast("초안 확인 링크를 복사했어요"); }
   catch(err){ prompt("이 링크를 복사해 주세요", url); }
 }
+// ===== 콘티 한 장 이미지 (시안 A: 세로 4:5 주보형) (2026-12-26) =====
+function openShareSheet(c){
+  let ov = document.getElementById("shSheet");
+  if(!ov){
+    ov = document.createElement("div"); ov.id = "shSheet"; ov.className = "sh-ov";
+    document.body.appendChild(ov);
+    ov.addEventListener("click", e => { if(e.target === ov || e.target.closest(".sh-x")) ov.hidden = true; });
+  }
+  ov.innerHTML = `<div class="sh-box" role="dialog" aria-label="공유 방법 고르기">
+    <b>어떻게 보낼까요?</b>
+    <button type="button" class="shr sh-img" data-share="${esc(c.id)}" data-how="img"><span>🖼</span>이미지로 보내기<small>사진 한 장에 곡·나눔·섬김이가 다 보여요</small></button>
+    <button type="button" class="shr sh-lnk" data-share="${esc(c.id)}" data-how="link"><span>🔗</span>링크로 보내기<small>악보·유튜브까지 볼 수 있어요</small></button>
+    <p>이미지를 보낸 뒤 링크도 이어서 보내면 악보·유튜브를 바로 열 수 있어요.</p>
+    <button type="button" class="sh-x">닫기</button></div>`;
+  ov.hidden = false;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#shSheet .shr"); if(b) setTimeout(() => { const o = document.getElementById("shSheet"); if(o) o.hidden = true; }, 0); }, true);
+
+async function contiImage(c){
+  const W = 1080, H = 1350, K = W / 400;
+  const KO = '"Gowun Dodum", sans-serif', EN = '"Montserrat", sans-serif';
+  try{ await Promise.all([document.fonts.load(`40px ${KO}`), document.fonts.load(`700 40px ${EN}`)]); }catch(e){}
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"); x.textBaseline = "alphabetic";
+  const C = { bg:"#f4f3ef", ink:"#1f2a24", muted:"#5d6a61", accent:"#2e5a45", deep:"#1f4033", cream:"#f3f1e6", amb:"#8a6a45" };
+  const font = (px, f = KO, w = "") => { x.font = `${w} ${px * K}px ${f}`.trim(); };
+  const fit = (t, maxW) => { if(x.measureText(t).width <= maxW) return t; while(t && x.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t + "…"; };
+  const [y0, m0, d0] = c.date.split("-"); const wd = "일월화수목금토"[new Date(c.date + "T00:00:00").getDay()];
+  // 위 머리
+  const hh = 92 * K, g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, C.deep); g.addColorStop(1, C.accent);
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H); x.fillStyle = g; x.fillRect(0, 0, W, hh);
+  const P = 20 * K;
+  x.fillStyle = C.cream; x.globalAlpha = .85; font(11.5); x.letterSpacing = "3px"; x.fillText("온교회 찬양팀", P, 34 * K); x.letterSpacing = "0px"; x.globalAlpha = 1;
+  font(21); x.fillText(`${+m0}월 ${+d0}일 (${wd}) · ${c.service}`, P, 64 * K);
+  if(c.leader){ font(13); x.globalAlpha = .9; x.textAlign = "right"; x.fillText(`인도 ${c.leader}`, W - P, 80 * K); x.textAlign = "left"; x.globalAlpha = 1; }
+  // 아래 띠
+  const fh = 34 * K; x.fillStyle = "#fff"; x.fillRect(0, H - fh, W, fh);
+  x.fillStyle = C.muted; font(11.5); x.fillText("악보·유튜브는 링크에서  ·  worship.bisang.co", P, H - 12.5 * K);
+  x.fillStyle = C.accent; font(14, EN, "700"); x.textAlign = "right"; x.fillText("doFlow", W - P, H - 12 * K); x.textAlign = "left";
+  // 섬김이 (아래부터 채움)
+  const roles = []; (c.team || []).forEach(([r, n]) => { const o = roles.find(z => z[0] === r); o ? o[1].push(n) : roles.push([r, [n]]); });
+  // 두 칸씩, 이름이 길면(싱어 여러 명 등) 한 줄 전체
+  font(12.5);
+  const half = W / 2 - P - 70 * K, cells = []; let r = 0, col = 0;
+  roles.forEach(([role, ns]) => {
+    const t = ns.join(", "), wide = x.measureText(t).width > half;
+    if(wide){ if(col) { r++; col = 0; } cells.push([role, t, r, 0, true]); r++; }
+    else { cells.push([role, t, r, col, false]); if(col) { r++; col = 0; } else col = 1; }
+  });
+  const rows = r + (col ? 1 : 0), lh = 21 * K, teamTop = H - fh - 14 * K - rows * lh;
+  cells.forEach(([role, t, rr, cc, wide]) => {
+    const cx = cc ? W / 2 + 6 * K : P, cy = teamTop + rr * lh + 15 * K;
+    x.fillStyle = C.muted; x.fillText(role, cx, cy);
+    x.fillStyle = C.ink; x.fillText(fit(t, wide ? W - 2 * P - 70 * K : half), cx + 64 * K, cy);
+  });
+  if(roles.length){ x.strokeStyle = "#cfcfc5"; x.setLineDash([4 * K, 3 * K]); x.lineWidth = 1.2 * K; x.beginPath(); x.moveTo(P, teamTop - 4 * K); x.lineTo(W - P, teamTop - 4 * K); x.stroke(); x.setLineDash([]); }
+  // 제목
+  let y = hh + 40 * K;
+  x.fillStyle = C.accent; font(22, KO, "700"); x.fillText(fit(c.theme || c.service, W - 2 * P), P, y);
+  if(c.subtitle){ y += 22 * K; x.fillStyle = C.muted; font(13); x.fillText(fit(c.subtitle, W - 2 * P), P, y); }
+  y += 14 * K;
+  // 순서: 남은 칸에 맞춰 글씨 크기 조절
+  const items = (c.flow || []).filter(f => f.type === "song" || f.type === "moment");
+  const avail = teamTop - 18 * K - y;
+  const mw = W - P - (P + 29 * K);
+  const wrap2 = (t, px) => { font(px); if(x.measureText(t).width <= mw) return [t]; let i = t.length; while(i > 1 && x.measureText(t.slice(0, i)).width > mw) i--; const sp = t.lastIndexOf(" ", i); if(sp > i * .5) i = sp; return [t.slice(0, i).trim(), fit(t.slice(i).trim(), mw)]; };
+  const mtext = f => `${f.label || "나눔"}${f.title ? " · " + f.title : ""}`;
+  const needAt = sc => items.reduce((a, f) => { if(f.type === "song") return a + 30 * sc; const l = wrap2(mtext(f), 12.5 * sc).length; return a + (22 + 17 * (l - 1)) * sc; }, 0) * K;
+  let s = 1.3; while(s > .62 && needAt(s) > avail) s -= .02;
+  let n = 0;
+  items.forEach(f => {
+    if(f.type === "song"){
+      n++; y += 30 * K * s; const cy = y - 5.5 * K * s, r = 10 * K * Math.min(s, 1.05);
+      x.fillStyle = C.accent; x.beginPath(); x.arc(P + r, cy, r, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#fff"; font(11.5 * Math.min(s, 1.05)); x.textAlign = "center"; x.fillText(String(n), P + r, cy + 4 * K * Math.min(s, 1.05)); x.textAlign = "left";
+      const tx = P + 29 * K; x.fillStyle = C.ink; font(15.5 * s);
+      const key = f.key && f.key !== "확인 필요" ? f.key : "";
+      const extra = [key, f.kind === "찬송가" ? "찬송가" : ""].filter(Boolean).join(" · ");
+      font(11.5 * s); const ew = extra ? x.measureText(extra).width + 10 * K : 0;
+      font(15.5 * s); const t = fit(f.title, W - P - tx - ew); x.fillText(t, tx, y);
+      if(extra){ const w = x.measureText(t).width; font(11.5 * s); x.fillStyle = key ? C.accent : C.muted; x.fillText(extra, tx + w + 8 * K, y); }
+    } else {
+      wrap2(mtext(f), 12.5 * s).forEach((ln, j) => { y += (j ? 17 : 22) * K * s; x.fillStyle = C.amb; font(12.5 * s); x.fillText(ln, P + 29 * K, y); });
+    }
+  });
+  return await new Promise(r => cv.toBlob(r, "image/png"));
+}
+async function shareImage(c){
+  toast("이미지를 만드는 중…");
+  let blob; try{ blob = await contiImage(c); }catch(e){}
+  if(!blob) return alert("이미지를 만들지 못했어요. 링크로 보내 주세요.");
+  const name = `${c.date} ${c.service}.png`.replace(/[\\/:*?"<>|]/g, "");
+  const file = new File([blob], name, { type: "image/png" });
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    try{ await navigator.share({ files: [file] }); return; }catch(err){ if(err && err.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("이미지를 저장했어요. 카톡에서 사진으로 보내 주세요");
+}
 async function deleteConti(c){
   if(!confirm(`${fmtDate(c.date)} ${c.service} (${c.leader}) 콘티를 지울까요?\n지우면 사이트에서 사라지고 되돌릴 수 없어요.`)) return;
   try{
@@ -2559,6 +2670,8 @@ document.addEventListener("click", async e => {
   e.stopPropagation();
   if(b.dataset.dshare){ shareDraft(draftOf(b.dataset.dshare)); return; }
   const c = CONTIS.find(x => x.id === b.dataset.share); if(!c) return;
+  if(!b.dataset.how){ openShareSheet(c); return; }   // 먼저 "이미지 / 링크" 고르기 (2026-12-26)
+  if(b.dataset.how === "img"){ shareImage(c); return; }
   const url = shareUrl(c);
   const title = `${fmtDate(c.date)} ${c.service}` + (c.theme ? ` · ${c.theme}` : "");
   // 미리보기 페이지가 이미 있으면 링크만 (카톡이 날짜·제목·곡명 그림을 보여 줌). 아직 없을 때(방금 입력한 콘티)만 날짜·제목·곡명을 글로 같이 보냄 (2026-12-20)
