@@ -2221,7 +2221,7 @@ async function contiImage(c){
   if(c.leader){ font(13); x.globalAlpha = .9; x.textAlign = "right"; x.fillText(`인도 ${c.leader}`, W - P, 80 * K); x.textAlign = "left"; x.globalAlpha = 1; }
   // 아래 띠
   const fh = 34 * K; x.fillStyle = "#fff"; x.fillRect(0, H - fh, W, fh);
-  x.fillStyle = C.muted; font(11.5); x.fillText("악보·유튜브는 링크에서  ·  worship.bisang.co", P, H - 12.5 * K);
+  x.fillStyle = C.muted; font(11.5); x.fillText("악보·유튜브는 링크에서", P, H - 12.5 * K);
   x.fillStyle = C.accent; font(14, EN, "700"); x.textAlign = "right"; x.fillText("doFlow", W - P, H - 12 * K); x.textAlign = "left";
   // 섬김이 (아래부터 채움)
   const roles = []; (c.team || []).forEach(([r, n]) => { const o = roles.find(z => z[0] === r); o ? o[1].push(n) : roles.push([r, [n]]); });
