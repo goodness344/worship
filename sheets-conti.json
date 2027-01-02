@@ -224,20 +224,5 @@
         "verOk": true
       }
     ]
-  },
-  "2027-01-10 주일예배 김진승": {
-    "pdf": "2027-01-10 주일예배 김진승.pdf",
-    "sig": "v5:1OWFf9pkgpOcZbSgAoW2AEZPfQl2AUu-u",
-    "songs": [
-      {
-        "t": "사랑이 여기에",
-        "key": "E",
-        "ver": "",
-        "used": "E",
-        "note": "",
-        "keyOk": true,
-        "verOk": true
-      }
-    ]
   }
 }
